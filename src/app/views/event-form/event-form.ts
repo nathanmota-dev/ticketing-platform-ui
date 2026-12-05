@@ -1,0 +1,204 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { CButton } from '../../core/components/button/button';
+import { CCard } from '../../core/components/card/card';
+import { CInput } from '../../core/components/input/input';
+import { CSelect, ISelectOption } from '../../core/components/select/select';
+import { CTextarea } from '../../core/components/textarea/textarea';
+import { FFieldError } from '../../core/erros/error-message-resolver';
+import { IAppError } from '../../core/interfaces/common/app-error';
+import { IEvent } from '../../core/interfaces/event/event';
+import { CEventFacade } from '../../core/services/event-facade';
+import { FGetFileProblem, VUploadFileField } from '../../core/services/upload-facade';
+import { CVenueFacade } from '../../core/services/venue-facade';
+import { CFlyerPicker } from '../../features/event-form/components/flyer-picker/flyer-picker';
+import { CListingPreview } from '../../features/event-form/components/listing-preview/listing-preview';
+import {
+  FEmptyEventDraft,
+  FEventDraftFrom,
+  FFromLocalInput,
+  FToEventRequest,
+  FValidateEventDraft,
+  IEventDraft,
+  TEventDraftField,
+  TEventFormErrors,
+  VEventCategories,
+  VEventDraftFields,
+} from '../../features/event-form/models/event-draft';
+import { VEventStatusDisplay } from '../../features/my-events/models/event-status-display';
+
+const VEventsPath = '/organizer/events';
+/** Enough for the venue picker; the API caps a page at 100. */
+const VVenuePageSize = 100;
+
+/**
+ * Creates an event as a draft (`/organizer/events/new`) or edits one (`/organizer/events/:id/edit`).
+ * The flyer is uploaded when the form is saved. A cancelled event opens read only.
+ */
+@Component({
+  selector: 'app-event-form',
+  imports: [CButton, CCard, CFlyerPicker, CInput, CListingPreview, CSelect, CTextarea],
+  templateUrl: './event-form.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CEventForm {
+  private readonly VEventFacade = inject(CEventFacade);
+  private readonly VVenueFacade = inject(CVenueFacade);
+  private readonly VRouter = inject(Router);
+  private readonly VDestroyRef = inject(DestroyRef);
+
+  protected readonly VCategories = VEventCategories;
+  protected readonly VEventId = inject(ActivatedRoute).snapshot.paramMap.get('id');
+
+  protected readonly VDraft = signal<IEventDraft>(FEmptyEventDraft());
+  protected readonly VErrors = signal<TEventFormErrors>({});
+  protected readonly VFormError = signal('');
+  protected readonly VEvent = signal<IEvent | null>(null);
+  protected readonly VLoading = signal(this.VEventId !== null);
+  protected readonly VLoadError = signal('');
+  protected readonly VSubmitting = signal(false);
+  protected readonly VFlyerFile = signal<File | null>(null);
+  protected readonly VFlyerError = signal('');
+  private readonly VFlyerObjectUrl = signal<string | null>(null);
+
+  protected readonly VVenues = rxResource({
+    stream: () => this.VVenueFacade.MList({ pageSize: VVenuePageSize }),
+  });
+  protected readonly VVenueOptions = computed<ISelectOption[]>(() => {
+    const VOptions = (this.VVenues.value()?.items ?? []).map((VVenue) => ({
+      value: VVenue.id,
+      label: `${VVenue.name} · ${VVenue.city}`,
+    }));
+    const VCurrent = this.VEvent()?.venue;
+    if (VCurrent && !VOptions.some((VOption) => VOption.value === VCurrent.id)) {
+      VOptions.unshift({ value: VCurrent.id, label: `${VCurrent.name} · ${VCurrent.city}` });
+    }
+    return [{ value: '', label: 'Choose a venue' }, ...VOptions];
+  });
+
+  protected readonly VReadOnly = computed(() => this.VEvent()?.status === 'cancelled');
+  protected readonly VTitle = computed(() => {
+    if (!this.VEventId) return 'New Event';
+    return this.VReadOnly() ? (this.VEvent()?.name ?? 'Event') : 'Edit Event';
+  });
+  protected readonly VStatus = computed(
+    () => VEventStatusDisplay[this.VEvent()?.status ?? 'draft'],
+  );
+  protected readonly VFlyerPreview = computed(
+    () => this.VFlyerObjectUrl() ?? this.VEvent()?.flyerUrl ?? null,
+  );
+  protected readonly VPreviewStartsAt = computed(() => {
+    const VStartsAt = this.VDraft().startsAt;
+    return VStartsAt && !Number.isNaN(new Date(VStartsAt).getTime())
+      ? FFromLocalInput(VStartsAt)
+      : null;
+  });
+  protected readonly VPreviewVenue = computed(() => {
+    const VId = this.VDraft().venueId;
+    return VId ? (this.VVenueOptions().find((VOption) => VOption.value === VId)?.label ?? '') : '';
+  });
+
+  constructor() {
+    if (this.VEventId) {
+      this.MLoad(this.VEventId);
+    }
+    this.VDestroyRef.onDestroy(() => this.MRevokeFlyerUrl());
+  }
+
+  MSet(VField: TEventDraftField, VValue: string): void {
+    this.VDraft.update((VDraft) => ({ ...VDraft, [VField]: VValue }));
+  }
+
+  MPickFlyer(VFile: File): void {
+    const VProblem = FGetFileProblem(VFile);
+    this.VFlyerError.set(VProblem ?? '');
+    if (VProblem) {
+      return;
+    }
+    this.MRevokeFlyerUrl();
+    this.VFlyerFile.set(VFile);
+    this.VFlyerObjectUrl.set(URL.createObjectURL(VFile));
+  }
+
+  MSubmit(VEvent: Event): void {
+    VEvent.preventDefault();
+    if (this.VSubmitting() || this.VReadOnly()) {
+      return;
+    }
+
+    const VErrors = FValidateEventDraft(this.VDraft());
+    this.VErrors.set(VErrors);
+    this.VFormError.set('');
+    if (Object.keys(VErrors).length > 0 || this.VFlyerError()) {
+      return;
+    }
+
+    const VRequest = FToEventRequest(this.VDraft(), this.VEvent()?.flyerKey ?? null);
+    const VFlyer = this.VFlyerFile();
+    const VSave = this.VEventId
+      ? this.VEventFacade.MUpdate(this.VEventId, VRequest, VFlyer)
+      : this.VEventFacade.MCreate(VRequest, VFlyer);
+
+    this.VSubmitting.set(true);
+    VSave.pipe(takeUntilDestroyed(this.VDestroyRef)).subscribe({
+      next: () => void this.VRouter.navigateByUrl(VEventsPath),
+      error: (VError: IAppError) => {
+        this.VSubmitting.set(false);
+        this.MShowError(VError);
+      },
+    });
+  }
+
+  MCancel(): void {
+    void this.VRouter.navigateByUrl(VEventsPath);
+  }
+
+  private MLoad(VId: string): void {
+    this.VEventFacade.MGet(VId)
+      .pipe(takeUntilDestroyed(this.VDestroyRef))
+      .subscribe({
+        next: (VEvent) => {
+          this.VEvent.set(VEvent);
+          this.VDraft.set(FEventDraftFrom(VEvent));
+          this.VLoading.set(false);
+        },
+        error: (VError: IAppError) => {
+          this.VLoadError.set(VError.message);
+          this.VLoading.set(false);
+        },
+      });
+  }
+
+  private MShowError(VError: IAppError): void {
+    if (VError.code !== 'InvalidParameters' || !VError.errors) {
+      this.VFormError.set(VError.message);
+      return;
+    }
+    const VFlyerError = FFieldError(VError, VUploadFileField) || FFieldError(VError, 'flyerKey');
+    const VErrors = Object.fromEntries(
+      VEventDraftFields.map((VField) => [VField, FFieldError(VError, VField)]).filter(
+        ([, VMessage]) => VMessage,
+      ),
+    ) as TEventFormErrors;
+    this.VErrors.set(VErrors);
+    this.VFlyerError.set(VFlyerError);
+    if (Object.keys(VErrors).length === 0 && !VFlyerError) {
+      this.VFormError.set(VError.message);
+    }
+  }
+
+  private MRevokeFlyerUrl(): void {
+    const VUrl = this.VFlyerObjectUrl();
+    if (VUrl) {
+      URL.revokeObjectURL(VUrl);
+    }
+  }
+}

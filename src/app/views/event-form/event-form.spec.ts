@@ -1,0 +1,170 @@
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { IAppError } from '../../core/interfaces/common/app-error';
+import { IEvent } from '../../core/interfaces/event/event';
+import { CEventFacade } from '../../core/services/event-facade';
+import { CVenueFacade } from '../../core/services/venue-facade';
+import { FFromLocalInput } from '../../features/event-form/models/event-draft';
+import { CEventForm } from './event-form';
+
+const VEventMock: IEvent = {
+  id: 'e1',
+  name: 'Rock in Rio Warm-up',
+  description: null,
+  category: 'Concert',
+  startsAt: FFromLocalInput('2099-07-05T18:00'),
+  endsAt: null,
+  status: 'draft',
+  organizerId: 'me',
+  venue: {
+    id: 'v1',
+    name: 'Jeunesse Arena',
+    city: 'Rio de Janeiro',
+    state: 'RJ',
+    country: 'Brasil',
+  },
+  flyerKey: 'uploads/me/old.png',
+  flyerUrl: 'https://cdn.example.com/old.png',
+  createdAt: '2026-01-01T00:00:00Z',
+  updatedAt: '2026-01-01T00:00:00Z',
+};
+
+const VVenuesPage = {
+  items: [{ id: 'v1', name: 'Jeunesse Arena', city: 'Rio de Janeiro' }],
+  page: 1,
+  pageSize: 100,
+  total: 1,
+};
+
+interface ISetupOptions {
+  id?: string;
+  event?: IEvent;
+  facade?: Record<string, unknown>;
+}
+
+describe('CEventForm', () => {
+  async function FSetup({ id, event = VEventMock, facade = {} }: ISetupOptions = {}) {
+    const VFacade = {
+      MGet: vi.fn(() => of(event)),
+      MCreate: vi.fn(() => of(event)),
+      MUpdate: vi.fn(() => of(event)),
+      ...facade,
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: CEventFacade, useValue: VFacade },
+        { provide: CVenueFacade, useValue: { MList: vi.fn(() => of(VVenuesPage)) } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } },
+        },
+      ],
+    });
+    const VNavigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const VFixture = TestBed.createComponent(CEventForm);
+    await VFixture.whenStable();
+    const VElement = VFixture.nativeElement as HTMLElement;
+
+    const FSet = (VSelector: string, VValue: string, VEventName = 'input') => {
+      const VField = VElement.querySelector(VSelector) as HTMLInputElement | HTMLSelectElement;
+      VField.value = VValue;
+      VField.dispatchEvent(new Event(VEventName));
+    };
+    const FSubmit = async () => {
+      VElement.querySelector('form')!.dispatchEvent(new Event('submit'));
+      await VFixture.whenStable();
+    };
+    const FText = (VSelector: string) => VElement.querySelector(VSelector)?.textContent?.trim();
+    return { VFixture, VElement, VFacade, VNavigate, FSet, FSubmit, FText };
+  }
+
+  it('checks the fields before creating', async () => {
+    const { VFacade, FSubmit, FText } = await FSetup();
+    expect(FText('h1')).toBe('New Event');
+    await FSubmit();
+
+    expect(FText('#event-name-error')).toBe('Enter the event name.');
+    expect(FText('#event-venue-error')).toBe('Choose a venue.');
+    expect(VFacade.MCreate).not.toHaveBeenCalled();
+  });
+
+  it('creates a draft without a flyer and goes back to my events', async () => {
+    const { VFacade, VNavigate, FSet, FSubmit } = await FSetup();
+    FSet('#event-name', 'Rock in Rio Warm-up');
+    FSet('#event-category', 'Concert', 'change');
+    FSet('#event-venue', 'v1', 'change');
+    FSet('#event-starts-at', '2099-07-05T18:00');
+    await FSubmit();
+
+    expect(VFacade.MCreate).toHaveBeenCalledWith(
+      {
+        name: 'Rock in Rio Warm-up',
+        category: 'Concert',
+        venueId: 'v1',
+        startsAt: FFromLocalInput('2099-07-05T18:00'),
+        endsAt: null,
+        description: null,
+        flyerKey: null,
+      },
+      null,
+    );
+    expect(VNavigate).toHaveBeenCalledWith('/organizer/events');
+  });
+
+  it('refuses a flyer the API would refuse, before saving', async () => {
+    const { VFixture, VElement, FText } = await FSetup();
+    const VInput = VElement.querySelector('[data-testid="flyer-input"]') as HTMLInputElement;
+    Object.defineProperty(VInput, 'files', {
+      value: [new File(['x'], 'flyer.gif', { type: 'image/gif' })],
+    });
+    VInput.dispatchEvent(new Event('change'));
+    await VFixture.whenStable();
+
+    expect(FText('#flyer-error')).toBe('The file must be a JPEG, PNG or WebP image.');
+  });
+
+  it('loads an event and saves it keeping its flyer', async () => {
+    const { VFacade, VElement, FSet, FSubmit, FText } = await FSetup({ id: 'e1' });
+    expect(FText('h1')).toBe('Edit Event');
+    expect((VElement.querySelector('#event-name') as HTMLInputElement).value).toBe(
+      'Rock in Rio Warm-up',
+    );
+    expect(VElement.querySelector('app-flyer-picker img')?.getAttribute('src')).toBe(
+      'https://cdn.example.com/old.png',
+    );
+
+    FSet('#event-name', 'Rock in Rio Warm-up II');
+    await FSubmit();
+    expect(VFacade.MUpdate).toHaveBeenCalledWith(
+      'e1',
+      expect.objectContaining({ name: 'Rock in Rio Warm-up II', flyerKey: 'uploads/me/old.png' }),
+      null,
+    );
+  });
+
+  it('opens a cancelled event read only', async () => {
+    const { VElement } = await FSetup({ id: 'e1', event: { ...VEventMock, status: 'cancelled' } });
+    expect((VElement.querySelector('fieldset') as HTMLFieldSetElement).disabled).toBe(true);
+    expect(VElement.querySelector('button[type="submit"]')).toBeNull();
+    expect(VElement.querySelector('app-listing-preview app-badge')?.textContent?.trim()).toBe(
+      'Cancelled',
+    );
+  });
+
+  it('shows an API field error next to its field', async () => {
+    const VError: IAppError = {
+      status: 400,
+      code: 'InvalidParameters',
+      message: 'One or more fields are invalid.',
+      errors: { startsAt: ['The event must start in the future.'] },
+    };
+    const { FSubmit, FText } = await FSetup({
+      id: 'e1',
+      facade: { MUpdate: vi.fn(() => throwError(() => VError)) },
+    });
+    await FSubmit();
+    expect(FText('#event-starts-at-error')).toBe('The event must start in the future.');
+  });
+});
