@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "angular-best-practices-v20": {
+      "commit": "88d65c9e58523e7887177fac84c82bec3681fddc",
+      "computedHash": "678bc14573f9acee301e82f4dbd0757891905f79a6d8ab2033baf523724abaaf",
+      "skillPath": "skills/angular-best-practices-v20+/SKILL.md",
+      "source": "develite98/angular-best-practices",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
