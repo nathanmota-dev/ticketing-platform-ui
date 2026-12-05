@@ -4,18 +4,7 @@ import { CButton, TButtonRounded, TButtonSize, TButtonVariant } from './button';
 
 @Component({
   imports: [CButton],
-  template: `
-    <button
-      app-button
-      [variant]="VVariant()"
-      [size]="VSize()"
-      [rounded]="VRounded()"
-      [loading]="VLoading()"
-      [disabled]="VDisabled()"
-    >
-      Get Tickets
-    </button>
-  `,
+  templateUrl: './button.spec.html',
 })
 class CButtonHost {
   readonly VVariant = signal<TButtonVariant>('primary');

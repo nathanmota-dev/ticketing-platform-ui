@@ -1,0 +1,27 @@
+import preview from '../../../../../.storybook/preview';
+import { CBadge, TBadgeVariant } from './badge';
+
+interface IBadgeStoryArgs {
+  label: string;
+  variant: TBadgeVariant;
+}
+
+const VMeta = preview.type<{ args: IBadgeStoryArgs }>().meta({
+  title: 'Core/Badge',
+  component: CBadge,
+  tags: ['autodocs'],
+  argTypes: {
+    variant: { control: 'inline-radio', options: ['primary', 'glass'] },
+  },
+  args: { label: 'Concert', variant: 'primary' },
+});
+
+export const VCategory = VMeta.story({
+  name: 'Category (event card)',
+});
+
+export const VFeatured = VMeta.story({
+  name: 'Featured (banner)',
+  args: { label: 'Featured · On sale now', variant: 'glass' },
+  globals: { backgrounds: { value: 'dark' } },
+});

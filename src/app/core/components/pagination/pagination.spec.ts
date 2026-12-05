@@ -4,7 +4,7 @@ import { CPagination, FGetPaginationItems } from './pagination';
 
 @Component({
   imports: [CPagination],
-  template: `<app-pagination [(page)]="VPage" [pageSize]="12" [total]="VTotal()" />`,
+  templateUrl: './pagination.spec.html',
 })
 class CPaginationHost {
   readonly VPage = signal(1);

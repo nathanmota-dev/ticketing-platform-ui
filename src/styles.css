@@ -14,5 +14,7 @@
   --color-surface: #ffffff;
   --color-ink: #222222;
   --color-muted: #505050;
+  --color-subtle: #6a6a6a;
+  --color-divider: #cecece;
   --color-line: #e7e7e7;
 }
