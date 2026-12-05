@@ -8,6 +8,7 @@ import { CInput } from './input';
 })
 class CInputHost {
   readonly VValue = signal('');
+  readonly VError = signal('');
 }
 
 describe('CInput', () => {
@@ -16,7 +17,8 @@ describe('CInput', () => {
     await VFixture.whenStable();
     const VElement = VFixture.nativeElement as HTMLElement;
     const VInput = VElement.querySelector('input') as HTMLInputElement;
-    return { VFixture, VElement, VInput };
+    const VFormInput = VElement.querySelector('#email') as HTMLInputElement;
+    return { VFixture, VElement, VInput, VFormInput };
   }
 
   it('renders the label, the placeholder and the projected icon', async () => {
@@ -32,5 +34,27 @@ describe('CInput', () => {
     VInput.dispatchEvent(new Event('input'));
     await VFixture.whenStable();
     expect(VFixture.componentInstance.VValue()).toBe('London');
+  });
+
+  it('puts the form label above the box, tied to the input', async () => {
+    const { VElement, VFormInput } = await FSetup();
+    const VLabel = VElement.querySelector('label[for="email"]');
+    expect(VLabel?.textContent?.trim()).toBe('Email');
+    expect(VFormInput.getAttribute('aria-label')).toBeNull();
+    expect(VFormInput.autocomplete).toBe('email');
+    expect(VFormInput.required).toBe(true);
+  });
+
+  it('shows the error below the form box and links it to the input', async () => {
+    const { VFixture, VElement, VFormInput } = await FSetup();
+    expect(VFormInput.getAttribute('aria-invalid')).toBeNull();
+
+    VFixture.componentInstance.VError.set('The password is incorrect.');
+    await VFixture.whenStable();
+
+    const VError = VElement.querySelector('#email-error');
+    expect(VError?.textContent?.trim()).toBe('The password is incorrect.');
+    expect(VFormInput.getAttribute('aria-invalid')).toBe('true');
+    expect(VFormInput.getAttribute('aria-describedby')).toBe('email-error');
   });
 });

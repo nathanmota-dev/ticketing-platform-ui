@@ -9,6 +9,7 @@ interface IInputStoryArgs {
   variant: TInputVariant;
   icon: TInputPreviewIcon;
   submit: boolean;
+  error: string;
 }
 
 const VMeta = preview.type<{ args: IInputStoryArgs }>().meta({
@@ -19,13 +20,13 @@ const VMeta = preview.type<{ args: IInputStoryArgs }>().meta({
     docs: {
       description: {
         component:
-          'Use `<app-input [(value)]="...">` and project the icon with `inputIcon` and an optional trailing action with `inputSuffix`.',
+          'Use `<app-input [(value)]="...">` and project the icon with `inputIcon` and an optional trailing action with `inputSuffix`. The `form` variant puts the label above the box and shows `error` below it.',
       },
     },
   },
   argTypes: {
-    variant: { control: 'inline-radio', options: ['plain', 'outlined'] },
-    icon: { control: 'inline-radio', options: ['search', 'map-pin', 'calendar', 'mail'] },
+    variant: { control: 'inline-radio', options: ['plain', 'outlined', 'form'] },
+    icon: { control: 'inline-radio', options: ['search', 'map-pin', 'calendar', 'mail', 'lock'] },
   },
   args: {
     label: '',
@@ -34,6 +35,7 @@ const VMeta = preview.type<{ args: IInputStoryArgs }>().meta({
     variant: 'outlined',
     icon: 'mail',
     submit: false,
+    error: '',
   },
 });
 
@@ -60,4 +62,27 @@ export const VSearchDate = VMeta.story({
 export const VNewsletter = VMeta.story({
   name: 'Newsletter (footer)',
   args: { type: 'email', icon: 'mail', submit: true },
+});
+
+export const VFormEmail = VMeta.story({
+  name: 'Form · Email',
+  args: {
+    label: 'Email',
+    placeholder: 'Enter your email address',
+    type: 'email',
+    variant: 'form',
+    icon: 'mail',
+  },
+});
+
+export const VFormPasswordError = VMeta.story({
+  name: 'Form · Password with error',
+  args: {
+    label: 'Password',
+    placeholder: 'Enter your password',
+    type: 'password',
+    variant: 'form',
+    icon: 'lock',
+    error: 'Email or password is incorrect.',
+  },
 });
