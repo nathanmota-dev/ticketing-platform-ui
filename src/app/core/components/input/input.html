@@ -1,6 +1,11 @@
 <div class="flex w-full flex-col gap-2 font-sans">
-  @if (VVariant() === 'form' && VLabel()) {
-    <label class="text-base text-ink" [for]="VInputId()">{{ VLabel() }}</label>
+  @if (VLabelAbove() && VLabel()) {
+    <label
+      [class]="VVariant() === 'field' ? 'text-sm font-medium text-ink' : 'text-base text-ink'"
+      [for]="VInputId()"
+    >
+      {{ VLabel() }}
+    </label>
   }
   <label
     class="flex w-full items-center gap-3 transition-colors duration-150"
@@ -12,12 +17,17 @@
             (VError()
               ? 'border-danger focus-within:border-danger'
               : 'border-subtle focus-within:border-primary')
-          : 'h-14 rounded-2xl border border-subtle px-4 focus-within:border-primary'
+          : VVariant() === 'field'
+            ? 'h-12 rounded-xl border bg-surface px-4 ' +
+              (VError()
+                ? 'border-danger focus-within:border-danger'
+                : 'border-line focus-within:border-primary')
+            : 'h-14 rounded-2xl border border-subtle px-4 focus-within:border-primary'
     "
   >
     <ng-content select="[inputIcon]" />
     <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-      @if (VVariant() !== 'form' && VLabel()) {
+      @if (!VLabelAbove() && VLabel()) {
         <span class="text-xs font-semibold text-ink">{{ VLabel() }}</span>
       }
       <input
@@ -28,7 +38,7 @@
         [attr.autocomplete]="VAutocomplete()"
         [required]="VRequired()"
         [placeholder]="VPlaceholder()"
-        [attr.aria-label]="VVariant() === 'form' ? null : VLabel() || VPlaceholder()"
+        [attr.aria-label]="VLabelAbove() ? null : VLabel() || VPlaceholder()"
         [attr.aria-invalid]="VError() ? true : null"
         [attr.aria-describedby]="VError() ? VErrorId() : null"
         [value]="VValue()"
@@ -37,7 +47,7 @@
     </span>
     <ng-content select="[inputSuffix]" />
   </label>
-  @if (VVariant() === 'form' && VError()) {
+  @if (VLabelAbove() && VError()) {
     <p class="text-sm text-danger" [id]="VErrorId()">{{ VError() }}</p>
   }
 </div>
