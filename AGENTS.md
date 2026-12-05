@@ -16,6 +16,7 @@ Web UI for the Ticketing Platform (`../ticketing-platform`), an event ticketing 
 npm start                    # dev server at http://localhost:4200
 npm run build                # production build
 npm test -- --watch=false    # tests
+npm run storybook            # Storybook at http://localhost:6006
 ```
 
 ## Skills and rules
@@ -23,3 +24,4 @@ npm test -- --watch=false    # tests
 - **`.claude/skills/git-pr-conventions/SKILL.md`**: read it before committing and before opening a pull request.
 - **`.claude/skills/angular-best-practices-v20/SKILL.md`**: read it before implementing anything that involves TypeScript.
 - **`.claude/rules/typescript-conventions.md`**: read it before creating any file.
+- **`.claude/rules/angular-component-conventions.md`**: read it before creating or changing a component, template, or story (file order, Tailwind in the HTML, no HTML in TypeScript).

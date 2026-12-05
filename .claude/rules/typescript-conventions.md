@@ -16,16 +16,16 @@ Every declared name carries a one-letter prefix that says what kind of symbol it
 | Interface | `I` | PascalCase | `IUser`, `ITicket` |
 | Type alias | `T` | PascalCase | `TTheme`, `TTicketStatus` |
 | Class | `C` | PascalCase | `CThemeToggle`, `CTicketService` |
-| Variable | `v` | camelCase | `vIsDark`, `vTickets` |
-| Function | `f` | camelCase | `fFormatDate`, `fParseTicket` |
-| Method | `m` | camelCase | `mToggle`, `mLoadTickets` |
+| Variable | `V` | PascalCase | `VIsDark`, `VTickets` |
+| Function | `F` | PascalCase | `FFormatDate`, `FParseTicket` |
+| Method | `M` | PascalCase | `MToggle`, `MLoadTickets` |
 
 Rules:
 
-- Type-level symbols (interfaces, types, classes) use an uppercase prefix followed by a PascalCase name: `I` + `User` = `IUser`.
-- Value-level symbols (variables, functions, methods) use a lowercase prefix followed by a PascalCase name, so the whole identifier stays camelCase: `v` + `IsDark` = `vIsDark`.
+- Every symbol uses an uppercase prefix followed by a PascalCase name, so the whole identifier is PascalCase: `I` + `User` = `IUser`, `V` + `IsDark` = `VIsDark`, `M` + `Toggle` = `MToggle`.
+- Never use camelCase for an identifier.
 - Variables include `const`, `let`, class fields and properties (including Angular signals, `input()`, `output()`, and injected dependencies) and module-level constants.
-- Functions include top-level `function` declarations and functions assigned to variables (`const fFormatDate = (...) => ...`).
+- Functions include top-level `function` declarations and functions assigned to variables (`const FFormatDate = (...) => ...`).
 - Methods are functions declared inside a class.
 - Never stack prefixes or leave a name without one.
 
@@ -38,17 +38,17 @@ export interface IThemeState {
   theme: TTheme;
 }
 
-export function fGetSystemTheme(): TTheme {
-  const vPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  return vPrefersDark ? 'dark' : 'light';
+export function FGetSystemTheme(): TTheme {
+  const VPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  return VPrefersDark ? 'dark' : 'light';
 }
 
 @Component({ selector: 'app-theme-toggle', templateUrl: './theme-toggle.html' })
 export class CThemeToggle {
-  readonly vTheme = signal<TTheme>(fGetSystemTheme());
+  readonly VTheme = signal<TTheme>(FGetSystemTheme());
 
-  mToggle(): void {
-    this.vTheme.update((vCurrent) => (vCurrent === 'dark' ? 'light' : 'dark'));
+  MToggle(): void {
+    this.VTheme.update((VCurrent) => (VCurrent === 'dark' ? 'light' : 'dark'));
   }
 }
 ```
