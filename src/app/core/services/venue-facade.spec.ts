@@ -128,4 +128,59 @@ describe('CVenueFacade', () => {
     });
     await VDelete;
   });
+
+  it('saves an edited venue and its section changes in order, then reads it back', async () => {
+    const { VVenues, VHttp } = FSetup();
+    const VVenueUrl = `${VEnvironment.UrlBack}/venues/${VVenueId}`;
+    const VDetails = {
+      name: 'Arena Norte',
+      address: 'Rua A, 100',
+      city: 'Recife',
+      state: 'PE',
+      country: 'Brasil',
+    };
+    const VSave = firstValueFrom(
+      VVenues.MUpdateWithSections(VVenueId, VDetails, {
+        created: [VSectionRequest],
+        updated: [{ id: VSectionId, request: { ...VSectionRequest, name: 'Camarote' } }],
+        removedIds: ['6f1c2a40-0000-4000-8000-000000000012'],
+      }),
+    );
+
+    const VUpdateVenue = VHttp.expectOne({ method: 'PUT', url: VVenueUrl });
+    VHttp.expectNone(`${VVenueUrl}/sections`);
+    VUpdateVenue.flush(VVenueMock);
+    VHttp.expectOne({ method: 'POST', url: `${VVenueUrl}/sections` }).flush({});
+    const VUpdate = VHttp.expectOne({ method: 'PUT', url: `${VVenueUrl}/sections/${VSectionId}` });
+    expect(VUpdate.request.body.name).toBe('Camarote');
+    VUpdate.flush({});
+    VHttp.expectOne({
+      method: 'DELETE',
+      url: `${VVenueUrl}/sections/6f1c2a40-0000-4000-8000-000000000012`,
+    }).flush(null, { status: 204, statusText: 'No Content' });
+    VHttp.expectOne({ method: 'GET', url: VVenueUrl }).flush(VVenueMock);
+
+    expect(await VSave).toEqual(VVenueMock);
+  });
+
+  it('stops at the first failed section change', async () => {
+    const { VVenues, VHttp } = FSetup();
+    const VVenueUrl = `${VEnvironment.UrlBack}/venues/${VVenueId}`;
+    const VSave = firstValueFrom(
+      VVenues.MUpdateWithSections(VVenueId, VVenueMock, {
+        created: [],
+        updated: [],
+        removedIds: [VSectionId, '6f1c2a40-0000-4000-8000-000000000012'],
+      }),
+    ).catch((VError) => VError);
+
+    VHttp.expectOne({ method: 'PUT', url: VVenueUrl }).flush(VVenueMock);
+    VHttp.expectOne({ method: 'DELETE', url: `${VVenueUrl}/sections/${VSectionId}` }).flush(
+      { code: 'SectionHasTickets', message: '' },
+      { status: 409, statusText: 'Conflict' },
+    );
+    await VSave;
+    VHttp.expectNone(`${VVenueUrl}/sections/6f1c2a40-0000-4000-8000-000000000012`);
+    VHttp.expectNone(VVenueUrl);
+  });
 });
