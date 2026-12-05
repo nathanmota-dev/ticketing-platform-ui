@@ -1,0 +1,132 @@
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
+  <header class="flex items-center justify-between gap-6">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-2xl font-medium text-ink">{{ VTitle() }}</h1>
+      <p class="text-sm text-muted">
+        @if (VReadOnly()) {
+          Only the organizer who created this venue, or an admin, can change it.
+        } @else {
+          Sections are seated (rows of numbered seats) or general admission (a capacity).
+        }
+      </p>
+    </div>
+    <a
+      [routerLink]="VVenuesPath"
+      class="flex items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      <svg
+        class="size-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m12 19-7-7 7-7M19 12H5" />
+      </svg>
+      Back to Venues
+    </a>
+  </header>
+
+  @if (VLoading()) {
+    <p class="py-16 text-center text-sm text-muted" aria-live="polite">Loading the venue…</p>
+  } @else if (VLoadError()) {
+    <div class="rounded-2xl border border-danger bg-danger-100 px-6 py-4" role="alert">
+      <p class="text-sm text-danger">{{ VLoadError() }}</p>
+    </div>
+  } @else {
+    <form class="flex items-start gap-8" novalidate (submit)="MSubmit($event)">
+      <fieldset class="flex min-w-0 flex-1 flex-col gap-6" [disabled]="VReadOnly()">
+        <legend class="sr-only">{{ VTitle() }}</legend>
+
+        <app-card title="Venue details">
+          <div class="flex flex-col gap-4">
+            @for (VField of VDetailsFields.slice(0, 2); track VField.field) {
+              <app-input
+                variant="field"
+                [label]="VField.label"
+                [inputId]="'venue-' + VField.field"
+                [value]="VDetails()[VField.field]"
+                [error]="VErrors().details[VField.field] ?? ''"
+                (valueChange)="MSetDetail(VField.field, $event)"
+              />
+            }
+            <div class="grid grid-cols-[2fr_0.6fr_1fr] gap-4">
+              @for (VField of VDetailsFields.slice(2); track VField.field) {
+                <app-input
+                  variant="field"
+                  [label]="VField.label"
+                  [inputId]="'venue-' + VField.field"
+                  [value]="VDetails()[VField.field]"
+                  [error]="VErrors().details[VField.field] ?? ''"
+                  (valueChange)="MSetDetail(VField.field, $event)"
+                />
+              }
+            </div>
+          </div>
+        </app-card>
+
+        <app-card title="Sections">
+          @if (!VReadOnly()) {
+            <button
+              cardAction
+              app-button
+              variant="outline"
+              size="sm"
+              rounded="full"
+              (click)="MAddSection()"
+            >
+              <svg
+                class="size-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M12 5v14" />
+              </svg>
+              Add Section
+            </button>
+          }
+          @for (VSection of VSections(); track VSection.key) {
+            <app-section-editor
+              [section]="VSection"
+              [errors]="VErrors().sections[VSection.key] ?? {}"
+              [removable]="!VReadOnly() && VSections().length > 1"
+              (change)="MChangeSection($event)"
+              (remove)="MRemoveSection(VSection.key)"
+            />
+          }
+          @if (VErrors().sectionList) {
+            <p class="text-sm text-danger">{{ VErrors().sectionList }}</p>
+          }
+        </app-card>
+      </fieldset>
+
+      <aside class="flex w-[400px] shrink-0 flex-col gap-6">
+        <app-venue-summary [sections]="VSections()">
+          @if (VFormError()) {
+            <p class="text-sm text-danger" role="alert">{{ VFormError() }}</p>
+          }
+          @if (!VReadOnly()) {
+            <button app-button type="submit" size="lg" class="w-full" [loading]="VSubmitting()">
+              {{ VVenueId ? 'Save Changes' : 'Save Venue' }}
+            </button>
+          }
+          <button app-button variant="outline" size="lg" class="w-full" (click)="MCancel()">
+            {{ VReadOnly() ? 'Back to Venues' : 'Cancel' }}
+          </button>
+        </app-venue-summary>
+        <p class="text-[13px] text-muted">
+          Changing a section later does not touch events that already have tickets. A section with
+          tickets can't be removed.
+        </p>
+      </aside>
+    </form>
+  }
+</section>

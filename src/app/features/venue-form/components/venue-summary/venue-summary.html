@@ -1,0 +1,19 @@
+<app-card title="Summary">
+  <dl class="flex flex-col gap-4 text-sm">
+    @for (VLine of VLines(); track VLine.key) {
+      <div class="flex items-center justify-between gap-4">
+        <dt class="text-muted">{{ VLine.label }}</dt>
+        <dd class="font-medium text-ink tabular-nums">{{ VLine.capacity | number: '1.0-0' }}</dd>
+      </div>
+    } @empty {
+      <div><dt class="text-muted">Add a section to see the capacity.</dt></div>
+    }
+    <div class="flex items-center justify-between gap-4 border-t border-line pt-4">
+      <dt class="text-muted">Total capacity</dt>
+      <dd class="font-semibold text-ink tabular-nums" data-testid="venue-total">
+        {{ VTotal() | number: '1.0-0' }}
+      </dd>
+    </div>
+  </dl>
+  <ng-content />
+</app-card>
