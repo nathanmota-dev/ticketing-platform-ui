@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { FToAppError } from './error-message-resolver';
+import { FResourceError, FToAppError } from './error-message-resolver';
 import { VDefaultErrorMessage, VErrorMessages } from './error-messages';
 
 function FHttpError(VStatus: number, VBody: unknown): HttpErrorResponse {
@@ -53,6 +53,26 @@ describe('FToAppError', () => {
 
   it('gives the generic message for an error that is not HTTP', () => {
     expect(FToAppError(new TypeError('boom'))).toEqual({
+      status: 0,
+      code: null,
+      message: VDefaultErrorMessage,
+    });
+  });
+});
+
+describe('FResourceError', () => {
+  const VAppError = { status: 404, code: 'VenueNotFound', message: VErrorMessages.VenueNotFound };
+
+  it('reads the app error a resource kept as the cause', () => {
+    expect(FResourceError(new Error('wrapped', { cause: VAppError }))).toEqual(VAppError);
+  });
+
+  it('keeps an app error given directly', () => {
+    expect(FResourceError(VAppError)).toEqual(VAppError);
+  });
+
+  it('gives the generic message for anything else', () => {
+    expect(FResourceError(new TypeError('boom'))).toEqual({
       status: 0,
       code: null,
       message: VDefaultErrorMessage,
