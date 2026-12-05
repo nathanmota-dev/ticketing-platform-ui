@@ -1,22 +1,41 @@
 <header class="mx-auto grid h-10 w-full max-w-[1232px] grid-cols-3 items-center font-sans">
   <nav aria-label="Main" class="flex items-center gap-8">
-    <a
-      routerLink="/"
-      routerLinkActive="underline decoration-ink decoration-1 underline-offset-8"
-      ariaCurrentWhenActive="page"
-      [routerLinkActiveOptions]="{ exact: true }"
-      class="text-base font-medium text-ink hover:text-primary"
-    >
-      Events
-    </a>
-    <a
-      routerLink="/my-bookings"
-      routerLinkActive="underline decoration-ink decoration-1 underline-offset-8"
-      ariaCurrentWhenActive="page"
-      class="text-base font-medium text-ink hover:text-primary"
-    >
-      My Bookings
-    </a>
+    @if (VVariant() === 'organizer') {
+      <a
+        routerLink="/organizer/events"
+        routerLinkActive="underline decoration-ink decoration-1 underline-offset-8"
+        ariaCurrentWhenActive="page"
+        class="text-base font-medium text-ink hover:text-primary"
+      >
+        My Events
+      </a>
+      <a
+        routerLink="/organizer/venues"
+        routerLinkActive="underline decoration-ink decoration-1 underline-offset-8"
+        ariaCurrentWhenActive="page"
+        class="text-base font-medium text-ink hover:text-primary"
+      >
+        Venues
+      </a>
+    } @else {
+      <a
+        routerLink="/"
+        routerLinkActive="underline decoration-ink decoration-1 underline-offset-8"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="text-base font-medium text-ink hover:text-primary"
+      >
+        Events
+      </a>
+      <a
+        routerLink="/my-bookings"
+        routerLinkActive="underline decoration-ink decoration-1 underline-offset-8"
+        ariaCurrentWhenActive="page"
+        class="text-base font-medium text-ink hover:text-primary"
+      >
+        My Bookings
+      </a>
+    }
   </nav>
 
   <a routerLink="/" class="justify-self-center" aria-label="Ticketer home">
@@ -24,35 +43,54 @@
   </a>
 
   <div class="flex items-center gap-6 justify-self-end">
-    <button
-      type="button"
-      class="flex size-10 cursor-pointer items-center justify-center rounded-xl text-ink transition-colors duration-150 hover:bg-primary-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      aria-label="Cart"
-      (click)="VCart.emit()"
-    >
-      <svg class="size-9" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
-        <path
-          transform="translate(1.25 3.75)"
-          d="M.118 .72c.206-.439 .647-.72 1.132-.72h2.917c.573 0 1.073 .39 1.212 .947l1.014 4.053h30.625l-4.792 19.167h-23.619l-4.334-17.336-3.983-4.781c-.311-.372-.378-.891-.172-1.33zM7.018 7.5l3.541 14.167h19.715l3.542-14.167zM9.583 27.5c-.69 0-1.25 .56-1.25 1.25 0 .69 .56 1.25 1.25 1.25 .691 0 1.25-.56 1.25-1.25 0-.69-.559-1.25-1.25-1.25zM5.833 28.75c0-2.071 1.679-3.75 3.75-3.75 2.071 0 3.75 1.679 3.75 3.75 0 2.071-1.679 3.75-3.75 3.75-2.071 0-3.75-1.679-3.75-3.75zM31.25 27.5c-.69 0-1.25 .56-1.25 1.25 0 .69 .56 1.25 1.25 1.25 .69 0 1.25-.56 1.25-1.25 0-.69-.56-1.25-1.25-1.25zM27.5 28.75c0-2.071 1.679-3.75 3.75-3.75 2.071 0 3.75 1.679 3.75 3.75 0 2.071-1.679 3.75-3.75 3.75-2.071 0-3.75-1.679-3.75-3.75z"
-        />
-      </svg>
-    </button>
-
-    <button app-button (click)="VLogin.emit()">
-      <svg
-        class="size-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
+    @if (VVariant() === 'organizer') {
+      <button app-button variant="outline" (click)="VAccount.emit()">
+        <svg
+          class="size-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        My Account
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="flex size-10 cursor-pointer items-center justify-center rounded-xl text-ink transition-colors duration-150 hover:bg-primary-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        aria-label="Cart"
+        (click)="VCart.emit()"
       >
-        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-        <circle cx="12" cy="7" r="4" />
-      </svg>
-      Login/Register
-    </button>
+        <svg class="size-9" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
+          <path
+            transform="translate(1.25 3.75)"
+            d="M.118 .72c.206-.439 .647-.72 1.132-.72h2.917c.573 0 1.073 .39 1.212 .947l1.014 4.053h30.625l-4.792 19.167h-23.619l-4.334-17.336-3.983-4.781c-.311-.372-.378-.891-.172-1.33zM7.018 7.5l3.541 14.167h19.715l3.542-14.167zM9.583 27.5c-.69 0-1.25 .56-1.25 1.25 0 .69 .56 1.25 1.25 1.25 .691 0 1.25-.56 1.25-1.25 0-.69-.559-1.25-1.25-1.25zM5.833 28.75c0-2.071 1.679-3.75 3.75-3.75 2.071 0 3.75 1.679 3.75 3.75 0 2.071-1.679 3.75-3.75 3.75-2.071 0-3.75-1.679-3.75-3.75zM31.25 27.5c-.69 0-1.25 .56-1.25 1.25 0 .69 .56 1.25 1.25 1.25 .69 0 1.25-.56 1.25-1.25 0-.69-.56-1.25-1.25-1.25zM27.5 28.75c0-2.071 1.679-3.75 3.75-3.75 2.071 0 3.75 1.679 3.75 3.75 0 2.071-1.679 3.75-3.75 3.75-2.071 0-3.75-1.679-3.75-3.75z"
+          />
+        </svg>
+      </button>
+
+      <button app-button (click)="VLogin.emit()">
+        <svg
+          class="size-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        Login/Register
+      </button>
+    }
   </div>
 </header>
