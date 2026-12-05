@@ -1,0 +1,54 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { IAppError } from '../interfaces/common/app-error';
+import { TApiErrorCode } from '../interfaces/common/api-error';
+import { VDefaultErrorMessage, VErrorMessages } from './error-messages';
+
+/**
+ * Turns any HTTP failure into an `IAppError`. Only a body with a known API code is trusted:
+ * the text the server sent is never shown, so a proxy page or a stack trace can't reach the screen.
+ */
+export function FToAppError(VError: unknown): IAppError {
+  const VStatus = VError instanceof HttpErrorResponse ? VError.status : 0;
+  const VBody = VError instanceof HttpErrorResponse ? VError.error : undefined;
+  const VCode = FGetApiErrorCode(VBody);
+
+  if (VCode === null) {
+    return { status: VStatus, code: null, message: VDefaultErrorMessage };
+  }
+
+  const VFieldErrors = VCode === 'InvalidParameters' ? FGetFieldErrors(VBody) : undefined;
+  return {
+    status: VStatus,
+    code: VCode,
+    message: VErrorMessages[VCode],
+    ...(VFieldErrors ? { errors: VFieldErrors } : {}),
+  };
+}
+
+function FGetApiErrorCode(VBody: unknown): TApiErrorCode | null {
+  if (!FIsRecord(VBody) || typeof VBody['code'] !== 'string') {
+    return null;
+  }
+
+  const VCode = VBody['code'];
+  return Object.hasOwn(VErrorMessages, VCode) ? (VCode as TApiErrorCode) : null;
+}
+
+function FGetFieldErrors(VBody: unknown): Record<string, string[]> | undefined {
+  if (!FIsRecord(VBody) || !FIsRecord(VBody['errors'])) {
+    return undefined;
+  }
+
+  const VEntries = Object.entries(VBody['errors'])
+    .map(([VField, VMessages]) => [
+      VField,
+      Array.isArray(VMessages) ? VMessages.filter((VMessage) => typeof VMessage === 'string') : [],
+    ])
+    .filter(([, VMessages]) => VMessages.length > 0);
+
+  return VEntries.length > 0 ? Object.fromEntries(VEntries) : undefined;
+}
+
+function FIsRecord(VValue: unknown): VValue is Record<string, unknown> {
+  return typeof VValue === 'object' && VValue !== null && !Array.isArray(VValue);
+}

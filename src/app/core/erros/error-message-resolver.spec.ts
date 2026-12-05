@@ -1,0 +1,61 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { FToAppError } from './error-message-resolver';
+import { VDefaultErrorMessage, VErrorMessages } from './error-messages';
+
+function FHttpError(VStatus: number, VBody: unknown): HttpErrorResponse {
+  return new HttpErrorResponse({ status: VStatus, error: VBody });
+}
+
+describe('FToAppError', () => {
+  it('keeps a known API error with the front-end message', () => {
+    const VResult = FToAppError(
+      FHttpError(409, { code: 'EmailAlreadyInUse', message: 'Email is already in use.' }),
+    );
+    expect(VResult).toEqual({
+      status: 409,
+      code: 'EmailAlreadyInUse',
+      message: VErrorMessages.EmailAlreadyInUse,
+    });
+  });
+
+  it('keeps the field errors of InvalidParameters', () => {
+    const VResult = FToAppError(
+      FHttpError(400, {
+        code: 'InvalidParameters',
+        message: 'One or more fields are invalid.',
+        errors: { email: ['The Email field is not a valid e-mail address.'], name: [42] },
+      }),
+    );
+    expect(VResult.code).toBe('InvalidParameters');
+    expect(VResult.errors).toEqual({ email: ['The Email field is not a valid e-mail address.'] });
+  });
+
+  it('gives the generic message for an exception the API answered as InternalError', () => {
+    const VResult = FToAppError(
+      FHttpError(500, { code: 'InternalError', message: 'An unexpected error occurred.' }),
+    );
+    expect(VResult).toEqual({ status: 500, code: 'InternalError', message: VDefaultErrorMessage });
+  });
+
+  it.each([
+    ['a network failure', FHttpError(0, new ProgressEvent('error'))],
+    ['a proxy HTML page', FHttpError(502, '<html><body>Bad Gateway</body></html>')],
+    ['a code the front-end does not know', FHttpError(409, { code: 'SomethingNew', message: 'x' })],
+    ['a body without a code', FHttpError(500, { title: 'Server Error', detail: 'at Foo.Bar()' })],
+    ['an empty body', FHttpError(503, null)],
+    ['an inherited property name as code', FHttpError(400, { code: 'toString' })],
+  ])('gives the generic message for %s', (_VCase, VError) => {
+    const VResult = FToAppError(VError);
+    expect(VResult.code).toBeNull();
+    expect(VResult.message).toBe(VDefaultErrorMessage);
+    expect(VResult.status).toBe(VError.status);
+  });
+
+  it('gives the generic message for an error that is not HTTP', () => {
+    expect(FToAppError(new TypeError('boom'))).toEqual({
+      status: 0,
+      code: null,
+      message: VDefaultErrorMessage,
+    });
+  });
+});
