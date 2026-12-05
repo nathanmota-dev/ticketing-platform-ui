@@ -1,3 +1,8 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+export const VAppRoutes: Routes = [
+  {
+    path: '',
+    loadChildren: () => import('./views/consumer.routes'),
+  },
+];

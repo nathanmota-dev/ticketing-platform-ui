@@ -1,0 +1,56 @@
+<div class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
+  <app-featured-banner [events]="VFeaturedEvents">
+    <app-search-bar />
+  </app-featured-banner>
+
+  <section class="flex flex-col gap-8" aria-labelledby="upcoming-title">
+    <header class="flex flex-col gap-1">
+      <h2 id="upcoming-title" class="text-[28px] font-semibold text-ink">Upcoming Events</h2>
+      <p class="text-[15px] text-muted">Concerts, theater, festivals and more near you.</p>
+    </header>
+
+    <div class="flex items-center justify-between">
+      <div class="flex gap-2" role="group" aria-label="Filter by category">
+        @for (VChip of VCategoryChips; track VChip.label) {
+          <button
+            app-button
+            rounded="full"
+            [variant]="VChip.category === VSelectedCategory() ? 'primary' : 'secondary'"
+            [attr.aria-pressed]="VChip.category === VSelectedCategory()"
+            (click)="MSelectCategory(VChip.category)"
+          >
+            {{ VChip.label }}
+          </button>
+        }
+      </div>
+
+      <div class="flex items-center gap-4">
+        <p class="text-sm font-medium text-ink" aria-live="polite">{{ VTotal() }} events found</p>
+        <app-select
+          prefix="Sort:"
+          ariaLabel="Sort events by"
+          [options]="VSortOptions"
+          [(value)]="VSort"
+        />
+      </div>
+    </div>
+
+    <ul class="grid grid-cols-4 gap-x-6 gap-y-8">
+      @for (VEvent of VEvents(); track VEvent.id) {
+        <li>
+          <app-event-card
+            [name]="VEvent.name"
+            [category]="VEvent.category"
+            [startsAt]="VEvent.startsAt"
+            [venue]="VEvent.venue.name"
+            [city]="VEvent.venue.city"
+            [price]="VEvent.price"
+            [imageUrl]="VEvent.flyerUrl"
+          />
+        </li>
+      }
+    </ul>
+
+    <app-pagination [(page)]="VPage" [pageSize]="VPageSize" [total]="VTotal()" />
+  </section>
+</div>

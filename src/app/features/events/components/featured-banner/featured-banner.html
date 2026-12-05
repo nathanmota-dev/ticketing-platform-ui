@@ -1,0 +1,84 @@
+<section
+  class="relative isolate h-[480px] overflow-hidden rounded-3xl bg-ink font-sans"
+  aria-roledescription="carousel"
+  aria-label="Featured events"
+>
+  <swiper-container
+    #VSwiperRef
+    init="false"
+    class="block h-full"
+    (swiperslidechange)="MOnSlideChange($event)"
+  >
+    @for (VEvent of VEvents(); track VEvent.id; let VIndex = $index) {
+      <swiper-slide
+        class="relative h-full"
+        role="group"
+        aria-roledescription="slide"
+        [attr.aria-label]="VIndex + 1 + ' of ' + VEvents().length"
+      >
+        @if (VEvent.flyerUrl) {
+          <img
+            class="absolute inset-0 size-full object-cover"
+            [src]="VEvent.flyerUrl"
+            [alt]="VEvent.name"
+          />
+        }
+        <div
+          class="absolute inset-0 bg-linear-to-b from-black/80 via-black/20 via-70% to-transparent"
+        ></div>
+
+        <div class="relative flex w-[620px] flex-col gap-3.5 p-10">
+          <app-badge class="self-start" label="Featured · On sale now" variant="glass" />
+          <h2 class="text-5xl leading-[1.1] font-semibold tracking-[-1px] text-balance text-white">
+            {{ VEvent.name }}
+          </h2>
+          <p class="text-base text-line">
+            {{ VEvent.startsAt | date: 'EEE, MMMM d · hh:mm a' }} · {{ VEvent.venue.name }},
+            {{ VEvent.venue.city }}
+          </p>
+          <div class="flex items-center gap-4 pt-2">
+            <button app-button size="lg" (click)="VGetTickets.emit(VEvent)">
+              Get Tickets
+              <svg
+                class="size-[18px]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+            @if (VEvent.price !== null) {
+              <span class="text-base text-white">
+                From <span class="font-semibold">R$ {{ VEvent.price | number: '1.0-0' }}</span>
+              </span>
+            }
+          </div>
+        </div>
+      </swiper-slide>
+    }
+  </swiper-container>
+
+  @if (VEvents().length > 1) {
+    <div class="absolute top-10 right-10 z-10 flex items-center gap-2">
+      @for (VEvent of VEvents(); track VEvent.id; let VIndex = $index) {
+        <button
+          type="button"
+          class="h-2 cursor-pointer rounded-full transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          [class]="VIndex === VActiveIndex() ? 'w-6 bg-white' : 'w-2 bg-white/40 hover:bg-white/70'"
+          [attr.aria-label]="'Show featured event ' + (VIndex + 1)"
+          [attr.aria-current]="VIndex === VActiveIndex() ? 'true' : null"
+          (click)="MGoTo(VIndex)"
+        ></button>
+      }
+    </div>
+  }
+
+  <div class="absolute inset-x-10 bottom-10 z-10">
+    <ng-content />
+  </div>
+</section>
