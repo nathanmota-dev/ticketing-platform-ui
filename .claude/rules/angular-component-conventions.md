@@ -8,6 +8,28 @@ paths:
 
 Apply these rules whenever you create or change an Angular component, directive, or story in this repository.
 
+## Folder structure
+
+`core/`, `views/` and `features/` sit side by side in `src/app/`. Keep nesting shallow: the goal is to find any file in a few clicks.
+
+```text
+src/app/
+├── app.routes.ts            ← loadChildren for each flow's routes file
+├── app.html                 ← navbar, <router-outlet />, footer
+├── core/components/         ← global, reusable UI (button, input, navbar, footer…)
+├── views/
+│   ├── consumer.routes.ts   ← routes of one flow, next to its views
+│   └── events/              ← one folder per page: only events.ts, events.html, events.spec.ts
+└── features/
+    └── events/              ← everything a page needs besides the page itself
+        ├── components/      ← components used only by this feature
+        ├── models/
+        └── mocks/
+```
+
+- A view folder holds only the page component (`.ts`, `.html`, `.spec.ts`). Nothing else goes inside it.
+- A component used by a single feature goes in `features/<feature>/components/`. A component used across features goes in `core/components/`.
+
 ## Order inside a `.ts` file
 
 1. Imports.
