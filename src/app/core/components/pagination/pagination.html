@@ -1,0 +1,70 @@
+<nav aria-label="Pagination" class="flex items-center justify-center gap-2 font-sans">
+  <button
+    type="button"
+    class="flex size-10 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface text-sm font-semibold text-ink transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary enabled:hover:bg-primary-100 disabled:cursor-not-allowed disabled:opacity-50"
+    aria-label="Previous page"
+    [disabled]="VIsFirst()"
+    (click)="MGoTo(VPage() - 1)"
+  >
+    <svg
+      class="size-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+  </button>
+
+  @for (VItem of VItems(); track VItem.kind === 'page' ? VItem.page : VItem.key) {
+    @if (VItem.kind === 'page') {
+      <button
+        type="button"
+        class="flex size-10 cursor-pointer items-center justify-center rounded-xl text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        [class]="
+          VItem.active
+            ? 'bg-primary text-surface'
+            : 'border border-line bg-surface text-ink hover:bg-primary-100'
+        "
+        [attr.aria-current]="VItem.active ? 'page' : null"
+        [attr.aria-label]="'Page ' + VItem.page"
+        (click)="MGoTo(VItem.page)"
+      >
+        {{ VItem.page }}
+      </button>
+    } @else {
+      <span class="flex size-10 items-center justify-center text-sm text-muted" aria-hidden="true">
+        …
+      </span>
+    }
+  }
+
+  <button
+    type="button"
+    class="flex size-10 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface text-sm font-semibold text-ink transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary enabled:hover:bg-primary-100 disabled:cursor-not-allowed disabled:opacity-50"
+    aria-label="Next page"
+    [disabled]="VIsLast()"
+    (click)="MGoTo(VPage() + 1)"
+  >
+    <svg
+      class="size-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  </button>
+
+  <span class="ml-2 text-[13px] text-muted">
+    Showing {{ VRangeStart() }}–{{ VRangeEnd() }} of {{ VTotal() }}
+  </span>
+</nav>

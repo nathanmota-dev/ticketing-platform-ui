@@ -1,3 +1,18 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary: #4b4fa8;
+  --color-primary-600: #3f4392;
+  --color-primary-500: #6b6eb8;
+  --color-primary-400: #8e90c9;
+  --color-primary-300: #b2b4dc;
+  --color-primary-200: #cacbe7;
+  --color-primary-100: #eeeef7;
+
+  --color-surface: #ffffff;
+  --color-ink: #222222;
+  --color-muted: #505050;
+  --color-line: #e7e7e7;
+}
