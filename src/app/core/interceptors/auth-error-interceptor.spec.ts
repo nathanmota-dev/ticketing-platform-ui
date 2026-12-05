@@ -33,14 +33,14 @@ describe('FAuthErrorInterceptor', () => {
     );
   }
 
-  it('clears the session and redirects on a 401, and still passes the error on', () => {
+  it('clears the session and goes to login on a 401, and still passes the error on', () => {
     const { VHttpClient, VHttp, VClear, VNavigate } = FSetup();
     const VError = vi.fn();
     VHttpClient.get(VEndpoint.BookingEndpoint.Mine).subscribe({ error: VError });
     FFail(VHttp, VEndpoint.BookingEndpoint.Mine, 401);
 
     expect(VClear).toHaveBeenCalled();
-    expect(VNavigate).toHaveBeenCalledWith('/home');
+    expect(VNavigate).toHaveBeenCalledWith('/login');
     expect(VError).toHaveBeenCalled();
   });
 
@@ -55,7 +55,7 @@ describe('FAuthErrorInterceptor', () => {
     expect(VNavigate).not.toHaveBeenCalled();
   });
 
-  it('redirects without clearing the session on a 403', () => {
+  it('goes home without clearing the session on a 403', () => {
     const { VHttpClient, VHttp, VClear, VNavigate } = FSetup();
     VHttpClient.get(VEndpoint.UserEndpoint.List).subscribe({ error: () => undefined });
     FFail(VHttp, VEndpoint.UserEndpoint.List, 403);

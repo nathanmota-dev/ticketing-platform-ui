@@ -1,0 +1,6 @@
+<section class="mx-auto flex w-full max-w-[1232px] flex-col items-center gap-6 py-20 font-sans">
+  <p class="text-xl font-medium text-ink">Você está logado como {{ VRoles() }}</p>
+  <button app-button type="button" variant="outline" [loading]="VLoggingOut()" (click)="MLogout()">
+    Log out
+  </button>
+</section>

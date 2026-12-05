@@ -114,7 +114,7 @@ describe('CAuthFacade', () => {
     await VLogout;
 
     expect(VAuth.VCurrentUser()).toBeNull();
-    expect(VNavigate).toHaveBeenCalledWith('/home');
+    expect(VNavigate).toHaveBeenCalledWith('/login');
   });
 
   it('checks roles', async () => {

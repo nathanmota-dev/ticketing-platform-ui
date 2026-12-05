@@ -3,13 +3,13 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
 import { VEnvironment } from '../enviroments/environment';
-import { VAuthRedirectPath } from '../guards/auth-redirect';
+import { VHomePath, VLoginPath } from '../guards/auth-redirect';
 import { CAuthFacade } from '../services/auth-facade';
 import { FIsApiUrl } from './credentials-interceptor';
 
 /**
  * Reacts to the API saying the session is gone (401) or the user lacks the role (403):
- * clears the local session on a 401 and sends the user away. The error still reaches the caller.
+ * on a 401 clears the local session and goes to login; on a 403 goes home. The error still reaches the caller.
  */
 export const FAuthErrorInterceptor: HttpInterceptorFn = (VRequest, VNext) => {
   const VAuth = inject(CAuthFacade);
@@ -24,9 +24,9 @@ export const FAuthErrorInterceptor: HttpInterceptorFn = (VRequest, VNext) => {
 
         if (VError.status === 401 && !FIsSessionProbe(VRequest)) {
           VAuth.MClearSession();
-          void VRouter.navigateByUrl(VAuthRedirectPath);
+          void VRouter.navigateByUrl(VLoginPath);
         } else if (VError.status === 403) {
-          void VRouter.navigateByUrl(VAuthRedirectPath);
+          void VRouter.navigateByUrl(VHomePath);
         }
       },
     }),

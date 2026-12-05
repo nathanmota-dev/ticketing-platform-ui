@@ -1,0 +1,116 @@
+<section class="mx-auto flex w-full max-w-[1232px] flex-col items-center gap-10 font-sans">
+  <header class="flex flex-col items-center gap-1 text-center">
+    <h1 class="text-2xl font-medium text-ink">Sign Up</h1>
+    <p class="text-sm text-muted">Create an account to buy tickets and see your bookings.</p>
+  </header>
+
+  <div
+    class="flex w-full max-w-[616px] justify-center rounded-2xl border border-line bg-surface px-6 py-13"
+  >
+    <form class="flex w-full max-w-[400px] flex-col gap-6" novalidate (submit)="MSubmit($event)">
+      <div class="flex flex-col gap-6">
+        <app-input
+          label="Name"
+          placeholder="Enter your name"
+          variant="form"
+          inputId="register-name"
+          name="name"
+          autocomplete="name"
+          required
+          [error]="VNameError()"
+          [(value)]="VName"
+        >
+          <svg
+            inputIcon
+            class="size-5 shrink-0 text-ink"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+        </app-input>
+
+        <app-input
+          label="Email"
+          placeholder="Enter your email address"
+          type="email"
+          variant="form"
+          inputId="register-email"
+          name="email"
+          autocomplete="email"
+          required
+          [error]="VEmailError()"
+          [(value)]="VEmail"
+        >
+          <svg
+            inputIcon
+            class="size-5 shrink-0 text-ink"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="20" height="16" x="2" y="4" rx="2" />
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+          </svg>
+        </app-input>
+
+        <app-input
+          label="Password"
+          placeholder="At least 8 characters"
+          type="password"
+          variant="form"
+          inputId="register-password"
+          name="password"
+          autocomplete="new-password"
+          required
+          [error]="VPasswordError()"
+          [(value)]="VPassword"
+        >
+          <svg
+            inputIcon
+            class="size-5 shrink-0 text-ink"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="18" height="11" x="3" y="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+        </app-input>
+      </div>
+
+      @if (VFormError()) {
+        <p class="text-sm text-danger" role="alert">{{ VFormError() }}</p>
+      }
+
+      <button app-button type="submit" size="lg" class="w-full" [loading]="VSubmitting()">
+        Create account
+      </button>
+
+      <p class="text-center text-base text-subtle">
+        Already have an account?
+        <a
+          routerLink="/login"
+          [queryParams]="VReturnUrl ? { returnUrl: VReturnUrl } : {}"
+          class="font-medium text-primary hover:underline"
+        >
+          Log In
+        </a>
+      </p>
+    </form>
+  </div>
+</section>

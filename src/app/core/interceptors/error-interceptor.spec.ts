@@ -61,7 +61,7 @@ describe('FErrorInterceptor', () => {
       { code: 'Unauthorized', message: '' },
       { status: 401, statusText: 'Unauthorized' },
     );
-    expect(VNavigate).toHaveBeenCalledWith('/home');
+    expect(VNavigate).toHaveBeenCalledWith('/login');
     expect(VErrors[0].code).toBe('Unauthorized');
   });
 });

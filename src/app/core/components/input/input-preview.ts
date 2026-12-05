@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CInput, TInputVariant } from './input';
 
-export type TInputPreviewIcon = 'search' | 'map-pin' | 'calendar' | 'mail';
+export type TInputPreviewIcon = 'search' | 'map-pin' | 'calendar' | 'mail' | 'lock';
 
 @Component({
   selector: 'app-input-preview',
@@ -16,4 +16,5 @@ export class CInputPreview {
   readonly VVariant = input<TInputVariant>('outlined', { alias: 'variant' });
   readonly VIcon = input<TInputPreviewIcon>('search', { alias: 'icon' });
   readonly VSubmit = input(false, { alias: 'submit' });
+  readonly VError = input('', { alias: 'error' });
 }

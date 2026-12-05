@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, finalize, firstValueFrom, Observable, of, tap } from 'rxjs';
-import { VAuthRedirectPath } from '../guards/auth-redirect';
+import { VLoginPath } from '../guards/auth-redirect';
 import { ILoginRequest } from '../interfaces/auth/login-request';
 import { IRegisterRequest } from '../interfaces/auth/register-request';
 import { IUpdateProfileRequest } from '../interfaces/auth/update-profile-request';
@@ -61,7 +61,7 @@ export class CAuthFacade {
     return this.VAuthHttp.MLogout().pipe(
       finalize(() => {
         this.MClearSession();
-        void this.VRouter.navigateByUrl(VAuthRedirectPath);
+        void this.VRouter.navigateByUrl(VLoginPath);
       }),
     );
   }

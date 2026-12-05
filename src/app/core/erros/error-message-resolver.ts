@@ -25,6 +25,11 @@ export function FToAppError(VError: unknown): IAppError {
   };
 }
 
+/** The first validation message the API gave for a field (`email`, `password`...), or an empty string. */
+export function FFieldError(VError: IAppError, VField: string): string {
+  return VError.errors?.[VField]?.[0] ?? '';
+}
+
 function FGetApiErrorCode(VBody: unknown): TApiErrorCode | null {
   if (!FIsRecord(VBody) || typeof VBody['code'] !== 'string') {
     return null;
