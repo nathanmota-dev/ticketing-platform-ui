@@ -34,5 +34,6 @@ npm run storybook            # Storybook at http://localhost:6006
 
 - **`.claude/skills/git-pr-conventions/SKILL.md`**: read it before committing and before opening a pull request.
 - **`.claude/skills/angular-best-practices-v20/SKILL.md`**: read it before implementing anything that involves TypeScript.
+- **`.claude/rules/project-structure.md`**: read it before creating, moving, or renaming a file in `src/app/` (which folder each kind of file goes in).
 - **`.claude/rules/typescript-conventions.md`**: read it before creating any file.
 - **`.claude/rules/angular-component-conventions.md`**: read it before creating or changing a component, template, or story (file order, Tailwind in the HTML, no HTML in TypeScript).
