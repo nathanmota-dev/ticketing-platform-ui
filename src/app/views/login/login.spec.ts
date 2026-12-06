@@ -56,13 +56,16 @@ describe('CLogin', () => {
     expect(VNavigate).toHaveBeenCalledWith('/home');
   });
 
-  it.each([['organizer'], ['admin']])('sends an %s to the organizer events', async (VRole) => {
+  it.each([
+    ['organizer', '/organizer/events'],
+    ['admin', '/admin'],
+  ])('sends an %s to %s', async (VRole, VPath) => {
     const { VNavigate, FType, FSubmit } = await FSetup(vi.fn(() => of({ roles: [VRole] })));
     FType('login-email', 'maria@example.com');
     FType('login-password', 's3nha-forte');
     await FSubmit();
 
-    expect(VNavigate).toHaveBeenCalledWith('/organizer/events');
+    expect(VNavigate).toHaveBeenCalledWith(VPath);
   });
 
   it('shows wrong credentials under the password', async () => {
