@@ -21,7 +21,7 @@ export class CEventFacade {
     return this.VEventHttp.MList(VQuery);
   }
 
-  /** The organizer's own events in any status, or every event for an admin. */
+  /** The events the logged-in user created, in any status. An admin gets only their own too. */
   MListMine(VQuery?: IMyEventsQuery): Observable<IPagedResponse<IEventSummary>> {
     return this.VEventHttp.MListMine(VQuery);
   }
