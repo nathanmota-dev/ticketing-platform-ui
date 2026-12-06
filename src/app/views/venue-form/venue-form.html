@@ -3,7 +3,7 @@
     <app-back-link [link]="VVenuesPath" ariaLabel="Back to Venues" />
     <div class="flex flex-col gap-1">
       <h1 class="text-2xl font-medium text-ink">{{ VTitle() }}</h1>
-      <p class="text-sm text-muted">
+      <p class="text-sm text-muted-foreground">
         @if (VReadOnly()) {
           Only the organizer who created this venue, or an admin, can change it.
         } @else {
@@ -14,7 +14,7 @@
   </header>
 
   @if (VLoading()) {
-    <p class="py-16 text-center text-sm text-muted" aria-live="polite">Loading the venue…</p>
+    <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">Loading the venue…</p>
   } @else if (VLoadError()) {
     <div class="rounded-2xl border border-danger bg-danger-100 px-6 py-4" role="alert">
       <p class="text-sm text-danger">{{ VLoadError() }}</p>
@@ -105,7 +105,7 @@
             {{ VReadOnly() ? 'Back to Venues' : 'Cancel' }}
           </button>
         </app-venue-summary>
-        <p class="text-[13px] text-muted">
+        <p class="text-[13px] text-muted-foreground">
           Changing a section later does not touch events that already have tickets. A section with
           tickets can't be removed.
         </p>

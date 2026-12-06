@@ -6,11 +6,11 @@
   }
   <div class="flex flex-col gap-2 p-5">
     <div class="flex items-center justify-between">
-      <span class="text-[13px] text-muted">Listing preview</span>
+      <span class="text-[13px] text-muted-foreground">Listing preview</span>
       <app-badge [label]="VStatusLabel()" [variant]="VStatusVariant()" />
     </div>
     <h2 class="text-lg font-medium text-ink">{{ VName() || 'Event name' }}</h2>
-    <p class="text-sm text-muted">
+    <p class="text-sm text-muted-foreground">
       @if (VStartsAt(); as VStartsAt) {
         <time [attr.datetime]="VStartsAt">{{ VStartsAt | date: 'MMM dd, EEE. h:mm a' }}</time>
       } @else {

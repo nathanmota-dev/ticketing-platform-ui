@@ -13,7 +13,7 @@ const VVariantClasses: Record<TBadgeVariant, string> = {
   glass: 'h-7 border border-white/30 bg-white/15 px-3 text-[13px] font-medium text-white',
   success: 'h-6 bg-success-100 px-2.5 text-xs font-semibold text-success',
   danger: 'h-6 bg-danger-100 px-2.5 text-xs font-semibold text-danger',
-  outline: 'h-6 border border-line bg-surface px-2.5 text-xs font-semibold text-muted',
+  outline: 'h-6 border border-line bg-surface px-2.5 text-xs font-semibold text-muted-foreground',
 };
 
 @Component({

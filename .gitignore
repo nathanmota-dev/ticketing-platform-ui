@@ -45,3 +45,6 @@ Thumbs.db
 
 *storybook.log
 storybook-static
+
+# Cache the spartan generator leaves behind
+/.nx

@@ -1,9 +1,18 @@
-@import 'tailwindcss';
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
 
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+
+/*
+ * App tokens. `primary`, `muted`, `muted-foreground`, `border`… come from the
+ * spartan preset and are set in :root below, so the app and the spartan helm
+ * components in libs/ui share one palette.
+ */
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-  --color-primary: #4b4fa8;
   --color-primary-600: #3f4392;
   --color-primary-500: #6b6eb8;
   --color-primary-400: #8e90c9;
@@ -13,7 +22,6 @@
 
   --color-surface: #ffffff;
   --color-ink: #222222;
-  --color-muted: #505050;
   --color-subtle: #6a6a6a;
   --color-divider: #cecece;
   --color-line: #e7e7e7;
@@ -22,4 +30,62 @@
   --color-danger-100: #fdecec;
   --color-success: #1e7b34;
   --color-success-100: #e6f4ea;
+
+  /* The spartan preset derives the radius scale from --radius; keep Tailwind's defaults. */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+}
+
+:root {
+  color-scheme: light;
+
+  --radius: 0.5rem;
+
+  --background: #ffffff;
+  --foreground: #222222;
+  --card: #ffffff;
+  --card-foreground: #222222;
+  --popover: #ffffff;
+  --popover-foreground: #222222;
+  --primary: #4b4fa8;
+  --primary-foreground: #ffffff;
+  --secondary: #eeeef7;
+  --secondary-foreground: #3f4392;
+  --muted: #f4f4f4;
+  --muted-foreground: #505050;
+  --accent: #eeeef7;
+  --accent-foreground: #3f4392;
+  --destructive: #b70404;
+  --border: #e7e7e7;
+  --input: #e7e7e7;
+  --ring: #4b4fa8;
+
+  --chart-1: #4b4fa8;
+  --chart-2: #8e90c9;
+  --chart-3: #1e7b34;
+  --chart-4: #b2b4dc;
+  --chart-5: #6a6a6a;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #222222;
+  --sidebar-primary: #4b4fa8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eeeef7;
+  --sidebar-accent-foreground: #3f4392;
+  --sidebar-border: #e7e7e7;
+  --sidebar-ring: #4b4fa8;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
 }

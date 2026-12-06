@@ -37,7 +37,7 @@
         {{ VItem.page }}
       </button>
     } @else {
-      <span class="flex size-10 items-center justify-center text-sm text-muted" aria-hidden="true">
+      <span class="flex size-10 items-center justify-center text-sm text-muted-foreground" aria-hidden="true">
         …
       </span>
     }
@@ -64,7 +64,7 @@
     </svg>
   </button>
 
-  <span class="ml-2 text-[13px] text-muted">
+  <span class="ml-2 text-[13px] text-muted-foreground">
     Showing {{ VRangeStart() }}–{{ VRangeEnd() }} of {{ VTotal() }}
   </span>
 </nav>

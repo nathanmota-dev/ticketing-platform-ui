@@ -30,6 +30,19 @@ npm run storybook            # Storybook at http://localhost:6006
 3. For each problem found, fix it and add a test that covers it, then run the commands in step 1 again and repeat the browser check of the affected flow.
 4. In the final message, list what was tested in the browser, the problems found, and how each was fixed.
 
+## spartan/ui (`libs/ui/`)
+
+- `libs/ui/` holds the spartan helm components (preset `maia`, see `components.json`), copied into the repo and imported as `@spartan-ng/helm/<name>`. They are vendored code: edit them freely, but they keep spartan's own naming, not the prefixes in `.claude/rules/typescript-conventions.md`.
+- Only `@spartan-ng/brain` is a dependency. Never add `@spartan-ng/cli` to `package.json`: it pulls in the whole Nx toolchain. To add or regenerate a component, install it without saving, run the generator, and let it reinstall from the lockfile:
+
+  ```bash
+  npm i --no-save @spartan-ng/cli@latest
+  npx ng g @spartan-ng/cli:ui <name> --interactive=false < /dev/null
+  rm -rf .nx
+  ```
+
+- The theme is in `src/styles.css`: the spartan variables in `:root` (`--primary`, `--muted`, `--border`…) carry the app's palette. Gray text is `text-muted-foreground`; `bg-muted` is the light gray background.
+
 ## Skills and rules
 
 - **`.claude/skills/git-pr-conventions/SKILL.md`**: read it before committing and before opening a pull request.

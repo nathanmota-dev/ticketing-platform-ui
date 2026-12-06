@@ -22,7 +22,7 @@
         }
       </select>
       <svg
-        class="pointer-events-none absolute right-4 size-4 text-muted"
+        class="pointer-events-none absolute right-4 size-4 text-muted-foreground"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -40,13 +40,13 @@
   </div>
 } @else {
   <label
-    class="relative inline-flex h-10 cursor-pointer items-center gap-1 rounded-xl border border-line pr-9 pl-3.5 font-sans text-sm text-muted transition-colors duration-150 focus-within:border-primary hover:bg-primary-100"
+    class="relative inline-flex h-10 cursor-pointer items-center gap-1 rounded-xl border border-line pr-9 pl-3.5 font-sans text-sm text-muted-foreground transition-colors duration-150 focus-within:border-primary hover:bg-primary-100"
   >
     @if (VPrefix()) {
       <span>{{ VPrefix() }}</span>
     }
     <select
-      class="cursor-pointer appearance-none bg-transparent text-sm text-muted outline-none"
+      class="cursor-pointer appearance-none bg-transparent text-sm text-muted-foreground outline-none"
       [attr.aria-label]="VAriaLabel() || VPrefix()"
       (change)="MOnChange($event)"
     >

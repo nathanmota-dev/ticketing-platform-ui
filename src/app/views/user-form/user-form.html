@@ -3,7 +3,7 @@
     <app-back-link [link]="VUsersLink" ariaLabel="Back to Users" />
     <div class="flex flex-col gap-1">
       <h1 class="text-2xl font-medium text-ink">{{ VTitle() }}</h1>
-      <p class="text-sm text-muted">
+      <p class="text-sm text-muted-foreground">
         @if (VUserId) {
           {{ VUser()?.email ?? 'Change the account and the roles of this user.' }}
         } @else {
@@ -14,7 +14,7 @@
   </header>
 
   @if (VLoading()) {
-    <p class="py-16 text-center text-sm text-muted" aria-live="polite">Loading the user…</p>
+    <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">Loading the user…</p>
   } @else if (VLoadError()) {
     <div
       class="flex items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
@@ -64,7 +64,7 @@
                 (valueChange)="MSetField('password', $event)"
               />
               @if (!VErrors().password) {
-                <p class="text-[13px] text-muted">
+                <p class="text-[13px] text-muted-foreground">
                   {{ VLimits.PasswordMin }} to {{ VLimits.PasswordMax }} characters.
                 </p>
               }
@@ -74,7 +74,7 @@
 
         <app-card title="Roles">
           @if (VIsSelf()) {
-            <p class="text-sm text-muted">
+            <p class="text-sm text-muted-foreground">
               You can't change your own roles. Ask another admin to do it.
             </p>
           }
@@ -112,7 +112,7 @@
           Cancel
         </button>
         @if (VUserId && !VIsSelf()) {
-          <p class="text-[13px] text-muted">
+          <p class="text-[13px] text-muted-foreground">
             Saving signs this user out. They log in again with their email and password.
           </p>
         }
