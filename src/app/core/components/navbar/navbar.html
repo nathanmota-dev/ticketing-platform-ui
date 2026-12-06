@@ -17,7 +17,7 @@
       >
         Venues
       </a>
-    } @else {
+    } @else if (VVariant() === 'consumer') {
       <a
         routerLink="/"
         routerLinkActive="underline decoration-ink decoration-1 underline-offset-8"
@@ -43,7 +43,7 @@
   </a>
 
   <div class="flex items-center gap-6 justify-self-end">
-    @if (VVariant() === 'organizer') {
+    @if (VVariant() !== 'consumer') {
       <button app-button variant="outline" (click)="VAccount.emit()">
         <svg
           class="size-4"

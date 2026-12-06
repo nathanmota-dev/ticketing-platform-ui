@@ -5,8 +5,9 @@ import { CButton } from '../button/button';
 /**
  * `consumer`: Events, My Bookings, cart, and login (or the account when logged in).
  * `organizer`: My Events, Venues and the account.
+ * `admin`: only the account; the admin pages put their links in the sidebar.
  */
-export type TNavbarVariant = 'consumer' | 'organizer';
+export type TNavbarVariant = 'consumer' | 'organizer' | 'admin';
 
 @Component({
   selector: 'app-navbar',
