@@ -1,0 +1,68 @@
+<ol class="flex items-center gap-2 font-sans text-sm sm:gap-3" aria-label="Steps to publish">
+  @for (VItem of VSteps(); track VItem.step; let VIndex = $index) {
+    @if (VIndex > 0) {
+      <li class="h-px w-3 bg-line sm:w-10" aria-hidden="true"></li>
+    }
+    <li [attr.aria-current]="VIndex === VCurrentIndex() ? 'step' : null">
+      @if (VEventId() && VIndex !== VCurrentIndex()) {
+        <a
+          class="flex items-center gap-2 rounded-lg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          [class]="VItem.done ? 'font-medium text-ink' : 'text-muted-foreground'"
+          [routerLink]="['/organizer/events', VEventId(), VItem.path]"
+        >
+          <ng-container *ngTemplateOutlet="VMarker; context: { $implicit: VIndex, item: VItem }" />
+          {{ VItem.label }}
+        </a>
+      } @else {
+        <span
+          class="flex items-center gap-2"
+          [class]="
+            VIndex === VCurrentIndex()
+              ? 'font-semibold text-ink'
+              : VItem.done
+                ? 'font-medium text-ink'
+                : 'text-muted-foreground'
+          "
+        >
+          <ng-container *ngTemplateOutlet="VMarker; context: { $implicit: VIndex, item: VItem }" />
+          {{ VItem.label }}
+        </span>
+      }
+    </li>
+  }
+</ol>
+
+<ng-template #VMarker let-VIndex let-VItem="item">
+  @if (VItem.done) {
+    <span
+      class="flex size-7 items-center justify-center rounded-full bg-success-100 text-success"
+      data-testid="event-step-done"
+    >
+      <svg
+        class="size-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20 6 9 17l-5-5" />
+      </svg>
+      <span class="sr-only">Done:</span>
+    </span>
+  } @else if (VIndex === VCurrentIndex()) {
+    <span
+      class="flex size-7 items-center justify-center rounded-full bg-primary text-[13px] font-semibold text-surface"
+    >
+      {{ VIndex + 1 }}
+    </span>
+  } @else {
+    <span
+      class="flex size-7 items-center justify-center rounded-full border border-line text-[13px] font-semibold"
+    >
+      {{ VIndex + 1 }}
+    </span>
+  }
+</ng-template>

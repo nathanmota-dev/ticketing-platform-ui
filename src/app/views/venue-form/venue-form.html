@@ -14,7 +14,9 @@
   </header>
 
   @if (VLoading()) {
-    <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">Loading the venue…</p>
+    <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">
+      Loading the venue…
+    </p>
   } @else if (VLoadError()) {
     <div class="rounded-2xl border border-danger bg-danger-100 px-6 py-4" role="alert">
       <p class="text-sm text-danger">{{ VLoadError() }}</p>
@@ -56,6 +58,7 @@
             <button
               cardAction
               app-button
+              type="button"
               variant="outline"
               size="sm"
               rounded="full"
@@ -101,9 +104,25 @@
               {{ VVenueId ? 'Save Changes' : 'Save Venue' }}
             </button>
           }
-          <button app-button variant="outline" size="lg" class="w-full" (click)="MCancel()">
+          <button
+            app-button
+            type="button"
+            variant="outline"
+            size="lg"
+            class="w-full"
+            (click)="MCancel()"
+          >
             {{ VReadOnly() ? 'Back to Venues' : 'Cancel' }}
           </button>
+          @if (VVenueId && !VReadOnly()) {
+            <button
+              type="button"
+              class="cursor-pointer self-center rounded-lg py-1 text-sm font-medium text-danger hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+              (click)="MAskDelete()"
+            >
+              Delete Venue
+            </button>
+          }
         </app-venue-summary>
         <p class="text-[13px] text-muted-foreground">
           Changing a section later does not touch events that already have tickets. A section with
@@ -111,5 +130,16 @@
         </p>
       </aside>
     </form>
+
+    <app-confirm-dialog
+      [open]="VAskDelete()"
+      [title]="'Delete ' + (VVenue()?.name ?? 'this venue') + '?'"
+      message="It can't be chosen for new events anymore. A venue with upcoming events can't be deleted."
+      confirmLabel="Delete Venue"
+      [loading]="VDeleting()"
+      [error]="VDeleteError()"
+      (confirm)="MConfirmDelete()"
+      (cancel)="MCloseDelete()"
+    />
   }
 </section>

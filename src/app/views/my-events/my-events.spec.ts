@@ -95,6 +95,26 @@ describe('CMyEvents', () => {
     expect(VNavigate).toHaveBeenCalledWith(['/organizer/events/new']);
   });
 
+  it('opens the page of a published or cancelled event', async () => {
+    const { VNavigate, FButton } = await FSetup(
+      vi.fn(() =>
+        of({
+          items: [
+            { ...VEventMock, status: 'published' as const },
+            { ...VEventMock, id: 'e2', status: 'cancelled' as const },
+          ],
+          page: 1,
+          pageSize: 20,
+          total: 2,
+        }),
+      ),
+    );
+    FButton('Manage').click();
+    expect(VNavigate).toHaveBeenCalledWith(['/organizer/events', 'e1']);
+    FButton('View').click();
+    expect(VNavigate).toHaveBeenCalledWith(['/organizer/events', 'e2']);
+  });
+
   it('invites to create the first event when there are none', async () => {
     const { VElement } = await FSetup(
       vi.fn(() => of({ items: [], page: 1, pageSize: 20, total: 0 })),

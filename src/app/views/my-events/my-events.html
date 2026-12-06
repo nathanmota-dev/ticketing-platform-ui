@@ -70,7 +70,7 @@
       <ul [attr.aria-busy]="VEvents.isLoading()">
         @for (VEvent of VResult.items; track VEvent.id) {
           <li>
-            <app-event-row [event]="VEvent" (open)="MOpen(VEvent.id)" />
+            <app-event-row [event]="VEvent" (open)="MOpen(VEvent)" />
           </li>
         }
       </ul>

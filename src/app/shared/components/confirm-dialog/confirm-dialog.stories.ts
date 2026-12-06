@@ -6,6 +6,7 @@ interface IConfirmDialogStoryArgs {
   title: string;
   message: string;
   confirmLabel: string;
+  cancelLabel: string;
   loading: boolean;
   error: string;
 }
@@ -19,6 +20,7 @@ const VMeta = preview.type<{ args: IConfirmDialogStoryArgs }>().meta({
     title: 'Delete Maria Silva?',
     message: 'Maria Silva loses access right away. This cannot be undone.',
     confirmLabel: 'Delete',
+    cancelLabel: 'Cancel',
     loading: false,
     error: '',
   },
@@ -41,4 +43,14 @@ export const VLoading = VMeta.story({ name: 'Loading', args: { loading: true } }
 export const VWithError = VMeta.story({
   name: 'With error',
   args: { error: 'The platform needs at least one admin.' },
+});
+
+export const VCancelAction = VMeta.story({
+  name: 'Cancel as the action',
+  args: {
+    title: 'Cancel Rock in Rio Warm-up?',
+    message: 'Buyers can no longer get tickets. This cannot be undone.',
+    confirmLabel: 'Cancel Event',
+    cancelLabel: 'Keep Event',
+  },
 });

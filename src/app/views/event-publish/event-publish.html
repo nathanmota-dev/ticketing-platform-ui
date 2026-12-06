@@ -1,0 +1,151 @@
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
+  <header class="flex flex-col items-start gap-3">
+    <app-back-link link="/organizer/events" ariaLabel="Back to My Events" />
+    <div class="flex w-full flex-wrap items-center justify-between gap-6">
+      <div class="flex flex-col gap-1">
+        <h1 class="text-2xl font-medium text-ink">Review &amp; Publish</h1>
+        <p class="text-sm text-muted-foreground">
+          Check everything before buyers can see the event.
+        </p>
+      </div>
+      @if (VEventData()) {
+        <app-event-steps current="publish" [eventId]="VEventId" [pending]="VPendingSteps()" />
+      }
+    </div>
+  </header>
+
+  @if (VLoadError()) {
+    <div
+      class="flex items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
+      role="alert"
+    >
+      <p class="text-sm text-danger">{{ VLoadError() }}</p>
+      <button app-button variant="outline" size="sm" (click)="MReload()">Try again</button>
+    </div>
+  } @else if (VLoading()) {
+    <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">
+      Loading the event…
+    </p>
+  } @else {
+    @let VEventValue = VEventData()!;
+    <div class="flex flex-col items-start gap-8 lg:flex-row">
+      <div class="flex w-full min-w-0 flex-1 flex-col gap-6">
+        <section
+          class="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6"
+          aria-labelledby="publish-event-name"
+        >
+          <div class="flex items-start gap-5">
+            @if (VEventValue.flyerUrl) {
+              <img
+                class="h-24 w-30 shrink-0 rounded-xl object-cover"
+                [src]="VEventValue.flyerUrl"
+                [alt]="VEventValue.name"
+              />
+            }
+            <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+              <div class="flex items-center gap-3">
+                <h2 id="publish-event-name" class="truncate text-xl font-medium text-ink">
+                  {{ VEventValue.name }}
+                </h2>
+                <app-badge
+                  [label]="VStatusDisplay[VEventValue.status].label"
+                  [variant]="VStatusDisplay[VEventValue.status].badge"
+                />
+              </div>
+              <p class="text-sm text-ink">
+                <time [attr.datetime]="VEventValue.startsAt">
+                  {{ VEventValue.startsAt | date: 'MMM dd, y · h:mm a' }}
+                </time>
+                @if (VEventValue.endsAt) {
+                  – {{ VEventValue.endsAt | date: 'h:mm a' }}
+                }
+              </p>
+              <p class="text-sm text-muted-foreground">
+                {{ VEventValue.venue.name }} · {{ VEventValue.venue.city }},
+                {{ VEventValue.venue.state }}
+              </p>
+              <p class="text-sm font-medium text-ink">{{ VEventValue.category }}</p>
+            </div>
+          </div>
+          @if (VEventValue.description) {
+            <p class="text-sm whitespace-pre-line text-muted-foreground">
+              {{ VEventValue.description }}
+            </p>
+          }
+          <div class="flex gap-5 border-t border-line pt-4 text-sm">
+            <a
+              class="font-medium text-primary hover:underline"
+              [routerLink]="['/organizer/events', VEventId, 'edit']"
+            >
+              Edit details
+            </a>
+            <a
+              class="font-medium text-primary hover:underline"
+              [routerLink]="['/organizer/events', VEventId, 'tickets']"
+            >
+              Edit tickets
+            </a>
+          </div>
+        </section>
+
+        <app-card title="Tickets">
+          <table class="w-full text-left text-sm">
+            <thead class="text-xs text-muted-foreground uppercase">
+              <tr class="border-b border-line">
+                <th scope="col" class="py-2 font-medium">Section</th>
+                <th scope="col" class="py-2 text-right font-medium">Batches</th>
+                <th scope="col" class="py-2 text-right font-medium">Tickets</th>
+                <th scope="col" class="py-2 text-right font-medium">Opening price</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (VSection of VSections(); track VSection.id) {
+                <tr class="border-b border-line last:border-b-0">
+                  <td class="py-3 font-medium text-ink">{{ VSection.name }}</td>
+                  <td class="py-3 text-right text-ink">{{ VSection.batches }}</td>
+                  <td class="py-3 text-right text-ink">{{ VSection.tickets | number }}</td>
+                  <td class="py-3 text-right text-ink">
+                    {{
+                      VSection.openingPrice === null
+                        ? '—'
+                        : (VSection.openingPrice | currency: 'BRL')
+                    }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </app-card>
+      </div>
+
+      <aside class="flex w-full shrink-0 flex-col gap-4 lg:w-[400px]">
+        <app-publish-checklist [checks]="VChecks()" [ready]="VCanPublish()">
+          @if (VPublishError()) {
+            <p class="rounded-xl bg-danger-100 px-4 py-3 text-sm text-danger" role="alert">
+              {{ VPublishError() }}
+            </p>
+          }
+          <div class="flex flex-col gap-3">
+            <button
+              app-button
+              size="lg"
+              class="w-full"
+              [disabled]="!VCanPublish()"
+              [loading]="VPublishing()"
+              (click)="MPublish()"
+            >
+              Publish Event
+            </button>
+            <button app-button variant="outline" size="lg" class="w-full" (click)="MKeepDraft()">
+              Keep as Draft
+            </button>
+          </div>
+        </app-publish-checklist>
+        <p class="text-[13px] text-muted-foreground">
+          After publishing, the event shows in the public list and buyers can get tickets. You can
+          still add batches or cancel it later.
+        </p>
+      </aside>
+    </div>
+  }
+</section>

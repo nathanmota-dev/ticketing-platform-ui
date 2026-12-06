@@ -1,0 +1,154 @@
+<app-card [title]="VSection().name">
+  <span cardAction class="text-sm text-muted-foreground">
+    {{ VIsSeated() ? 'Seated' : 'General admission' }} · {{ VSection().capacity | number }}
+    {{ VIsSeated() ? 'seats' : 'places' }}
+  </span>
+
+  @if (VSection().batches.length === 0) {
+    <p class="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">No batches yet.</p>
+  } @else {
+    <table class="w-full text-left text-sm">
+      <thead class="text-xs text-muted-foreground uppercase">
+        <tr class="border-b border-line">
+          <th scope="col" class="py-2 font-medium">Batch</th>
+          <th scope="col" class="py-2 font-medium">Price</th>
+          <th scope="col" class="py-2 text-right font-medium">Tickets</th>
+          <th scope="col" class="py-2 text-right font-medium">Available</th>
+          <th scope="col" class="py-2"><span class="sr-only">Status</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (VBatch of VSection().batches; track VBatch.number) {
+          <tr class="border-b border-line last:border-b-0">
+            <td class="py-3 font-medium text-ink">Batch {{ VBatch.number }}</td>
+            <td class="py-3 text-ink">{{ VBatch.price | currency: 'BRL' }}</td>
+            <td class="py-3 text-right text-ink">{{ VBatch.quantity | number }}</td>
+            <td class="py-3 text-right text-ink">{{ VBatch.available | number }}</td>
+            <td class="py-3 pl-3 text-right">
+              @if (VBatch.available === 0) {
+                <app-badge label="Sold out" variant="outline" />
+              } @else if (!VReadOnly()) {
+                @if (VSection().currentBatch?.number !== VBatch.number) {
+                  <app-badge label="Next" variant="primary" />
+                } @else if (VPublished()) {
+                  <app-badge label="On sale" variant="success" />
+                } @else {
+                  <app-badge label="Opens first" variant="outline" />
+                }
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (!VReadOnly()) {
+    @if (VPlacesLeft() === 0) {
+      <p class="text-sm text-muted-foreground" data-testid="section-full">
+        Every place of this section already has a ticket.
+      </p>
+    } @else if (VIsSeated() && VFreeRows() === null) {
+      <p class="text-sm text-muted-foreground" aria-live="polite">Loading the rows…</p>
+    } @else {
+      <form
+        class="flex flex-col gap-4 border-t border-line pt-4"
+        novalidate
+        [attr.aria-label]="'New batch of ' + VSection().name"
+        (submit)="MSubmit($event)"
+      >
+        <p class="text-sm font-medium text-ink">
+          Batch {{ VSection().batches.length + 1 }}
+          <span class="font-normal text-muted-foreground">
+            · {{ VPlacesLeft() | number }} {{ VIsSeated() ? 'seats' : 'places' }} without tickets
+          </span>
+        </p>
+        <div class="grid grid-cols-2 gap-4">
+          <app-input
+            label="Price (R$)"
+            variant="field"
+            placeholder="e.g. 120.00"
+            [inputId]="VIdPrefix() + '-price'"
+            [value]="VDraft().price"
+            [error]="VErrors().price ?? ''"
+            (valueChange)="MSetPrice($event)"
+          />
+          @if (!VIsSeated()) {
+            <app-input
+              label="Quantity"
+              variant="field"
+              [placeholder]="'All ' + (VPlacesLeft() | number) + ' left'"
+              [inputId]="VIdPrefix() + '-quantity'"
+              [value]="VDraft().quantity"
+              [error]="VErrors().quantity ?? ''"
+              (valueChange)="MSetQuantity($event)"
+            />
+          }
+        </div>
+
+        @if (VIsSeated()) {
+          <fieldset class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-4">
+              <legend class="text-sm font-medium text-ink">
+                Rows
+                <span class="font-normal text-muted-foreground">
+                  · {{ VDraft().rows.length }} of {{ VFreeRows()!.length }} chosen
+                </span>
+              </legend>
+              <div class="flex gap-3 text-sm">
+                <button
+                  type="button"
+                  class="cursor-pointer font-medium text-primary hover:underline"
+                  (click)="MSetAllRows(true)"
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  class="cursor-pointer font-medium text-primary hover:underline"
+                  (click)="MSetAllRows(false)"
+                >
+                  None
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              @for (VRow of VFreeRows(); track VRow) {
+                <button
+                  type="button"
+                  class="h-9 min-w-10 cursor-pointer rounded-xl border px-3 text-sm font-medium transition-colors"
+                  [class]="
+                    VDraft().rows.includes(VRow)
+                      ? 'border-primary bg-primary text-surface'
+                      : 'border-line bg-surface text-ink hover:border-primary-300'
+                  "
+                  [attr.aria-pressed]="VDraft().rows.includes(VRow)"
+                  [attr.aria-label]="'Row ' + VRow"
+                  (click)="MToggleRow(VRow)"
+                >
+                  {{ VRow }}
+                </button>
+              }
+            </div>
+            @if (VErrors().rows) {
+              <p class="text-sm text-danger" [id]="VIdPrefix() + '-rows-error'">
+                {{ VErrors().rows }}
+              </p>
+            }
+          </fieldset>
+        }
+
+        @if (VError()) {
+          <p class="rounded-xl bg-danger-100 px-4 py-3 text-sm text-danger" role="alert">
+            {{ VError() }}
+          </p>
+        }
+        <div class="flex justify-end">
+          <button app-button type="submit" variant="secondary" [loading]="VAdding()">
+            Add Batch
+          </button>
+        </div>
+      </form>
+    }
+  }
+</app-card>
