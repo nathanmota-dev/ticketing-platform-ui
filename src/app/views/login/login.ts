@@ -3,7 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CButton } from '../../core/components/button/button';
 import { CInput } from '../../core/components/input/input';
 import { FFieldError } from '../../core/erros/error-message-resolver';
-import { FSafeReturnUrl } from '../../core/guards/auth-redirect';
+import { FLandingPathFor, FSafeReturnUrl } from '../../core/guards/auth-redirect';
 import { IAppError } from '../../core/interfaces/common/app-error';
 import { CAuthFacade } from '../../core/services/auth-facade';
 
@@ -36,7 +36,10 @@ export class CLogin {
 
     this.VSubmitting.set(true);
     this.VAuth.MLogin({ email: this.VEmail().trim(), password: this.VPassword() }).subscribe({
-      next: () => void this.VRouter.navigateByUrl(FSafeReturnUrl(this.VReturnUrl)),
+      next: (VUser) =>
+        void this.VRouter.navigateByUrl(
+          FSafeReturnUrl(this.VReturnUrl, FLandingPathFor(VUser.roles)),
+        ),
       error: (VError: IAppError) => {
         this.VSubmitting.set(false);
         this.MShowError(VError);

@@ -6,7 +6,7 @@ import { CAuthFacade } from '../../core/services/auth-facade';
 import { CLogin } from './login';
 
 describe('CLogin', () => {
-  async function FSetup(VLogin = vi.fn(() => of({}))) {
+  async function FSetup(VLogin = vi.fn(() => of({ roles: ['customer'] }))) {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: CAuthFacade, useValue: { MLogin: VLogin } }],
     });
@@ -46,7 +46,7 @@ describe('CLogin', () => {
     expect(VLogin).not.toHaveBeenCalled();
   });
 
-  it('logs in and goes home', async () => {
+  it('logs a customer in and goes home', async () => {
     const { VLogin, VNavigate, FType, FSubmit } = await FSetup();
     FType('login-email', ' maria@example.com ');
     FType('login-password', 's3nha-forte');
@@ -54,6 +54,15 @@ describe('CLogin', () => {
 
     expect(VLogin).toHaveBeenCalledWith({ email: 'maria@example.com', password: 's3nha-forte' });
     expect(VNavigate).toHaveBeenCalledWith('/home');
+  });
+
+  it.each([['organizer'], ['admin']])('sends an %s to the organizer events', async (VRole) => {
+    const { VNavigate, FType, FSubmit } = await FSetup(vi.fn(() => of({ roles: [VRole] })));
+    FType('login-email', 'maria@example.com');
+    FType('login-password', 's3nha-forte');
+    await FSubmit();
+
+    expect(VNavigate).toHaveBeenCalledWith('/organizer/events');
   });
 
   it('shows wrong credentials under the password', async () => {
