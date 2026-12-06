@@ -1,0 +1,32 @@
+<fieldset
+  class="flex flex-col gap-3 font-sans"
+  [disabled]="VDisabled()"
+  [attr.aria-describedby]="VError() ? 'role-picker-error' : null"
+>
+  <legend class="sr-only">Roles</legend>
+  @for (VDisplay of VDisplays; track VDisplay.role) {
+    <label
+      class="flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition-colors duration-150 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60"
+      [class]="
+        VRoles().includes(VDisplay.role)
+          ? 'border-primary bg-primary-100'
+          : 'border-line hover:border-primary-300'
+      "
+    >
+      <input
+        type="checkbox"
+        class="mt-0.5 size-4 shrink-0 accent-primary"
+        [id]="'role-' + VDisplay.role"
+        [checked]="VRoles().includes(VDisplay.role)"
+        (change)="MToggle(VDisplay.role, $any($event.target).checked)"
+      />
+      <span class="flex flex-col gap-0.5">
+        <span class="text-sm font-medium text-ink">{{ VDisplay.label }}</span>
+        <span class="text-sm text-muted">{{ VDisplay.description }}</span>
+      </span>
+    </label>
+  }
+  @if (VError()) {
+    <p class="text-sm text-danger" id="role-picker-error">{{ VError() }}</p>
+  }
+</fieldset>

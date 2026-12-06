@@ -6,7 +6,8 @@ import {
   input,
 } from '@angular/core';
 
-export type TButtonVariant = 'primary' | 'outline' | 'secondary';
+/** `danger` is for an action that can't be undone, such as confirming a delete. */
+export type TButtonVariant = 'primary' | 'outline' | 'secondary' | 'danger';
 export type TButtonSize = 'sm' | 'md' | 'lg' | 'xl';
 export type TButtonRounded = 'md' | 'lg' | 'full';
 
@@ -21,6 +22,7 @@ const VVariantClasses: Record<TButtonVariant, string> = {
   outline: 'bg-transparent text-primary border border-primary enabled:hover:bg-primary-100',
   secondary:
     'bg-surface text-ink border border-primary-200 enabled:hover:border-primary-300 enabled:hover:bg-primary-100',
+  danger: 'bg-danger text-surface enabled:hover:bg-danger/85',
 };
 
 const VSizeClasses: Record<TButtonSize, string> = {

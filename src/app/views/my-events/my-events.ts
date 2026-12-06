@@ -12,7 +12,7 @@ import { VEventStatusFilters } from '../../features/my-events/models/event-statu
 const VPageSize = 20;
 
 /**
- * The organizer's events in any status (every event for an admin), with a status filter.
+ * The events the logged-in user created, in any status, with a status filter. An admin sees only their own too.
  * The filter lives in the URL (`?status=draft`), so a reload or a shared link keeps it.
  */
 @Component({

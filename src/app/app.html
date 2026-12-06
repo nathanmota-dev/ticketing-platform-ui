@@ -7,8 +7,20 @@
       (account)="MOpenAccount()"
     />
   </div>
-  <main class="flex-1 px-6">
-    <router-outlet />
+  <main
+    class="flex-1 px-6"
+    [class]="
+      VShowSidebar()
+        ? 'mx-auto flex w-full max-w-[1232px] flex-col gap-8 md:flex-row md:items-start'
+        : ''
+    "
+  >
+    @if (VShowSidebar()) {
+      <app-sidebar class="md:shrink-0" ariaLabel="Admin" [sections]="VAdminNavigation" />
+    }
+    <div class="min-w-0 flex-1">
+      <router-outlet />
+    </div>
   </main>
   <app-footer class="mt-20" />
 </div>

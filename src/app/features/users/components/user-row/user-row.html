@@ -1,0 +1,67 @@
+<article
+  class="flex flex-col gap-4 border-b border-line py-5 font-sans md:flex-row md:items-center md:gap-6"
+>
+  <div class="flex min-w-0 flex-1 items-center gap-4">
+    <span
+      class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-100 text-base font-semibold text-primary"
+      aria-hidden="true"
+    >
+      {{ VInitial() }}
+    </span>
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <h3 class="flex items-center gap-2 text-base font-medium text-ink">
+        <span class="truncate">{{ VUser().name }}</span>
+        @if (VIsSelf()) {
+          <app-badge label="You" variant="outline" />
+        }
+      </h3>
+      <p class="truncate text-sm text-muted">{{ VUser().email }}</p>
+    </div>
+  </div>
+
+  <ul class="flex flex-wrap gap-2 md:w-60 md:shrink-0" aria-label="Roles">
+    @for (VRole of VRoles(); track VRole.role) {
+      <li><app-badge [label]="VRole.label" [variant]="VRole.badge" /></li>
+    }
+  </ul>
+
+  <p class="text-sm whitespace-nowrap text-muted md:w-36 md:shrink-0">
+    Joined
+    <time [attr.datetime]="VUser().createdAt">{{ VUser().createdAt | date: 'MMM d, y' }}</time>
+  </p>
+
+  <div class="flex shrink-0 items-center gap-2 md:w-[124px] md:justify-end">
+    <button
+      app-button
+      variant="outline"
+      size="sm"
+      [attr.aria-label]="'Edit ' + VUser().name + ', ' + VUser().email"
+      (click)="VEdit.emit()"
+    >
+      Edit
+    </button>
+    @if (!VIsSelf()) {
+      <button
+        type="button"
+        class="flex size-9 cursor-pointer items-center justify-center rounded-xl text-danger transition-colors duration-150 hover:bg-danger-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+        [attr.aria-label]="'Delete ' + VUser().name + ', ' + VUser().email"
+        (click)="VDelete.emit()"
+      >
+        <svg
+          class="size-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" />
+        </svg>
+      </button>
+    } @else {
+      <span class="hidden size-9 md:block" aria-hidden="true"></span>
+    }
+  </div>
+</article>

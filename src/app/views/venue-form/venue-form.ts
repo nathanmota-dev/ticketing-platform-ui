@@ -7,7 +7,8 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { CBackLink } from '../../core/components/back-link/back-link';
 import { CButton } from '../../core/components/button/button';
 import { CCard } from '../../core/components/card/card';
 import { CInput } from '../../core/components/input/input';
@@ -45,7 +46,7 @@ const VVenuesPath = '/organizer/venues';
  * Leaving with unsaved changes asks first (`FUnsavedChangesGuard` and the browser's beforeunload).
  */ @Component({
   selector: 'app-venue-form',
-  imports: [CButton, CCard, CInput, CSectionEditor, CVenueSummary, RouterLink],
+  imports: [CBackLink, CButton, CCard, CInput, CSectionEditor, CVenueSummary],
   templateUrl: './venue-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:beforeunload)': 'MWarnBeforeUnload($event)' },

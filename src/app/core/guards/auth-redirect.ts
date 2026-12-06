@@ -7,8 +7,11 @@ export const VLoginPath = '/login';
 /** Where a customer goes after login, and where a user without the role a page needs lands. */
 export const VHomePath = '/home';
 
-/** Where an organizer or admin goes after login. */
+/** Where an organizer goes after login. */
 export const VOrganizerHomePath = '/organizer/events';
+
+/** Where an admin goes after login. */
+export const VAdminHomePath = '/admin';
 
 /** The login page, remembering the page the visitor tried to open. */
 export function FLoginRedirect(VRouter: Router, VSegments: UrlSegment[]): UrlTree {
@@ -18,9 +21,12 @@ export function FLoginRedirect(VRouter: Router, VSegments: UrlSegment[]): UrlTre
   });
 }
 
-/** The first page of a logged-in user: the organizer area for an organizer or admin, home for a customer. */
+/** The first page of a logged-in user: the admin area for an admin, the organizer area for an organizer, home otherwise. */
 export function FLandingPathFor(VRoles: readonly TRole[]): string {
-  return VRoles.includes('admin') || VRoles.includes('organizer') ? VOrganizerHomePath : VHomePath;
+  if (VRoles.includes('admin')) {
+    return VAdminHomePath;
+  }
+  return VRoles.includes('organizer') ? VOrganizerHomePath : VHomePath;
 }
 
 /**

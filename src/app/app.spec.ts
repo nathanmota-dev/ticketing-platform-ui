@@ -2,25 +2,34 @@ import { TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { CApp } from './app';
+import { TRole } from './core/interfaces/user/role';
 import { CAuthFacade } from './core/services/auth-facade';
 
 @Component({ template: '' })
 class CEmptyPage {}
 
 describe('CApp', () => {
-  function FSetup(VRoutes: Routes = [], VAuthenticated = false) {
+  function FSetup(VRoutes: Routes = [], VAuthenticated = false, VRoleList: TRole[] = []) {
     const VIsAuthenticated = signal(VAuthenticated);
+    const VRoles = signal<TRole[]>(VRoleList);
     TestBed.configureTestingModule({
       providers: [
         provideRouter(VRoutes),
         {
           provide: CAuthFacade,
-          useValue: { VIsAuthenticated },
+          useValue: { VIsAuthenticated, VRoles },
         },
       ],
     });
-    return { VIsAuthenticated };
+    return { VIsAuthenticated, VRoles };
   }
+
+  const VAreaRoutes: Routes = [
+    { path: 'admin/users', component: CEmptyPage },
+    { path: 'organizer/events', component: CEmptyPage },
+    { path: 'login', component: CEmptyPage },
+    { path: '**', component: CEmptyPage },
+  ];
 
   it('renders the navbar, the router outlet and the footer', async () => {
     FSetup();
@@ -66,5 +75,49 @@ describe('CApp', () => {
     const VNavbarText = VElement.querySelector('app-navbar')?.textContent;
     expect(VNavbarText).toContain('My Account');
     expect(VNavbarText).not.toContain('Login/Register');
+  });
+
+  it('shows the sidebar and the admin navbar to an admin on the admin and organizer pages', async () => {
+    FSetup(VAreaRoutes, true, ['admin']);
+    const VFixture = TestBed.createComponent(CApp);
+    const VRouter = TestBed.inject(Router);
+    const VElement = VFixture.nativeElement as HTMLElement;
+    const FNavbarLinks = () => VElement.querySelectorAll('app-navbar nav a').length;
+
+    for (const VUrl of ['/admin/users', '/organizer/events']) {
+      await VRouter.navigateByUrl(VUrl);
+      await VFixture.whenStable();
+      expect(VElement.querySelector('main app-sidebar')).not.toBeNull();
+      expect(FNavbarLinks()).toBe(0);
+    }
+
+    await VRouter.navigateByUrl('/');
+    await VFixture.whenStable();
+    expect(VElement.querySelector('app-sidebar')).toBeNull();
+    expect(FNavbarLinks()).toBe(2);
+  });
+
+  it('shows no sidebar to an organizer', async () => {
+    FSetup(VAreaRoutes, true, ['organizer']);
+    const VFixture = TestBed.createComponent(CApp);
+    await TestBed.inject(Router).navigateByUrl('/organizer/events');
+    await VFixture.whenStable();
+    expect((VFixture.nativeElement as HTMLElement).querySelector('app-sidebar')).toBeNull();
+  });
+
+  it.each([
+    [['admin'], '/admin'],
+    [['organizer'], '/organizer/events'],
+    [['customer'], '/home'],
+  ] as const)('opens the landing page of %j from My Account', async (VRoleList, VPath) => {
+    FSetup(VAreaRoutes, true, [...VRoleList]);
+    const VFixture = TestBed.createComponent(CApp);
+    const VNavigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    await VFixture.whenStable();
+    const VButtons = (VFixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
+      'app-navbar button[app-button]',
+    );
+    VButtons[VButtons.length - 1].click();
+    expect(VNavigate).toHaveBeenCalledWith(VPath);
   });
 });

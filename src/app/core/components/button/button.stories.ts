@@ -25,7 +25,7 @@ const VMeta = preview.type<{ args: IButtonStoryArgs }>().meta({
     },
   },
   argTypes: {
-    variant: { control: 'inline-radio', options: ['primary', 'outline', 'secondary'] },
+    variant: { control: 'inline-radio', options: ['primary', 'outline', 'secondary', 'danger'] },
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg', 'xl'] },
     rounded: { control: 'inline-radio', options: ['md', 'lg', 'full'] },
     icon: { control: 'inline-radio', options: ['none', 'user', 'arrow-right'] },
@@ -69,6 +69,11 @@ export const VChipUnselected = VMeta.story({
 export const VBookNow = VMeta.story({
   name: 'Book Now',
   args: { label: 'Book Now', variant: 'outline', size: 'sm' },
+});
+
+export const VDanger = VMeta.story({
+  name: 'Danger',
+  args: { label: 'Delete', variant: 'danger' },
 });
 
 export const VDisabled = VMeta.story({

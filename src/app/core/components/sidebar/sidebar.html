@@ -1,0 +1,27 @@
+<nav
+  class="flex gap-6 overflow-x-auto rounded-2xl border border-line bg-surface p-3 font-sans md:sticky md:top-6 md:w-56 md:flex-col md:gap-5 md:overflow-visible md:p-4"
+  [attr.aria-label]="VAriaLabel()"
+>
+  @for (VSection of VSections(); track $index) {
+    <div class="flex shrink-0 items-center gap-1 md:flex-col md:items-stretch">
+      @if (VSection.label) {
+        <p
+          class="px-3 text-xs font-semibold tracking-wide whitespace-nowrap text-subtle uppercase md:pb-1"
+        >
+          {{ VSection.label }}
+        </p>
+      }
+      @for (VItem of VSection.items; track VItem.path) {
+        <a
+          [routerLink]="VItem.path"
+          routerLinkActive="bg-primary-100 text-primary"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: VItem.exact ?? false }"
+          class="rounded-xl px-3 py-2 text-sm font-medium whitespace-nowrap text-ink transition-colors duration-150 hover:bg-primary-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {{ VItem.label }}
+        </a>
+      }
+    </div>
+  }
+</nav>

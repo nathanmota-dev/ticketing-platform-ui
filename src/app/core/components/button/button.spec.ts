@@ -41,6 +41,14 @@ describe('CButton', () => {
     expect(VButton.classList).toContain('h-9');
   });
 
+  it('applies the danger variant for an action that cannot be undone', async () => {
+    const { VFixture, VButton } = await FSetup();
+    VFixture.componentInstance.VVariant.set('danger');
+    await VFixture.whenStable();
+    expect(VButton.classList).toContain('bg-danger');
+    expect(VButton.classList).not.toContain('bg-primary');
+  });
+
   it('applies the chosen corner radius', async () => {
     const { VFixture, VButton } = await FSetup();
     VFixture.componentInstance.VRounded.set('full');

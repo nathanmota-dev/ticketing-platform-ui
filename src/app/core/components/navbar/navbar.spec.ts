@@ -70,4 +70,17 @@ describe('CNavbar', () => {
     expect(VAccountCount).toBe(1);
     expect(VLoginCount).toBe(0);
   });
+
+  it('shows only the account button for the admin variant', async () => {
+    const { VFixture, VElement } = await FSetup('admin', true);
+    expect(VElement.querySelectorAll('nav a').length).toBe(0);
+    expect(VElement.querySelector('button[aria-label="Cart"]')).toBeNull();
+
+    let VAccountCount = 0;
+    VFixture.componentInstance.VAccount.subscribe(() => VAccountCount++);
+    const VAccountButton = VElement.querySelector('button[app-button]') as HTMLButtonElement;
+    expect(VAccountButton.textContent?.trim()).toBe('My Account');
+    VAccountButton.click();
+    expect(VAccountCount).toBe(1);
+  });
 });
