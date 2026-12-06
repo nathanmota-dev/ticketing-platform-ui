@@ -22,6 +22,24 @@ const VOrganizerRoutes: Routes = [
     loadComponent: () => import('./event-form/event-form').then((VModule) => VModule.CEventForm),
   },
   {
+    path: 'events/:id',
+    title: 'Event · Ticketer',
+    loadComponent: () =>
+      import('./event-overview/event-overview').then((VModule) => VModule.CEventOverview),
+  },
+  {
+    path: 'events/:id/tickets',
+    title: 'Tickets · Ticketer',
+    loadComponent: () =>
+      import('./event-tickets/event-tickets').then((VModule) => VModule.CEventTickets),
+  },
+  {
+    path: 'events/:id/publish',
+    title: 'Review & Publish · Ticketer',
+    loadComponent: () =>
+      import('./event-publish/event-publish').then((VModule) => VModule.CEventPublish),
+  },
+  {
     path: 'venues',
     title: 'Venues · Ticketer',
     loadComponent: () => import('./venues/venues').then((VModule) => VModule.CVenues),

@@ -5,6 +5,7 @@ import { CButton } from '../../core/components/button/button';
 import { CPagination } from '../../core/components/pagination/pagination';
 import { FResourceError } from '../../core/erros/error-message-resolver';
 import { TEventStatus, VEventStatuses } from '../../core/interfaces/event/event-status';
+import { IEventSummary } from '../../core/interfaces/event/event-summary';
 import { CEventFacade } from '../../core/services/event-facade';
 import { CEventRow } from '../../features/my-events/components/event-row/event-row';
 import { VEventStatusFilters } from '../../features/my-events/models/event-status-display';
@@ -61,8 +62,10 @@ export class CMyEvents {
     void this.VRouter.navigate(['/organizer/events/new']);
   }
 
-  MOpen(VId: string): void {
-    void this.VRouter.navigate(['/organizer/events', VId, 'edit']);
+  /** A draft goes on with its setup; a published or cancelled event opens its page. */
+  MOpen(VEvent: IEventSummary): void {
+    const VPath = VEvent.status === 'draft' ? [VEvent.id, 'edit'] : [VEvent.id];
+    void this.VRouter.navigate(['/organizer/events', ...VPath]);
   }
 }
 

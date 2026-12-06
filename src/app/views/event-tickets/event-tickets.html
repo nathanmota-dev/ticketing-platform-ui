@@ -1,0 +1,138 @@
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
+  <header class="flex flex-col items-start gap-3">
+    <app-back-link
+      [link]="VBackLink()"
+      [ariaLabel]="VIsDraft() ? 'Back to My Events' : 'Back to the event'"
+    />
+    <div class="flex w-full flex-wrap items-center justify-between gap-6">
+      <div class="flex flex-col gap-1">
+        <h1 class="text-2xl font-medium text-ink">Tickets</h1>
+        @if (VEventData(); as VEventValue) {
+          <p class="text-sm text-muted-foreground">
+            {{ VEventValue.name }} · {{ VEventValue.venue.name }}. Split each section into batches
+            with rising prices.
+          </p>
+        }
+      </div>
+      @if (VIsDraft()) {
+        <app-event-steps current="tickets" [eventId]="VEventId" />
+      }
+    </div>
+  </header>
+
+  @if (VLoadError()) {
+    <div
+      class="flex items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
+      role="alert"
+    >
+      <p class="text-sm text-danger">{{ VLoadError() }}</p>
+      <button app-button variant="outline" size="sm" (click)="MReload()">Try again</button>
+    </div>
+  } @else if (VLoading()) {
+    <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">
+      Loading the tickets…
+    </p>
+  } @else {
+    <div class="flex flex-col items-start gap-8 lg:flex-row">
+      <div class="flex w-full min-w-0 flex-1 flex-col gap-6">
+        @if (VReadOnlyReason()) {
+          <p
+            class="rounded-2xl border border-line bg-muted px-5 py-4 text-sm text-muted-foreground"
+          >
+            {{ VReadOnlyReason() }}
+          </p>
+        } @else {
+          <p class="rounded-2xl bg-primary-100 px-5 py-4 text-sm text-primary">
+            Only the lowest batch with free tickets is on sale. When it sells out, the next batch
+            opens.
+          </p>
+        }
+        @if (VFreeRows.error()) {
+          <div
+            class="flex items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
+            role="alert"
+          >
+            <p class="text-sm text-danger">The rows of the seated sections couldn't be loaded.</p>
+            <button app-button variant="outline" size="sm" (click)="VFreeRows.reload()">
+              Try again
+            </button>
+          </div>
+        }
+        @for (VSection of VSections(); track VSection.tickets.sectionId) {
+          <app-section-batches
+            [section]="VSection.tickets"
+            [freeRows]="VSection.freeRows"
+            [published]="VEventData()?.status === 'published'"
+            [readOnly]="!!VReadOnlyReason()"
+            [adding]="VAddingSection() === VSection.tickets.sectionId"
+            [error]="VAddErrors()[VSection.tickets.sectionId] ?? ''"
+            (add)="MAdd($event)"
+          />
+        } @empty {
+          <p class="rounded-2xl border border-line px-5 py-4 text-sm text-muted-foreground">
+            The venue of this event has no sections.
+          </p>
+        }
+      </div>
+
+      <aside class="flex w-full shrink-0 flex-col gap-4 lg:w-[400px]">
+        <app-card title="Summary">
+          <dl class="flex flex-col gap-3 text-sm">
+            @for (VSection of VSummary().sections; track VSection.id) {
+              <div class="flex justify-between gap-4">
+                <dt class="text-muted-foreground">
+                  {{ VSection.name }} · {{ VSection.batches }}
+                  {{ VSection.batches === 1 ? 'batch' : 'batches' }}
+                </dt>
+                <dd class="font-medium text-ink">
+                  {{ VSection.tickets | number }} / {{ VSection.capacity | number }}
+                </dd>
+              </div>
+            }
+            <div class="flex justify-between gap-4 border-t border-line pt-3">
+              <dt class="font-medium text-ink">Total tickets</dt>
+              <dd class="font-semibold text-ink" data-testid="tickets-total">
+                {{ VSummary().total | number }}
+              </dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt class="text-muted-foreground">Gross if all sell</dt>
+              <dd class="font-medium text-ink">{{ VSummary().gross | currency: 'BRL' }}</dd>
+            </div>
+          </dl>
+          <div class="flex flex-col gap-3 pt-2">
+            @if (VIsDraft()) {
+              <button
+                app-button
+                size="lg"
+                class="w-full"
+                [disabled]="VSummary().total === 0"
+                (click)="MContinue()"
+              >
+                Continue to Publish
+              </button>
+              @if (VSummary().total === 0) {
+                <p class="text-center text-[13px] text-muted-foreground">
+                  Add a batch to at least one section to publish.
+                </p>
+              }
+              <button
+                app-button
+                variant="outline"
+                size="lg"
+                class="w-full"
+                (click)="MBackToDetails()"
+              >
+                Back to Details
+              </button>
+            } @else {
+              <button app-button variant="outline" size="lg" class="w-full" (click)="MContinue()">
+                Back to the Event
+              </button>
+            }
+          </div>
+        </app-card>
+      </aside>
+    </div>
+  }
+</section>

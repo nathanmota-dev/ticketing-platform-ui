@@ -1,0 +1,181 @@
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
+  <header class="flex flex-col items-start gap-3">
+    <app-back-link link="/organizer/events" ariaLabel="Back to My Events" />
+  </header>
+
+  @if (VLoadError()) {
+    <div
+      class="flex items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
+      role="alert"
+    >
+      <p class="text-sm text-danger">{{ VLoadError() }}</p>
+      <button app-button variant="outline" size="sm" (click)="MReload()">Try again</button>
+    </div>
+  } @else if (VLoading()) {
+    <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">
+      Loading the event…
+    </p>
+  } @else {
+    @let VEventValue = VEventData()!;
+    @let VTotalsValue = VTotals()!;
+    <div class="flex flex-wrap items-center justify-between gap-6">
+      <div class="flex min-w-0 items-center gap-5">
+        @if (VEventValue.flyerUrl) {
+          <img
+            class="h-20 w-26 shrink-0 rounded-xl object-cover"
+            [class.opacity-60]="VIsCancelled()"
+            [src]="VEventValue.flyerUrl"
+            [alt]="VEventValue.name"
+          />
+        } @else {
+          <div class="h-20 w-26 shrink-0 rounded-xl border border-line bg-primary-100"></div>
+        }
+        <div class="flex min-w-0 flex-col gap-1.5">
+          <div class="flex items-center gap-3">
+            <h1 class="truncate text-2xl font-medium text-ink">{{ VEventValue.name }}</h1>
+            <app-badge
+              [label]="VStatusDisplay[VEventValue.status].label"
+              [variant]="VStatusDisplay[VEventValue.status].badge"
+            />
+          </div>
+          <p class="text-sm text-muted-foreground">
+            <time [attr.datetime]="VEventValue.startsAt">
+              {{ VEventValue.startsAt | date: 'MMM dd, EEE. h:mm a' }}
+            </time>
+            · {{ VEventValue.venue.name }}, {{ VEventValue.venue.city }}
+          </p>
+        </div>
+      </div>
+      @if (VCanManage()) {
+        <div class="flex gap-3">
+          <button app-button variant="outline" (click)="MEdit()">
+            {{ VIsCancelled() ? 'View Details' : 'Edit' }}
+          </button>
+          @if (!VIsCancelled()) {
+            <button app-button variant="danger" (click)="MAskCancel()">Cancel Event</button>
+          }
+        </div>
+      }
+    </div>
+
+    @if (VIsCancelled()) {
+      <p
+        class="rounded-2xl border border-danger bg-danger-100 px-5 py-4 text-sm text-danger"
+        role="status"
+      >
+        This event was cancelled. It is no longer sold and can't be published again.
+      </p>
+    } @else if (VEventValue.status === 'draft') {
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-primary-100 px-5 py-4"
+      >
+        <p class="text-sm text-primary">This event is a draft: buyers don't see it yet.</p>
+        <a
+          class="text-sm font-medium text-primary hover:underline"
+          [routerLink]="['/organizer/events', VEventId, 'publish']"
+        >
+          Review &amp; Publish
+        </a>
+      </div>
+    }
+
+    <dl class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div class="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-5">
+        <dt class="text-sm text-muted-foreground">Tickets</dt>
+        <dd class="text-2xl font-semibold text-ink" data-testid="kpi-tickets">
+          {{ VTotalsValue.tickets | number }}
+        </dd>
+        <dd class="text-[13px] text-muted-foreground">generated in all batches</dd>
+      </div>
+      <div class="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-5">
+        <dt class="text-sm text-muted-foreground">Sold or on hold</dt>
+        <dd class="text-2xl font-semibold text-ink" data-testid="kpi-taken">
+          {{ VTotalsValue.taken | number }}
+        </dd>
+        <dd class="text-[13px] text-muted-foreground">
+          of {{ VTotalsValue.tickets | number }} tickets
+        </dd>
+      </div>
+      <div class="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-5">
+        <dt class="text-sm text-muted-foreground">Available</dt>
+        <dd class="text-2xl font-semibold text-ink" data-testid="kpi-available">
+          {{ VTotalsValue.available | number }}
+        </dd>
+        <dd class="text-[13px] text-muted-foreground">
+          across {{ VTotalsValue.sections }}
+          {{ VTotalsValue.sections === 1 ? 'section' : 'sections' }}
+        </dd>
+      </div>
+    </dl>
+
+    <app-card title="Sales by section">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[560px] text-left text-sm">
+          <thead class="text-xs text-muted-foreground uppercase">
+            <tr class="border-b border-line">
+              <th scope="col" class="py-2 font-medium">Section</th>
+              <th scope="col" class="py-2 font-medium">Type</th>
+              <th scope="col" class="py-2 font-medium">On sale now</th>
+              <th scope="col" class="py-2 text-right font-medium">Sold or on hold</th>
+              <th scope="col" class="py-2 text-right font-medium">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (VSection of VSales(); track VSection.id) {
+              <tr class="border-b border-line last:border-b-0">
+                <td class="py-3 font-medium text-ink">{{ VSection.name }}</td>
+                <td class="py-3 text-muted-foreground">{{ VSection.type }}</td>
+                <td class="py-3 text-ink">
+                  @if (VSection.onSale; as VOnSale) {
+                    Batch {{ VOnSale.number }} · {{ VOnSale.price | currency: 'BRL' }}
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="py-3 text-right text-ink">
+                  {{ VSection.taken | number }} / {{ VSection.tickets | number }}
+                </td>
+                <td class="py-3 text-right">
+                  <app-badge [label]="VSection.status" [variant]="VSection.badge" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </app-card>
+
+    <app-card title="Batches">
+      @if (VCanManage() && !VIsCancelled() && !VHasStarted()) {
+        <a
+          cardAction
+          class="text-sm font-medium text-primary hover:underline"
+          [routerLink]="['/organizer/events', VEventId, 'tickets']"
+        >
+          + Add batches
+        </a>
+      }
+      @if (VChips().length === 0) {
+        <p class="text-sm text-muted-foreground">No batches yet.</p>
+      } @else {
+        <ul class="flex flex-wrap gap-2">
+          @for (VChip of VChips(); track VChip.key) {
+            <li><app-badge [label]="VChip.label" [variant]="VChip.badge" /></li>
+          }
+        </ul>
+      }
+    </app-card>
+
+    <app-confirm-dialog
+      [open]="VAskCancel()"
+      [title]="'Cancel ' + VEventValue.name + '?'"
+      [message]="VCancelMessage()"
+      confirmLabel="Cancel Event"
+      cancelLabel="Keep Event"
+      [loading]="VCancelling()"
+      [error]="VCancelError()"
+      (confirm)="MConfirmCancel()"
+      (cancel)="MCloseCancel()"
+    />
+  }
+</section>

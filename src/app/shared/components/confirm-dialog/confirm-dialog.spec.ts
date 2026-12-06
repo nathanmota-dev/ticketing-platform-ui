@@ -69,4 +69,11 @@ describe('CConfirmDialog', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(VEvents).toEqual([]);
   });
+
+  it('names the button that closes it with cancelLabel', async () => {
+    const { FButton, VEvents } = await FSetup({ open: true, cancelLabel: 'Keep Event' });
+    expect(FButton('Cancel')).toBeUndefined();
+    FButton('Keep Event').click();
+    expect(VEvents).toEqual(['cancel']);
+  });
 });

@@ -90,7 +90,7 @@ describe('CEventForm', () => {
     expect(VFacade.MCreate).not.toHaveBeenCalled();
   });
 
-  it('creates a draft without a flyer and goes back to my events', async () => {
+  it('creates a draft without a flyer and goes on to its tickets', async () => {
     const { VFacade, VNavigate, FSet, FSubmit } = await FSetup();
     FSet('#event-name', 'Rock in Rio Warm-up');
     FSet('#event-category', 'Concert', 'change');
@@ -110,7 +110,7 @@ describe('CEventForm', () => {
       },
       null,
     );
-    expect(VNavigate).toHaveBeenCalledWith('/organizer/events');
+    expect(VNavigate).toHaveBeenCalledWith('/organizer/events/e1/tickets');
   });
 
   it('refuses a flyer the API would refuse, before saving', async () => {
@@ -142,6 +142,81 @@ describe('CEventForm', () => {
       expect.objectContaining({ name: 'Rock in Rio Warm-up II', flyerKey: 'uploads/me/old.png' }),
       null,
     );
+  });
+
+  it('shows the steps for a draft and saves it before its tickets', async () => {
+    const { VElement, VNavigate, FSubmit } = await FSetup({ id: 'e1' });
+    expect(VElement.querySelector('app-event-steps')).not.toBeNull();
+    expect(VElement.querySelector('button[type="submit"]')?.textContent?.trim()).toBe(
+      'Save & Continue',
+    );
+    await FSubmit();
+    expect(VNavigate).toHaveBeenCalledWith('/organizer/events/e1/tickets');
+  });
+
+  it('saves a published event and goes back to its page, without steps or delete', async () => {
+    const VPublished = { ...VEventMock, status: 'published' as const };
+    const { VElement, VNavigate, FSubmit } = await FSetup({
+      id: 'e1',
+      event: VPublished,
+      facade: { MUpdate: vi.fn(() => of(VPublished)) },
+    });
+    expect(VElement.querySelector('app-event-steps')).toBeNull();
+    expect(VElement.textContent).not.toContain('Delete Draft');
+    expect(VElement.querySelector('button[type="submit"]')?.textContent?.trim()).toBe(
+      'Save Changes',
+    );
+    await FSubmit();
+    expect(VNavigate).toHaveBeenCalledWith('/organizer/events/e1');
+  });
+
+  it('deletes a draft after confirming, and shows why it failed', async () => {
+    const VError: IAppError = {
+      status: 409,
+      code: 'InvalidEventStatus',
+      message: "The event's status doesn't allow this action.",
+    };
+    const VDelete = vi
+      .fn()
+      .mockReturnValueOnce(throwError(() => VError))
+      .mockReturnValueOnce(of(undefined));
+    const { VFixture, VElement, VNavigate } = await FSetup({
+      id: 'e1',
+      facade: { MDelete: VDelete },
+    });
+    const FButton = (VText: string) =>
+      [...VElement.querySelectorAll('button')].find(
+        (VButton) => VButton.textContent?.trim() === VText,
+      ) as HTMLButtonElement;
+
+    FButton('Delete Draft').click();
+    await VFixture.whenStable();
+    const FConfirm = () =>
+      VElement.querySelector('[role="alertdialog"] button[variant="danger"]') as HTMLButtonElement;
+    FConfirm().click();
+    await VFixture.whenStable();
+    expect(VElement.querySelector('[role="alertdialog"] [role="alert"]')?.textContent).toContain(
+      "doesn't allow this action",
+    );
+    expect(VNavigate).not.toHaveBeenCalled();
+
+    FConfirm().click();
+    await VFixture.whenStable();
+    expect(VDelete).toHaveBeenCalledTimes(2);
+    expect(VNavigate).toHaveBeenCalledWith('/organizer/events');
+    expect(VFixture.componentInstance.MHasUnsavedChanges()).toBe(false);
+  });
+
+  it('leaves with Cancel without saving', async () => {
+    const { VFixture, VElement, VFacade, VNavigate, FSet } = await FSetup({ id: 'e1' });
+    FSet('#event-name', 'Changed');
+    const VCancel = [...VElement.querySelectorAll('button')].find(
+      (VButton) => VButton.textContent?.trim() === 'Cancel',
+    ) as HTMLButtonElement;
+    VCancel.click();
+    await VFixture.whenStable();
+    expect(VFacade.MUpdate).not.toHaveBeenCalled();
+    expect(VNavigate).toHaveBeenCalledWith('/organizer/events');
   });
 
   it('opens a cancelled event read only', async () => {

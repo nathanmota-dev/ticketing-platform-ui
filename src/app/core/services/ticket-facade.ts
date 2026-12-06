@@ -1,13 +1,31 @@
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
+import { IEventTickets } from '../interfaces/ticket/event-tickets';
 import { IGenerateTicketsRequest } from '../interfaces/ticket/generate-tickets-request';
 import { ITicketBatch } from '../interfaces/ticket/ticket-batch';
+import { ITicketBatchRequest } from '../interfaces/ticket/ticket-batch-request';
 import { CTicketHttpService } from './ticket-http-service';
 
-/** What the organizer pages use to put an event's tickets on sale. */
+/** What the pages use to see an event's tickets and, for organizers, to put them on sale. */
 @Injectable({ providedIn: 'root' })
 export class CTicketFacade {
   private readonly VTicketHttp = inject(CTicketHttpService);
+
+  /** Batches, tickets and the batch on sale of every section of the event's venue. */
+  MGetAvailability(VEventId: string): Observable<IEventTickets> {
+    return this.VTicketHttp.MGetAvailability(VEventId);
+  }
+
+  /** Labels of the rows of a seated section that still have a seat without a ticket, in the venue's order. */
+  MGetFreeRows(VEventId: string, VSectionId: string): Observable<string[]> {
+    return this.VTicketHttp.MGetSectionSeats(VEventId, VSectionId).pipe(
+      map((VSection) => [
+        ...new Set(
+          VSection.seats.filter((VSeat) => VSeat.ticketId === null).map((VSeat) => VSeat.row),
+        ),
+      ]),
+    );
+  }
 
   /**
    * Creates a new batch for each section, on draft and published events that haven't started.
@@ -15,5 +33,10 @@ export class CTicketFacade {
    */
   MGenerate(VEventId: string, VRequest: IGenerateTicketsRequest): Observable<ITicketBatch[]> {
     return this.VTicketHttp.MGenerate(VEventId, VRequest);
+  }
+
+  /** Creates the next batch of one section. The API takes each section at most once per call. */
+  MAddBatch(VEventId: string, VBatch: ITicketBatchRequest): Observable<ITicketBatch> {
+    return this.MGenerate(VEventId, { sections: [VBatch] }).pipe(map(([VCreated]) => VCreated));
   }
 }

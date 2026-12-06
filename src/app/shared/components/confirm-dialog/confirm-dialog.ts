@@ -29,6 +29,8 @@ export class CConfirmDialog {
   readonly VTitle = input.required<string>({ alias: 'title' });
   readonly VMessage = input('', { alias: 'message' });
   readonly VConfirmLabel = input('Confirm', { alias: 'confirmLabel' });
+  /** Label of the button that closes without acting. Change it when "Cancel" is the action itself. */
+  readonly VCancelLabel = input('Cancel', { alias: 'cancelLabel' });
   readonly VLoading = input(false, { alias: 'loading', transform: booleanAttribute });
   /** Shown above the buttons when the action failed. Empty means no error. */
   readonly VError = input('', { alias: 'error' });

@@ -1,5 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { FResourceError, FToAppError } from './error-message-resolver';
+import {
+  FActionErrorMessage,
+  FLoadErrorMessage,
+  FResourceError,
+  FToAppError,
+} from './error-message-resolver';
 import { VDefaultErrorMessage, VErrorMessages } from './error-messages';
 
 function FHttpError(VStatus: number, VBody: unknown): HttpErrorResponse {
@@ -77,5 +82,43 @@ describe('FResourceError', () => {
       code: null,
       message: VDefaultErrorMessage,
     });
+  });
+});
+
+describe('FLoadErrorMessage', () => {
+  it('shows the not-found message for any 404, even without an API code', () => {
+    const VError = new Error('wrapped', { cause: { status: 404, code: null, message: 'x' } });
+    expect(FLoadErrorMessage(VError, VErrorMessages.EventNotFound)).toBe(
+      VErrorMessages.EventNotFound,
+    );
+  });
+
+  it('keeps the message of any other failure', () => {
+    expect(FLoadErrorMessage(new TypeError('boom'), VErrorMessages.EventNotFound)).toBe(
+      VDefaultErrorMessage,
+    );
+  });
+});
+
+describe('FActionErrorMessage', () => {
+  it('shows the first field message of InvalidParameters', () => {
+    expect(
+      FActionErrorMessage({
+        status: 400,
+        code: 'InvalidParameters',
+        message: VErrorMessages.InvalidParameters,
+        errors: { 'Sections[0].Price': ['Price must be at least 1.00.'] },
+      }),
+    ).toBe('Price must be at least 1.00.');
+  });
+
+  it('shows the message of any other error', () => {
+    expect(
+      FActionErrorMessage({
+        status: 409,
+        code: 'SectionCapacityExceeded',
+        message: VErrorMessages.SectionCapacityExceeded,
+      }),
+    ).toBe(VErrorMessages.SectionCapacityExceeded);
   });
 });

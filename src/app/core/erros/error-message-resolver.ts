@@ -39,6 +39,21 @@ export function FResourceError(VError: unknown): IAppError {
   return FIsAppError(VCause) ? VCause : { status: 0, code: null, message: VDefaultErrorMessage };
 }
 
+/**
+ * The message for a page whose resource failed to load. A malformed id gets a 404 with no body, so a 404 shows
+ * `VNotFoundMessage` instead of the generic message.
+ */
+export function FLoadErrorMessage(VError: unknown, VNotFoundMessage: string): string {
+  const VAppError = FResourceError(VError);
+  return VAppError.status === 404 ? VNotFoundMessage : VAppError.message;
+}
+
+/** The message of a failed action: for `InvalidParameters`, the first field message the API gave. */
+export function FActionErrorMessage(VError: IAppError): string {
+  const VFirstField = Object.values(VError.errors ?? {})[0]?.[0];
+  return VError.code === 'InvalidParameters' && VFirstField ? VFirstField : VError.message;
+}
+
 function FIsAppError(VValue: unknown): VValue is IAppError {
   return (
     FIsRecord(VValue) &&

@@ -38,6 +38,8 @@ import {
   VEventDraftFields,
 } from '../../features/event-form/models/event-draft';
 import { VEventStatusDisplay } from '../../features/my-events/models/event-status-display';
+import { CConfirmDialog } from '../../shared/components/confirm-dialog/confirm-dialog';
+import { CEventSteps } from '../../shared/components/event-steps/event-steps';
 
 const VEventsPath = '/organizer/events';
 /** Enough for the venue picker; the API caps a page at 100. */
@@ -45,12 +47,24 @@ const VVenuePageSize = 100;
 
 /**
  * Creates an event as a draft (`/organizer/events/new`) or edits one (`/organizer/events/:id/edit`).
- * The flyer is uploaded when the form is saved. A cancelled event opens read only.
+ * The flyer is uploaded when the form is saved. A draft goes on to its tickets once saved, and can be deleted;
+ * a published event goes back to its page. A cancelled event opens read only.
  * Leaving with unsaved changes asks first (`FUnsavedChangesGuard` and the browser's beforeunload).
  */
 @Component({
   selector: 'app-event-form',
-  imports: [CBackLink, CButton, CCard, CFlyerPicker, CInput, CListingPreview, CSelect, CTextarea],
+  imports: [
+    CBackLink,
+    CButton,
+    CCard,
+    CConfirmDialog,
+    CEventSteps,
+    CFlyerPicker,
+    CInput,
+    CListingPreview,
+    CSelect,
+    CTextarea,
+  ],
   templateUrl: './event-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:beforeunload)': 'MWarnBeforeUnload($event)' },
@@ -62,7 +76,6 @@ export class CEventForm implements IHasUnsavedChanges {
   private readonly VDestroyRef = inject(DestroyRef);
 
   protected readonly VCategories = VEventCategories;
-  protected readonly VEventsPath = VEventsPath;
   protected readonly VEventId = inject(ActivatedRoute).snapshot.paramMap.get('id');
 
   protected readonly VDraft = signal<IEventDraft>(FEmptyEventDraft());
@@ -78,6 +91,9 @@ export class CEventForm implements IHasUnsavedChanges {
   /** The draft as it was loaded (or empty, for a new event), to tell whether anything changed. */
   private readonly VInitialDraft = signal<IEventDraft>(FEmptyEventDraft());
   private readonly VSaved = signal(false);
+  protected readonly VAskDelete = signal(false);
+  protected readonly VDeleting = signal(false);
+  protected readonly VDeleteError = signal('');
 
   protected readonly VVenues = rxResource({
     stream: () => this.VVenueFacade.MList({ pageSize: VVenuePageSize }),
@@ -95,6 +111,22 @@ export class CEventForm implements IHasUnsavedChanges {
   protected readonly VTitle = computed(() => {
     if (!this.VEventId) return 'New Event';
     return this.VReadOnly() ? (this.VEvent()?.name ?? 'Event') : 'Edit Event';
+  });
+  /** Only drafts are still being set up: a published or cancelled event has its own page instead. */
+  protected readonly VShowSteps = computed(
+    () => !this.VLoadError() && (!this.VEventId || this.VEvent()?.status === 'draft'),
+  );
+  /** New events, drafts, and events that didn't load (their way back is My Events). */
+  protected readonly VIsDraft = computed(() => (this.VEvent()?.status ?? 'draft') === 'draft');
+  protected readonly VBackPath = computed(() =>
+    this.VIsDraft() ? VEventsPath : `${VEventsPath}/${this.VEventId}`,
+  );
+  protected readonly VBackLabel = computed(() =>
+    this.VIsDraft() ? 'Back to My Events' : 'Back to the Event',
+  );
+  protected readonly VSubmitLabel = computed(() => {
+    if (!this.VEventId) return 'Save Draft';
+    return this.VIsDraft() ? 'Save & Continue' : 'Save Changes';
   });
   protected readonly VStatus = computed(
     () => VEventStatusDisplay[this.VEvent()?.status ?? 'draft'],
@@ -156,9 +188,14 @@ export class CEventForm implements IHasUnsavedChanges {
 
     this.VSubmitting.set(true);
     VSave.pipe(takeUntilDestroyed(this.VDestroyRef)).subscribe({
-      next: () => {
+      next: (VSavedEvent) => {
         this.VSaved.set(true);
-        void this.VRouter.navigateByUrl(VEventsPath);
+        // A draft goes on to its tickets; a published event goes back to its page.
+        const VNext =
+          VSavedEvent.status === 'draft'
+            ? `${VEventsPath}/${VSavedEvent.id}/tickets`
+            : `${VEventsPath}/${VSavedEvent.id}`;
+        void this.VRouter.navigateByUrl(VNext);
       },
       error: (VError: IAppError) => {
         this.VSubmitting.set(false);
@@ -168,7 +205,37 @@ export class CEventForm implements IHasUnsavedChanges {
   }
 
   MCancel(): void {
-    void this.VRouter.navigateByUrl(VEventsPath);
+    void this.VRouter.navigateByUrl(this.VBackPath());
+  }
+
+  MAskDelete(): void {
+    this.VDeleteError.set('');
+    this.VAskDelete.set(true);
+  }
+
+  MCloseDelete(): void {
+    this.VAskDelete.set(false);
+  }
+
+  MConfirmDelete(): void {
+    if (!this.VEventId || this.VDeleting()) {
+      return;
+    }
+    this.VDeleting.set(true);
+    this.VDeleteError.set('');
+    this.VEventFacade.MDelete(this.VEventId)
+      .pipe(takeUntilDestroyed(this.VDestroyRef))
+      .subscribe({
+        next: () => {
+          this.VSaved.set(true);
+          this.VAskDelete.set(false);
+          void this.VRouter.navigateByUrl(VEventsPath);
+        },
+        error: (VError: IAppError) => {
+          this.VDeleting.set(false);
+          this.VDeleteError.set(VError.message);
+        },
+      });
   }
 
   MHasUnsavedChanges(): boolean {
