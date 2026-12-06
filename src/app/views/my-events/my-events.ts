@@ -1,17 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CButton } from '../../core/components/button/button';
 import { CPagination } from '../../core/components/pagination/pagination';
 import { FResourceError } from '../../core/erros/error-message-resolver';
-import { TEventStatus } from '../../core/interfaces/event/event-status';
+import { TEventStatus, VEventStatuses } from '../../core/interfaces/event/event-status';
 import { CEventFacade } from '../../core/services/event-facade';
 import { CEventRow } from '../../features/my-events/components/event-row/event-row';
 import { VEventStatusFilters } from '../../features/my-events/models/event-status-display';
 
 const VPageSize = 20;
 
-/** The organizer's events in any status (every event for an admin), with a status filter. */
+/**
+ * The organizer's events in any status (every event for an admin), with a status filter.
+ * The filter lives in the URL (`?status=draft`), so a reload or a shared link keeps it.
+ */
 @Component({
   selector: 'app-my-events',
   imports: [CButton, CEventRow, CPagination],
@@ -21,11 +24,14 @@ const VPageSize = 20;
 export class CMyEvents {
   private readonly VEventFacade = inject(CEventFacade);
   private readonly VRouter = inject(Router);
+  private readonly VRoute = inject(ActivatedRoute);
 
   protected readonly VPageSize = VPageSize;
   protected readonly VFilters = VEventStatusFilters;
 
-  protected readonly VStatus = signal<TEventStatus | null>(null);
+  protected readonly VStatus = signal<TEventStatus | null>(
+    FParseStatus(this.VRoute.snapshot.queryParamMap.get('status')),
+  );
   protected readonly VPage = signal(1);
 
   protected readonly VEvents = rxResource({
@@ -44,6 +50,11 @@ export class CMyEvents {
   MSelectStatus(VStatus: TEventStatus | null): void {
     this.VStatus.set(VStatus);
     this.VPage.set(1);
+    void this.VRouter.navigate([], {
+      relativeTo: this.VRoute,
+      queryParams: { status: VStatus },
+      replaceUrl: true,
+    });
   }
 
   MNewEvent(): void {
@@ -53,4 +64,11 @@ export class CMyEvents {
   MOpen(VId: string): void {
     void this.VRouter.navigate(['/organizer/events', VId, 'edit']);
   }
+}
+
+/** The status in the URL, or `null` (all events) when it is missing or not a status. */
+function FParseStatus(VValue: string | null): TEventStatus | null {
+  return (Object.values(VEventStatuses) as string[]).includes(VValue ?? '')
+    ? (VValue as TEventStatus)
+    : null;
 }

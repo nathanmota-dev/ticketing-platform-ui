@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { IAppError } from '../../core/interfaces/common/app-error';
 import { IEventSummary } from '../../core/interfaces/event/event-summary';
@@ -27,9 +27,17 @@ const VEventMock: IEventSummary = {
 describe('CMyEvents', () => {
   async function FSetup(
     VListMine = vi.fn(() => of({ items: [VEventMock], page: 1, pageSize: 20, total: 1 })),
+    VQueryParams: Record<string, string> = {},
   ) {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: CEventFacade, useValue: { MListMine: VListMine } }],
+      providers: [
+        provideRouter([]),
+        { provide: CEventFacade, useValue: { MListMine: VListMine } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap(VQueryParams) } },
+        },
+      ],
     });
     const VNavigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const VFixture = TestBed.createComponent(CMyEvents);
@@ -49,12 +57,34 @@ describe('CMyEvents', () => {
     expect(VElement.textContent).toContain('Rock in Rio Warm-up');
   });
 
-  it('filters by status', async () => {
-    const { VFixture, VListMine, FButton } = await FSetup();
+  it('filters by status and keeps the filter in the URL', async () => {
+    const { VFixture, VListMine, VNavigate, FButton } = await FSetup();
     FButton('Published').click();
     await VFixture.whenStable();
     expect(VListMine).toHaveBeenLastCalledWith({ status: 'published', page: 1, pageSize: 20 });
     expect(FButton('Published').getAttribute('aria-pressed')).toBe('true');
+    expect(VNavigate).toHaveBeenLastCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { status: 'published' }, replaceUrl: true }),
+    );
+
+    FButton('All').click();
+    expect(VNavigate).toHaveBeenLastCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { status: null } }),
+    );
+  });
+
+  it('starts with the status filter from the URL', async () => {
+    const { VListMine, FButton } = await FSetup(undefined, { status: 'draft' });
+    expect(VListMine).toHaveBeenCalledWith({ status: 'draft', page: 1, pageSize: 20 });
+    expect(FButton('Draft').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('ignores a status in the URL that does not exist', async () => {
+    const { VListMine, FButton } = await FSetup(undefined, { status: 'archived' });
+    expect(VListMine).toHaveBeenCalledWith({ status: null, page: 1, pageSize: 20 });
+    expect(FButton('All').getAttribute('aria-pressed')).toBe('true');
   });
 
   it('opens an event and the new event form', async () => {
