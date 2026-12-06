@@ -21,6 +21,7 @@ import { CAuthFacade } from '../../core/services/auth-facade';
 import { CVenueFacade } from '../../core/services/venue-facade';
 import { CSectionEditor } from '../../features/venue-form/components/section-editor/section-editor';
 import { CVenueSummary } from '../../features/venue-form/components/venue-summary/venue-summary';
+import { CConfirmDialog } from '../../shared/components/confirm-dialog/confirm-dialog';
 import {
   FEmptyVenueDetails,
   FHasErrors,
@@ -46,7 +47,7 @@ const VVenuesPath = '/organizer/venues';
  * Leaving with unsaved changes asks first (`FUnsavedChangesGuard` and the browser's beforeunload).
  */ @Component({
   selector: 'app-venue-form',
-  imports: [CBackLink, CButton, CCard, CInput, CSectionEditor, CVenueSummary],
+  imports: [CBackLink, CButton, CCard, CConfirmDialog, CInput, CSectionEditor, CVenueSummary],
   templateUrl: './venue-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:beforeunload)': 'MWarnBeforeUnload($event)' },
@@ -76,6 +77,9 @@ export class CVenueForm implements IHasUnsavedChanges {
   /** The form as it was loaded (or empty, for a new venue), to tell whether anything changed. */
   private readonly VInitialState = signal(FFormState(this.VDetails(), this.VSections()));
   private readonly VSaved = signal(false);
+  protected readonly VAskDelete = signal(false);
+  protected readonly VDeleting = signal(false);
+  protected readonly VDeleteError = signal('');
 
   protected readonly VReadOnly = computed(() => {
     const VVenue = this.VVenue();
@@ -159,6 +163,36 @@ export class CVenueForm implements IHasUnsavedChanges {
 
   MCancel(): void {
     void this.VRouter.navigateByUrl(VVenuesPath);
+  }
+
+  MAskDelete(): void {
+    this.VDeleteError.set('');
+    this.VAskDelete.set(true);
+  }
+
+  MCloseDelete(): void {
+    this.VAskDelete.set(false);
+  }
+
+  MConfirmDelete(): void {
+    if (!this.VVenueId || this.VDeleting()) {
+      return;
+    }
+    this.VDeleting.set(true);
+    this.VDeleteError.set('');
+    this.VVenueFacade.MDelete(this.VVenueId)
+      .pipe(takeUntilDestroyed(this.VDestroyRef))
+      .subscribe({
+        next: () => {
+          this.VSaved.set(true);
+          this.VAskDelete.set(false);
+          void this.VRouter.navigateByUrl(VVenuesPath);
+        },
+        error: (VError: IAppError) => {
+          this.VDeleting.set(false);
+          this.VDeleteError.set(VError.message);
+        },
+      });
   }
 
   MHasUnsavedChanges(): boolean {

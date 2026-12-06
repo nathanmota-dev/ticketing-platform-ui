@@ -20,7 +20,8 @@ export const VErrorMessages: Record<TApiErrorCode, string> = {
   VenueSectionNotFound: 'Venue section not found.',
   SectionNameInUse: 'Another section of this venue already uses this name.',
   LastVenueSection: 'A venue needs at least one section.',
-  VenueHasUpcomingEvents: 'The venue has upcoming events.',
+  VenueHasUpcomingEvents:
+    'This venue has upcoming events. It can be deleted once they are over or cancelled.',
   EventNotFound: 'Event not found.',
   InvalidEventStatus: "The event's status doesn't allow this action.",
   EventAlreadyStarted: 'The event has already started.',

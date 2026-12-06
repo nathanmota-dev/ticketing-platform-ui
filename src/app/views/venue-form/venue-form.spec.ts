@@ -201,4 +201,73 @@ describe('CVenueForm', () => {
     });
     expect(VFixture.componentInstance.MHasUnsavedChanges()).toBe(false);
   });
+
+  describe('delete', () => {
+    const FButton = (VElement: HTMLElement, VText: string) =>
+      [...VElement.querySelectorAll('button')].find(
+        (VButton) => VButton.textContent?.trim() === VText,
+      ) as HTMLButtonElement | undefined;
+
+    it('is offered only on a venue the user can change', async () => {
+      const VNew = await FSetup();
+      expect(FButton(VNew.VElement, 'Delete Venue')).toBeUndefined();
+      TestBed.resetTestingModule();
+
+      const VOthers = await FSetup({ id: 'v1', venue: { ...VVenueMock, createdById: 'someone' } });
+      expect(FButton(VOthers.VElement, 'Delete Venue')).toBeUndefined();
+    });
+
+    it('deletes after confirming, and explains when the venue has upcoming events', async () => {
+      const VError: IAppError = {
+        status: 409,
+        code: 'VenueHasUpcomingEvents',
+        message:
+          'This venue has upcoming events. It can be deleted once they are over or cancelled.',
+      };
+      const VDelete = vi
+        .fn()
+        .mockReturnValueOnce(throwError(() => VError))
+        .mockReturnValueOnce(of(undefined));
+      const { VFixture, VElement, VNavigate } = await FSetup({
+        id: 'v1',
+        facade: { MDelete: VDelete },
+      });
+
+      FButton(VElement, 'Delete Venue')!.click();
+      await VFixture.whenStable();
+      FButton(VElement, 'Delete Venue')!.click();
+      expect(VDelete).not.toHaveBeenCalled();
+      const FConfirm = () =>
+        VElement.querySelector(
+          '[role="alertdialog"] button[variant="danger"]',
+        ) as HTMLButtonElement;
+      FConfirm().click();
+      await VFixture.whenStable();
+      expect(VElement.querySelector('[role="alertdialog"] [role="alert"]')?.textContent).toContain(
+        'upcoming events',
+      );
+      expect(VNavigate).not.toHaveBeenCalled();
+
+      FConfirm().click();
+      await VFixture.whenStable();
+      expect(VDelete).toHaveBeenCalledWith('v1');
+      expect(VNavigate).toHaveBeenCalledWith('/organizer/venues');
+    });
+  });
+
+  it('adds a section and leaves with Cancel without saving', async () => {
+    const { VFixture, VElement, VFacade, VNavigate } = await FSetup({ id: 'v1' });
+    const FButton = (VText: string) =>
+      [...VElement.querySelectorAll('button')].find((VButton) =>
+        VButton.textContent?.trim().endsWith(VText),
+      ) as HTMLButtonElement;
+
+    FButton('Add Section').click();
+    await VFixture.whenStable();
+    FButton('Cancel').click();
+    await VFixture.whenStable();
+
+    expect(VFacade.MUpdateWithSections).not.toHaveBeenCalled();
+    expect(VNavigate).toHaveBeenCalledWith('/organizer/venues');
+  });
 });
