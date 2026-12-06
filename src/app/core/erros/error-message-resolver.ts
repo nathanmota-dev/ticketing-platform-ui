@@ -30,6 +30,24 @@ export function FFieldError(VError: IAppError, VField: string): string {
   return VError.errors?.[VField]?.[0] ?? '';
 }
 
+/**
+ * The `IAppError` behind a failed `rxResource`. The resource wraps whatever isn't an `Error` and keeps it as the
+ * `cause`, so the error the interceptor built is read from there; anything else gets the generic message.
+ */
+export function FResourceError(VError: unknown): IAppError {
+  const VCause = FIsRecord(VError) && 'cause' in VError ? VError['cause'] : VError;
+  return FIsAppError(VCause) ? VCause : { status: 0, code: null, message: VDefaultErrorMessage };
+}
+
+function FIsAppError(VValue: unknown): VValue is IAppError {
+  return (
+    FIsRecord(VValue) &&
+    typeof VValue['status'] === 'number' &&
+    typeof VValue['message'] === 'string' &&
+    'code' in VValue
+  );
+}
+
 function FGetApiErrorCode(VBody: unknown): TApiErrorCode | null {
   if (!FIsRecord(VBody) || typeof VBody['code'] !== 'string') {
     return null;

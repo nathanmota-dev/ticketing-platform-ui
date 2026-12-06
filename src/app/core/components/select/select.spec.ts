@@ -12,6 +12,7 @@ class CSelectHost {
     { value: 'name', label: 'Name' },
   ];
   readonly VValue = signal('date');
+  readonly VError = signal('');
 }
 
 describe('CSelect', () => {
@@ -20,7 +21,8 @@ describe('CSelect', () => {
     await VFixture.whenStable();
     const VElement = VFixture.nativeElement as HTMLElement;
     const VSelect = VElement.querySelector('select') as HTMLSelectElement;
-    return { VFixture, VElement, VSelect };
+    const VField = VElement.querySelector('#event-venue') as HTMLSelectElement;
+    return { VFixture, VElement, VSelect, VField };
   }
 
   it('renders the prefix, the options and the selected value', async () => {
@@ -37,5 +39,18 @@ describe('CSelect', () => {
     VSelect.dispatchEvent(new Event('change'));
     await VFixture.whenStable();
     expect(VFixture.componentInstance.VValue()).toBe('name');
+  });
+
+  it('puts the field label above the box and shows its error', async () => {
+    const { VFixture, VElement, VField } = await FSetup();
+    expect(VElement.querySelector('label[for="event-venue"]')?.textContent?.trim()).toBe('Venue');
+    expect(VField.value).toBe('date');
+
+    VFixture.componentInstance.VError.set('Choose a venue.');
+    await VFixture.whenStable();
+    expect(VElement.querySelector('#event-venue-error')?.textContent?.trim()).toBe(
+      'Choose a venue.',
+    );
+    expect(VField.getAttribute('aria-describedby')).toBe('event-venue-error');
   });
 });

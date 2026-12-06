@@ -1,1 +1,9 @@
 <app-select prefix="Sort:" [options]="VOptions" [(value)]="VValue" />
+<app-select
+  variant="field"
+  label="Venue"
+  selectId="event-venue"
+  [options]="VOptions"
+  [error]="VError()"
+  [(value)]="VValue"
+/>

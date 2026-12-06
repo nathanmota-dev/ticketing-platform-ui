@@ -1,0 +1,83 @@
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
+  <header class="flex items-center justify-between gap-6">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-2xl font-medium text-ink">My Events</h1>
+      <p class="text-sm text-muted">Events you organize, drafts included.</p>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <div class="flex gap-2" role="group" aria-label="Filter by status">
+        @for (VFilter of VFilters; track VFilter.label) {
+          <button
+            app-button
+            size="sm"
+            rounded="full"
+            [variant]="VFilter.status === VStatus() ? 'primary' : 'secondary'"
+            [attr.aria-pressed]="VFilter.status === VStatus()"
+            (click)="MSelectStatus(VFilter.status)"
+          >
+            {{ VFilter.label }}
+          </button>
+        }
+      </div>
+      <button app-button (click)="MNewEvent()">
+        <svg
+          class="size-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14M12 5v14" />
+        </svg>
+        New Event
+      </button>
+    </div>
+  </header>
+
+  @if (VError()) {
+    <div
+      class="flex items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
+      role="alert"
+    >
+      <p class="text-sm text-danger">{{ VError() }}</p>
+      <button app-button variant="outline" size="sm" (click)="VEvents.reload()">Try again</button>
+    </div>
+  } @else if (VEvents.isLoading() && !VEvents.hasValue()) {
+    <p class="py-16 text-center text-sm text-muted" aria-live="polite">Loading your events…</p>
+  } @else if (VEvents.value(); as VResult) {
+    @if (VResult.items.length === 0) {
+      <div
+        class="flex flex-col items-center gap-4 rounded-2xl border border-line py-16 text-center"
+      >
+        @if (VStatus()) {
+          <p class="text-base font-medium text-ink">No events with this status.</p>
+          <button app-button variant="outline" size="sm" (click)="MSelectStatus(null)">
+            Show all events
+          </button>
+        } @else {
+          <p class="text-base font-medium text-ink">Your first event starts here.</p>
+          <p class="max-w-md text-sm text-muted">
+            Create it as a draft, add tickets, and publish it when you are ready to sell.
+          </p>
+          <button app-button (click)="MNewEvent()">New Event</button>
+        }
+      </div>
+    } @else {
+      <ul [attr.aria-busy]="VEvents.isLoading()">
+        @for (VEvent of VResult.items; track VEvent.id) {
+          <li>
+            <app-event-row [event]="VEvent" (open)="MOpen(VEvent.id)" />
+          </li>
+        }
+      </ul>
+
+      @if (VResult.total > VPageSize) {
+        <app-pagination [(page)]="VPage" [pageSize]="VPageSize" [total]="VResult.total" />
+      }
+    }
+  }
+</section>

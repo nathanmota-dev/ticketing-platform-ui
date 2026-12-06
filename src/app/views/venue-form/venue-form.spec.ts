@@ -1,0 +1,158 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { IAppError } from '../../core/interfaces/common/app-error';
+import { TRole } from '../../core/interfaces/user/role';
+import { IVenue } from '../../core/interfaces/venue/venue';
+import { CAuthFacade } from '../../core/services/auth-facade';
+import { CVenueFacade } from '../../core/services/venue-facade';
+import { CVenueForm } from './venue-form';
+
+const VVenueMock: IVenue = {
+  id: 'v1',
+  name: 'Arena Norte',
+  address: 'Rua A, 100',
+  city: 'Recife',
+  state: 'PE',
+  country: 'Brasil',
+  capacity: 800,
+  createdById: 'me',
+  createdAt: '2026-01-01T00:00:00Z',
+  updatedAt: '2026-01-01T00:00:00Z',
+  sections: [{ id: 's1', name: 'Floor', type: 'general_admission', capacity: 800, rows: [] }],
+};
+
+interface ISetupOptions {
+  id?: string;
+  roles?: TRole[];
+  venue?: IVenue;
+  facade?: Record<string, unknown>;
+}
+
+describe('CVenueForm', () => {
+  async function FSetup({
+    id,
+    roles = ['organizer'],
+    venue = VVenueMock,
+    facade = {},
+  }: ISetupOptions = {}) {
+    const VFacade = {
+      MGet: vi.fn(() => of(venue)),
+      MCreate: vi.fn(() => of(venue)),
+      MUpdateWithSections: vi.fn(() => of(venue)),
+      ...facade,
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: CVenueFacade, useValue: VFacade },
+        {
+          provide: CAuthFacade,
+          useValue: {
+            VCurrentUser: signal({ id: 'me' }),
+            MHasRole: (...VAllowed: TRole[]) => VAllowed.some((VRole) => roles.includes(VRole)),
+          },
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } },
+        },
+      ],
+    });
+    const VNavigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const VFixture = TestBed.createComponent(CVenueForm);
+    await VFixture.whenStable();
+    const VElement = VFixture.nativeElement as HTMLElement;
+
+    const FType = (VSelector: string, VValue: string) => {
+      const VInput = VElement.querySelector(VSelector) as HTMLInputElement;
+      VInput.value = VValue;
+      VInput.dispatchEvent(new Event('input'));
+      VFixture.detectChanges();
+    };
+    const FSubmit = async () => {
+      VElement.querySelector('form')!.dispatchEvent(new Event('submit'));
+      await VFixture.whenStable();
+    };
+    const FText = (VSelector: string) => VElement.querySelector(VSelector)?.textContent?.trim();
+    return { VFixture, VElement, VFacade, VNavigate, FType, FSubmit, FText };
+  }
+
+  it('checks the fields before creating', async () => {
+    const { VFacade, FSubmit, FText } = await FSetup();
+    expect(FText('h1')).toBe('New Venue');
+    await FSubmit();
+
+    expect(FText('#venue-name-error')).toBe('Enter the name.');
+    expect(VFacade.MCreate).not.toHaveBeenCalled();
+  });
+
+  it('creates the venue with its sections and goes back to the list', async () => {
+    const { VElement, VFacade, VNavigate, FType, FSubmit } = await FSetup();
+    FType('#venue-name', 'Arena Norte');
+    FType('#venue-address', 'Rua A, 100');
+    FType('#venue-city', 'Recife');
+    FType('#venue-state', 'PE');
+    FType('#venue-country', 'Brasil');
+    FType('input[id$="-name"]:not(#venue-name)', 'Floor');
+    FType('input[id$="-capacity"]', '800');
+    await FSubmit();
+
+    expect(VFacade.MCreate).toHaveBeenCalledWith({
+      name: 'Arena Norte',
+      address: 'Rua A, 100',
+      city: 'Recife',
+      state: 'PE',
+      country: 'Brasil',
+      sections: [{ name: 'Floor', type: 'general_admission', capacity: 800 }],
+    });
+    expect(VNavigate).toHaveBeenCalledWith('/organizer/venues');
+    expect(VElement.querySelector('[data-testid="venue-total"]')?.textContent?.trim()).toBe('800');
+  });
+
+  it('loads a venue and saves only what changed', async () => {
+    const { VElement, VFacade, FType, FSubmit, FText } = await FSetup({ id: 'v1' });
+    expect(VFacade.MGet).toHaveBeenCalledWith('v1');
+    expect(FText('h1')).toBe('Edit Venue');
+    expect((VElement.querySelector('#venue-name') as HTMLInputElement).value).toBe('Arena Norte');
+
+    FType('#venue-name', 'Arena Norte 2');
+    await FSubmit();
+    expect(VFacade.MUpdateWithSections).toHaveBeenCalledWith(
+      'v1',
+      {
+        name: 'Arena Norte 2',
+        address: 'Rua A, 100',
+        city: 'Recife',
+        state: 'PE',
+        country: 'Brasil',
+      },
+      { created: [], updated: [], removedIds: [] },
+    );
+  });
+
+  it('opens a venue someone else created read only', async () => {
+    const { VElement, FText } = await FSetup({
+      id: 'v1',
+      venue: { ...VVenueMock, createdById: 'someone-else' },
+    });
+    expect(FText('h1')).toBe('Arena Norte');
+    expect((VElement.querySelector('fieldset') as HTMLFieldSetElement).disabled).toBe(true);
+    expect(VElement.querySelector('button[type="submit"]')).toBeNull();
+  });
+
+  it('shows a conflict from the API above the actions', async () => {
+    const VError: IAppError = {
+      status: 409,
+      code: 'SectionHasTickets',
+      message: 'The section has tickets.',
+    };
+    const { FSubmit, FText } = await FSetup({
+      id: 'v1',
+      facade: { MUpdateWithSections: vi.fn(() => throwError(() => VError)) },
+    });
+    await FSubmit();
+    expect(FText('[role="alert"]')).toBe('The section has tickets.');
+  });
+});

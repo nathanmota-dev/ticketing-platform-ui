@@ -1,30 +1,72 @@
-<label
-  class="relative inline-flex h-10 cursor-pointer items-center gap-1 rounded-xl border border-line pr-9 pl-3.5 font-sans text-sm text-muted transition-colors duration-150 focus-within:border-primary hover:bg-primary-100"
->
-  @if (VPrefix()) {
-    <span>{{ VPrefix() }}</span>
-  }
-  <select
-    class="cursor-pointer appearance-none bg-transparent text-sm text-muted outline-none"
-    [attr.aria-label]="VAriaLabel() || VPrefix()"
-    (change)="MOnChange($event)"
-  >
-    @for (VOption of VOptions(); track VOption.value) {
-      <option [value]="VOption.value" [selected]="VOption.value === VValue()">
-        {{ VOption.label }}
-      </option>
+@if (VVariant() === 'field') {
+  <div class="flex w-full flex-col gap-2 font-sans">
+    @if (VLabel()) {
+      <label class="text-sm font-medium text-ink" [for]="VSelectId()">{{ VLabel() }}</label>
     }
-  </select>
-  <svg
-    class="pointer-events-none absolute right-3.5 size-4"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
+    <div
+      class="relative flex h-12 w-full items-center rounded-xl border bg-surface transition-colors duration-150"
+      [class]="VError() ? 'border-danger' : 'border-line focus-within:border-primary'"
+    >
+      <select
+        class="h-full w-full cursor-pointer appearance-none bg-transparent pr-10 pl-4 text-sm text-ink outline-none"
+        [id]="VSelectId()"
+        [attr.aria-label]="VLabel() ? null : VAriaLabel()"
+        [attr.aria-invalid]="VError() ? true : null"
+        [attr.aria-describedby]="VError() ? VErrorId() : null"
+        (change)="MOnChange($event)"
+      >
+        @for (VOption of VOptions(); track VOption.value) {
+          <option [value]="VOption.value" [selected]="VOption.value === VValue()">
+            {{ VOption.label }}
+          </option>
+        }
+      </select>
+      <svg
+        class="pointer-events-none absolute right-4 size-4 text-muted"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </div>
+    @if (VError()) {
+      <p class="text-sm text-danger" [id]="VErrorId()">{{ VError() }}</p>
+    }
+  </div>
+} @else {
+  <label
+    class="relative inline-flex h-10 cursor-pointer items-center gap-1 rounded-xl border border-line pr-9 pl-3.5 font-sans text-sm text-muted transition-colors duration-150 focus-within:border-primary hover:bg-primary-100"
   >
-    <path d="m6 9 6 6 6-6" />
-  </svg>
-</label>
+    @if (VPrefix()) {
+      <span>{{ VPrefix() }}</span>
+    }
+    <select
+      class="cursor-pointer appearance-none bg-transparent text-sm text-muted outline-none"
+      [attr.aria-label]="VAriaLabel() || VPrefix()"
+      (change)="MOnChange($event)"
+    >
+      @for (VOption of VOptions(); track VOption.value) {
+        <option [value]="VOption.value" [selected]="VOption.value === VValue()">
+          {{ VOption.label }}
+        </option>
+      }
+    </select>
+    <svg
+      class="pointer-events-none absolute right-3.5 size-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </label>
+}

@@ -57,4 +57,15 @@ describe('CInput', () => {
     expect(VFormInput.getAttribute('aria-invalid')).toBe('true');
     expect(VFormInput.getAttribute('aria-describedby')).toBe('email-error');
   });
+
+  it('puts the field label above the smaller box and shows its error', async () => {
+    const { VFixture, VElement } = await FSetup();
+    expect(VElement.querySelector('label[for="venue-name"]')?.classList).toContain('text-sm');
+
+    VFixture.componentInstance.VError.set('Enter the venue name.');
+    await VFixture.whenStable();
+    expect(VElement.querySelector('#venue-name-error')?.textContent?.trim()).toBe(
+      'Enter the venue name.',
+    );
+  });
 });

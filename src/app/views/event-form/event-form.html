@@ -1,0 +1,152 @@
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
+  <header class="flex items-center justify-between gap-6">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-2xl font-medium text-ink">{{ VTitle() }}</h1>
+      <p class="text-sm text-muted">
+        @if (VReadOnly()) {
+          This event was cancelled and can no longer be changed.
+        } @else {
+          Saved as a draft. Buyers only see it after you publish.
+        }
+      </p>
+    </div>
+
+    @if (!VEventId) {
+      <ol class="flex items-center gap-3 text-sm" aria-label="Steps to publish">
+        <li class="flex items-center gap-2" aria-current="step">
+          <span
+            class="flex size-7 items-center justify-center rounded-full bg-primary text-[13px] font-semibold text-surface"
+          >
+            1
+          </span>
+          <span class="font-semibold text-ink">Details</span>
+        </li>
+        <li class="h-px w-10 bg-line" aria-hidden="true"></li>
+        <li class="flex items-center gap-2 text-muted">
+          <span
+            class="flex size-7 items-center justify-center rounded-full border border-line text-[13px] font-semibold"
+          >
+            2
+          </span>
+          Tickets
+        </li>
+        <li class="h-px w-10 bg-line" aria-hidden="true"></li>
+        <li class="flex items-center gap-2 text-muted">
+          <span
+            class="flex size-7 items-center justify-center rounded-full border border-line text-[13px] font-semibold"
+          >
+            3
+          </span>
+          Publish
+        </li>
+      </ol>
+    }
+  </header>
+
+  @if (VLoading()) {
+    <p class="py-16 text-center text-sm text-muted" aria-live="polite">Loading the event…</p>
+  } @else if (VLoadError()) {
+    <div class="rounded-2xl border border-danger bg-danger-100 px-6 py-4" role="alert">
+      <p class="text-sm text-danger">{{ VLoadError() }}</p>
+    </div>
+  } @else {
+    <form class="flex items-start gap-8" novalidate (submit)="MSubmit($event)">
+      <fieldset class="flex min-w-0 flex-1 flex-col gap-6" [disabled]="VReadOnly()">
+        <legend class="sr-only">{{ VTitle() }}</legend>
+
+        <app-card title="Flyer">
+          <app-flyer-picker
+            [imageUrl]="VFlyerPreview()"
+            [error]="VFlyerError()"
+            (fileChange)="MPickFlyer($event)"
+          />
+        </app-card>
+
+        <app-card title="Event details">
+          <div class="flex flex-col gap-4">
+            <app-input
+              label="Name"
+              placeholder="e.g. Rock in Rio Warm-up"
+              variant="field"
+              inputId="event-name"
+              [value]="VDraft().name"
+              [error]="VErrors().name ?? ''"
+              (valueChange)="MSet('name', $event)"
+            />
+            <div class="grid grid-cols-2 gap-4">
+              <app-select
+                variant="field"
+                label="Category"
+                selectId="event-category"
+                [options]="VCategories"
+                [value]="VDraft().category"
+                [error]="VErrors().category ?? ''"
+                (valueChange)="MSet('category', $event)"
+              />
+              <app-select
+                variant="field"
+                label="Venue"
+                selectId="event-venue"
+                [options]="VVenueOptions()"
+                [value]="VDraft().venueId"
+                [error]="VErrors().venueId ?? ''"
+                (valueChange)="MSet('venueId', $event)"
+              />
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <app-input
+                label="Starts at"
+                type="datetime-local"
+                variant="field"
+                inputId="event-starts-at"
+                [value]="VDraft().startsAt"
+                [error]="VErrors().startsAt ?? ''"
+                (valueChange)="MSet('startsAt', $event)"
+              />
+              <app-input
+                label="Ends at (optional)"
+                type="datetime-local"
+                variant="field"
+                inputId="event-ends-at"
+                [value]="VDraft().endsAt"
+                [error]="VErrors().endsAt ?? ''"
+                (valueChange)="MSet('endsAt', $event)"
+              />
+            </div>
+            <app-textarea
+              label="Description"
+              placeholder="What should buyers know about the event?"
+              textareaId="event-description"
+              [maxLength]="5000"
+              [value]="VDraft().description"
+              [error]="VErrors().description ?? ''"
+              (valueChange)="MSet('description', $event)"
+            />
+          </div>
+        </app-card>
+      </fieldset>
+
+      <aside class="flex w-[400px] shrink-0 flex-col gap-4">
+        <app-listing-preview
+          [name]="VDraft().name"
+          [startsAt]="VPreviewStartsAt()"
+          [venue]="VPreviewVenue()"
+          [imageUrl]="VFlyerPreview()"
+          [statusLabel]="VStatus().label"
+          [statusVariant]="VStatus().badge"
+        />
+        @if (VFormError()) {
+          <p class="text-sm text-danger" role="alert">{{ VFormError() }}</p>
+        }
+        @if (!VReadOnly()) {
+          <button app-button type="submit" size="lg" class="w-full" [loading]="VSubmitting()">
+            {{ VEventId ? 'Save Changes' : 'Save Draft' }}
+          </button>
+        }
+        <button app-button variant="outline" size="lg" class="w-full" (click)="MCancel()">
+          {{ VReadOnly() ? 'Back to My Events' : 'Cancel' }}
+        </button>
+      </aside>
+    </form>
+  }
+</section>

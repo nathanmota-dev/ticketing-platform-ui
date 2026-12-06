@@ -1,0 +1,19 @@
+<button
+  type="button"
+  class="flex h-full min-h-40 w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border border-primary-300 bg-surface font-sans text-primary transition-colors duration-150 hover:bg-primary-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  (click)="VAdd.emit()"
+>
+  <svg
+    class="size-6"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M5 12h14M12 5v14" />
+  </svg>
+  <span class="text-base font-medium">Add a venue</span>
+</button>

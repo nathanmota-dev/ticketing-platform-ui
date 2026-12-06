@@ -11,7 +11,10 @@ const VMeta = preview.type<{ args: IBadgeStoryArgs }>().meta({
   component: CBadge,
   tags: ['autodocs'],
   argTypes: {
-    variant: { control: 'inline-radio', options: ['primary', 'glass'] },
+    variant: {
+      control: 'inline-radio',
+      options: ['primary', 'glass', 'success', 'danger', 'outline'],
+    },
   },
   args: { label: 'Concert', variant: 'primary' },
 });
@@ -24,4 +27,24 @@ export const VFeatured = VMeta.story({
   name: 'Featured (banner)',
   args: { label: 'Featured · On sale now', variant: 'glass' },
   globals: { backgrounds: { value: 'dark' } },
+});
+
+export const VPublished = VMeta.story({
+  name: 'Status · Published',
+  args: { label: 'Published', variant: 'success' },
+});
+
+export const VDraft = VMeta.story({
+  name: 'Status · Draft',
+  args: { label: 'Draft', variant: 'primary' },
+});
+
+export const VCancelled = VMeta.story({
+  name: 'Status · Cancelled',
+  args: { label: 'Cancelled', variant: 'danger' },
+});
+
+export const VReadOnly = VMeta.story({
+  name: 'Status · Read only',
+  args: { label: 'Read only', variant: 'outline' },
 });

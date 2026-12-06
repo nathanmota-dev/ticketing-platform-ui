@@ -1,0 +1,40 @@
+<article class="flex items-center gap-6 border-b border-line py-5 font-sans">
+  @if (VEvent().flyerUrl; as VFlyerUrl) {
+    <img
+      class="h-24 w-30 shrink-0 rounded-xl object-cover"
+      [class.opacity-60]="VIsCancelled()"
+      [src]="VFlyerUrl"
+      [alt]="VEvent().name"
+    />
+  } @else {
+    <div
+      class="h-24 w-30 shrink-0 rounded-xl border border-line bg-primary-100"
+      data-testid="event-row-placeholder"
+    ></div>
+  }
+
+  <div class="flex min-w-0 flex-1 flex-col gap-1.5" [class.opacity-60]="VIsCancelled()">
+    <h3 class="truncate text-lg font-medium text-ink">{{ VEvent().name }}</h3>
+    <p class="text-sm text-muted">
+      <time [attr.datetime]="VEvent().startsAt">
+        {{ VEvent().startsAt | date: 'MMM dd, EEE. h:mm a' }}
+      </time>
+      · {{ VEvent().venue.name }}, {{ VEvent().venue.city }}
+    </p>
+    <p class="text-sm font-medium text-ink">{{ VEvent().category }}</p>
+  </div>
+
+  <div class="flex w-28 shrink-0 justify-center">
+    <app-badge [label]="VDisplay().label" [variant]="VDisplay().badge" />
+  </div>
+
+  <button
+    app-button
+    class="w-28 shrink-0"
+    [variant]="VDisplay().actionVariant"
+    [attr.aria-label]="VDisplay().action + ' ' + VEvent().name"
+    (click)="VOpen.emit()"
+  >
+    {{ VDisplay().action }}
+  </button>
+</article>

@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { CNavbar } from './navbar';
+import { CNavbar, TNavbarVariant } from './navbar';
 
 describe('CNavbar', () => {
-  async function FSetup() {
+  async function FSetup(VVariant?: TNavbarVariant) {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const VFixture = TestBed.createComponent(CNavbar);
+    if (VVariant) VFixture.componentRef.setInput('variant', VVariant);
     await VFixture.whenStable();
     const VElement = VFixture.nativeElement as HTMLElement;
     return { VFixture, VElement };
@@ -32,5 +33,24 @@ describe('CNavbar', () => {
     (VElement.querySelector('button[app-button]') as HTMLButtonElement).click();
     expect(VCartCount).toBe(1);
     expect(VLoginCount).toBe(1);
+  });
+
+  it('shows the organizer links and the account button for the organizer variant', async () => {
+    const { VFixture, VElement } = await FSetup('organizer');
+    const VLinks = Array.from(VElement.querySelectorAll('nav a')).map((VLink) => [
+      VLink.textContent?.trim(),
+      VLink.getAttribute('href'),
+    ]);
+    expect(VLinks).toEqual([
+      ['My Events', '/organizer/events'],
+      ['Venues', '/organizer/venues'],
+    ]);
+    expect(VElement.querySelector('button[aria-label="Cart"]')).toBeNull();
+
+    let VAccountCount = 0;
+    VFixture.componentInstance.VAccount.subscribe(() => VAccountCount++);
+    (VElement.querySelector('button[app-button]') as HTMLButtonElement).click();
+    expect(VElement.textContent).toContain('My Account');
+    expect(VAccountCount).toBe(1);
   });
 });

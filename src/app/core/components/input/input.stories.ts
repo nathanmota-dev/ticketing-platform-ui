@@ -20,12 +20,12 @@ const VMeta = preview.type<{ args: IInputStoryArgs }>().meta({
     docs: {
       description: {
         component:
-          'Use `<app-input [(value)]="...">` and project the icon with `inputIcon` and an optional trailing action with `inputSuffix`. The `form` variant puts the label above the box and shows `error` below it.',
+          'Use `<app-input [(value)]="...">` and project the icon with `inputIcon` and an optional trailing action with `inputSuffix`. The `form` and `field` variants put the label above the box and show `error` below it; `field` is the smaller box of the organizer forms.',
       },
     },
   },
   argTypes: {
-    variant: { control: 'inline-radio', options: ['plain', 'outlined', 'form'] },
+    variant: { control: 'inline-radio', options: ['plain', 'outlined', 'form', 'field'] },
     icon: { control: 'inline-radio', options: ['search', 'map-pin', 'calendar', 'mail', 'lock'] },
   },
   args: {
@@ -85,4 +85,9 @@ export const VFormPasswordError = VMeta.story({
     icon: 'lock',
     error: 'Email or password is incorrect.',
   },
+});
+
+export const VFieldCity = VMeta.story({
+  name: 'Field · City (organizer forms)',
+  args: { label: 'City', placeholder: 'São Paulo', variant: 'field', icon: 'map-pin' },
 });

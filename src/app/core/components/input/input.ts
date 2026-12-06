@@ -7,8 +7,11 @@ import {
   model,
 } from '@angular/core';
 
-/** `plain` and `outlined` keep the label inside the box; `form` puts it above and shows `error` below. */
-export type TInputVariant = 'plain' | 'outlined' | 'form';
+/**
+ * `plain` and `outlined` keep the label inside the box. `form` (auth pages) and `field` (the smaller box of
+ * the organizer forms) put it above and show `error` below.
+ */
+export type TInputVariant = 'plain' | 'outlined' | 'form' | 'field';
 
 let VNextInputId = 0;
 
@@ -27,10 +30,13 @@ export class CInput {
   readonly VInputId = input(`app-input-${++VNextInputId}`, { alias: 'inputId' });
   readonly VAutocomplete = input<string | undefined>(undefined, { alias: 'autocomplete' });
   readonly VRequired = input(false, { alias: 'required', transform: booleanAttribute });
-  /** Error shown below the box (`form` variant). Empty means valid. */
+  /** Error shown below the box (`form` and `field` variants). Empty means valid. */
   readonly VError = input('', { alias: 'error' });
 
   protected readonly VErrorId = computed(() => `${this.VInputId()}-error`);
+  protected readonly VLabelAbove = computed(
+    () => this.VVariant() === 'form' || this.VVariant() === 'field',
+  );
 
   MOnInput(VEvent: Event): void {
     this.VValue.set((VEvent.target as HTMLInputElement).value);

@@ -1,0 +1,70 @@
+import { inject, Injectable } from '@angular/core';
+import { map, Observable, of, switchMap } from 'rxjs';
+import { IPagedResponse } from '../interfaces/common/paged-response';
+import { ICreateEventRequest } from '../interfaces/event/create-event-request';
+import { IEvent } from '../interfaces/event/event';
+import { IEventQuery } from '../interfaces/event/event-query';
+import { IEventSummary } from '../interfaces/event/event-summary';
+import { IMyEventsQuery } from '../interfaces/event/my-events-query';
+import { IUpdateEventRequest } from '../interfaces/event/update-event-request';
+import { CEventHttpService } from './event-http-service';
+import { CUploadFacade } from './upload-facade';
+
+/** What the pages use to browse events and, for organizers and admins, to manage them. */
+@Injectable({ providedIn: 'root' })
+export class CEventFacade {
+  private readonly VEventHttp = inject(CEventHttpService);
+  private readonly VUpload = inject(CUploadFacade);
+
+  /** Published events, for everyone. */
+  MList(VQuery?: IEventQuery): Observable<IPagedResponse<IEventSummary>> {
+    return this.VEventHttp.MList(VQuery);
+  }
+
+  /** The organizer's own events in any status, or every event for an admin. */
+  MListMine(VQuery?: IMyEventsQuery): Observable<IPagedResponse<IEventSummary>> {
+    return this.VEventHttp.MListMine(VQuery);
+  }
+
+  MGet(VId: string): Observable<IEvent> {
+    return this.VEventHttp.MGet(VId);
+  }
+
+  /** Creates a draft. With `VFlyer`, uploads it first and sends its key as `flyerKey`. */
+  MCreate(VRequest: ICreateEventRequest, VFlyer?: File | null): Observable<IEvent> {
+    return this.MWithFlyer(VRequest, VFlyer).pipe(
+      switchMap((VBody) => this.VEventHttp.MCreate(VBody)),
+    );
+  }
+
+  /** Replaces the event's fields. With `VFlyer`, uploads it first and sends its key as `flyerKey`. */
+  MUpdate(VId: string, VRequest: IUpdateEventRequest, VFlyer?: File | null): Observable<IEvent> {
+    return this.MWithFlyer(VRequest, VFlyer).pipe(
+      switchMap((VBody) => this.VEventHttp.MUpdate(VId, VBody)),
+    );
+  }
+
+  /** Only for drafts (`InvalidEventStatus` otherwise): cancel a published event instead. */
+  MDelete(VId: string): Observable<void> {
+    return this.VEventHttp.MDelete(VId);
+  }
+
+  /** Puts a draft on sale. Fails with `EventHasNoTickets` before tickets are generated, and `EventAlreadyStarted`. */
+  MPublish(VId: string): Observable<IEvent> {
+    return this.VEventHttp.MPublish(VId);
+  }
+
+  MCancel(VId: string): Observable<IEvent> {
+    return this.VEventHttp.MCancel(VId);
+  }
+
+  private MWithFlyer<T extends { flyerKey?: string | null }>(
+    VRequest: T,
+    VFlyer?: File | null,
+  ): Observable<T> {
+    if (!VFlyer) {
+      return of(VRequest);
+    }
+    return this.VUpload.MUpload(VFlyer).pipe(map((VKey) => ({ ...VRequest, flyerKey: VKey })));
+  }
+}

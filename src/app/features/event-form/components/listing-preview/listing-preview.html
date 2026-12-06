@@ -1,0 +1,22 @@
+<article class="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface font-sans">
+  @if (VImageUrl(); as VUrl) {
+    <img class="h-50 w-full object-cover" [src]="VUrl" alt="" />
+  } @else {
+    <div class="h-50 w-full bg-primary-100" data-testid="preview-placeholder"></div>
+  }
+  <div class="flex flex-col gap-2 p-5">
+    <div class="flex items-center justify-between">
+      <span class="text-[13px] text-muted">Listing preview</span>
+      <app-badge [label]="VStatusLabel()" [variant]="VStatusVariant()" />
+    </div>
+    <h2 class="text-lg font-medium text-ink">{{ VName() || 'Event name' }}</h2>
+    <p class="text-sm text-muted">
+      @if (VStartsAt(); as VStartsAt) {
+        <time [attr.datetime]="VStartsAt">{{ VStartsAt | date: 'MMM dd, EEE. h:mm a' }}</time>
+      } @else {
+        Date to be set
+      }
+      · {{ VVenue() || 'Venue to be chosen' }}
+    </p>
+  </div>
+</article>

@@ -1,0 +1,156 @@
+<fieldset class="flex flex-col gap-4 rounded-xl border border-line p-5 font-sans">
+  <legend class="sr-only">{{ VSection().name || 'New section' }}</legend>
+
+  <div class="flex items-start gap-4">
+    <div class="min-w-0 flex-1">
+      <app-input
+        label="Section name"
+        placeholder="e.g. Floor"
+        variant="field"
+        [inputId]="'section-' + VSection().key + '-name'"
+        [value]="VSection().name"
+        [error]="VErrors().name ?? ''"
+        (valueChange)="MPatch({ name: $event })"
+      />
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <span class="text-sm font-medium text-ink" [id]="'section-' + VSection().key + '-type'">
+        Type
+      </span>
+      <div
+        class="flex h-12 items-center gap-2"
+        role="radiogroup"
+        [attr.aria-labelledby]="'section-' + VSection().key + '-type'"
+      >
+        @for (VType of VTypes; track VType.type) {
+          <button
+            app-button
+            size="sm"
+            rounded="full"
+            role="radio"
+            [variant]="VSection().type === VType.type ? 'primary' : 'secondary'"
+            [attr.aria-checked]="VSection().type === VType.type"
+            (click)="MSetType(VType.type)"
+          >
+            {{ VType.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <span class="h-5" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="flex size-12 cursor-pointer items-center justify-center rounded-xl border border-line text-muted transition-colors duration-150 hover:border-danger hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
+        [disabled]="!VRemovable()"
+        [attr.aria-label]="'Remove ' + (VSection().name || 'section')"
+        (click)="VRemove.emit()"
+      >
+        <svg
+          class="size-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+          />
+          <path d="M10 11v6M14 11v6" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  @if (VSection().type === 'general_admission') {
+    <div class="w-60">
+      <app-input
+        label="Capacity"
+        placeholder="e.g. 800"
+        type="number"
+        variant="field"
+        [inputId]="'section-' + VSection().key + '-capacity'"
+        [value]="VSection().capacity"
+        [error]="VErrors().capacity ?? ''"
+        (valueChange)="MPatch({ capacity: $event })"
+      />
+    </div>
+  } @else {
+    <div class="flex flex-col gap-3">
+      <span class="text-sm font-medium text-ink">Rows</span>
+      <ul class="grid grid-cols-4 gap-3">
+        @for (VRow of VSection().rows; track VRow.key) {
+          <li class="flex items-start gap-2">
+            <div class="w-16 shrink-0">
+              <app-input
+                label="Row"
+                variant="field"
+                [inputId]="'section-' + VSection().key + '-row-' + VRow.key + '-label'"
+                [value]="VRow.label"
+                (valueChange)="MPatchRow(VRow.key, { label: $event })"
+              />
+            </div>
+            <div class="min-w-0 flex-1">
+              <app-input
+                label="Seats"
+                type="number"
+                variant="field"
+                [inputId]="'section-' + VSection().key + '-row-' + VRow.key + '-seats'"
+                [value]="VRow.seatCount"
+                (valueChange)="MPatchRow(VRow.key, { seatCount: $event })"
+              />
+            </div>
+            @if (VSection().rows.length > 1) {
+              <button
+                type="button"
+                class="mt-9 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:text-danger focus-visible:outline-2 focus-visible:outline-primary"
+                [attr.aria-label]="'Remove row ' + VRow.label"
+                (click)="MRemoveRow(VRow.key)"
+              >
+                <svg
+                  class="size-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            }
+          </li>
+        }
+      </ul>
+      @if (VErrors().rows) {
+        <p class="text-sm text-danger">{{ VErrors().rows }}</p>
+      }
+      <button
+        type="button"
+        class="flex cursor-pointer items-center gap-1.5 self-start rounded-lg py-1 text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+        (click)="MAddRow()"
+      >
+        <svg
+          class="size-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14M12 5v14" />
+        </svg>
+        Add row
+      </button>
+    </div>
+  }
+</fieldset>
