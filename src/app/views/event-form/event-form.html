@@ -1,48 +1,51 @@
 <section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
-  <header class="flex items-center justify-between gap-6">
-    <div class="flex flex-col gap-1">
-      <h1 class="text-2xl font-medium text-ink">{{ VTitle() }}</h1>
-      @if (!VLoadError()) {
-        <p class="text-sm text-muted">
-          @if (VReadOnly()) {
-            This event was cancelled and can no longer be changed.
-          } @else {
-            Saved as a draft. Buyers only see it after you publish.
-          }
-        </p>
+  <header class="flex flex-col items-start gap-3">
+    <app-back-link [link]="VEventsPath" ariaLabel="Back to My Events" />
+    <div class="flex w-full items-center justify-between gap-6">
+      <div class="flex flex-col gap-1">
+        <h1 class="text-2xl font-medium text-ink">{{ VTitle() }}</h1>
+        @if (!VLoadError()) {
+          <p class="text-sm text-muted">
+            @if (VReadOnly()) {
+              This event was cancelled and can no longer be changed.
+            } @else {
+              Saved as a draft. Buyers only see it after you publish.
+            }
+          </p>
+        }
+      </div>
+
+      @if (!VEventId) {
+        <ol class="flex items-center gap-3 text-sm" aria-label="Steps to publish">
+          <li class="flex items-center gap-2" aria-current="step">
+            <span
+              class="flex size-7 items-center justify-center rounded-full bg-primary text-[13px] font-semibold text-surface"
+            >
+              1
+            </span>
+            <span class="font-semibold text-ink">Details</span>
+          </li>
+          <li class="h-px w-10 bg-line" aria-hidden="true"></li>
+          <li class="flex items-center gap-2 text-muted">
+            <span
+              class="flex size-7 items-center justify-center rounded-full border border-line text-[13px] font-semibold"
+            >
+              2
+            </span>
+            Tickets
+          </li>
+          <li class="h-px w-10 bg-line" aria-hidden="true"></li>
+          <li class="flex items-center gap-2 text-muted">
+            <span
+              class="flex size-7 items-center justify-center rounded-full border border-line text-[13px] font-semibold"
+            >
+              3
+            </span>
+            Publish
+          </li>
+        </ol>
       }
     </div>
-
-    @if (!VEventId) {
-      <ol class="flex items-center gap-3 text-sm" aria-label="Steps to publish">
-        <li class="flex items-center gap-2" aria-current="step">
-          <span
-            class="flex size-7 items-center justify-center rounded-full bg-primary text-[13px] font-semibold text-surface"
-          >
-            1
-          </span>
-          <span class="font-semibold text-ink">Details</span>
-        </li>
-        <li class="h-px w-10 bg-line" aria-hidden="true"></li>
-        <li class="flex items-center gap-2 text-muted">
-          <span
-            class="flex size-7 items-center justify-center rounded-full border border-line text-[13px] font-semibold"
-          >
-            2
-          </span>
-          Tickets
-        </li>
-        <li class="h-px w-10 bg-line" aria-hidden="true"></li>
-        <li class="flex items-center gap-2 text-muted">
-          <span
-            class="flex size-7 items-center justify-center rounded-full border border-line text-[13px] font-semibold"
-          >
-            3
-          </span>
-          Publish
-        </li>
-      </ol>
-    }
   </header>
 
   @if (VLoading()) {

@@ -18,7 +18,14 @@ describe('FSafeReturnUrl', () => {
 });
 
 describe('FLandingPathFor', () => {
-  it.each([[['admin']], [['organizer']], [['admin', 'customer']]] as const)(
+  it.each([[['admin']], [['admin', 'customer']], [['organizer', 'admin']]] as const)(
+    'sends %j to the admin area',
+    (VRoles) => {
+      expect(FLandingPathFor(VRoles)).toBe('/admin');
+    },
+  );
+
+  it.each([[['organizer']], [['organizer', 'customer']]] as const)(
     'sends %j to the organizer events',
     (VRoles) => {
       expect(FLandingPathFor(VRoles)).toBe('/organizer/events');

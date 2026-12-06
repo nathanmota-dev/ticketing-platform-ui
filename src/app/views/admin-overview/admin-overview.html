@@ -1,0 +1,88 @@
+<section class="flex w-full flex-col gap-8 font-sans">
+  <header class="flex flex-col gap-1">
+    <h1 class="text-2xl font-medium text-ink">
+      @if (VFirstName()) {
+        Welcome, {{ VFirstName() }}
+      } @else {
+        Admin
+      }
+    </h1>
+    <p class="text-sm text-muted">
+      Manage the platform, or step into the organizer and store pages.
+    </p>
+  </header>
+
+  <ul class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+    <li>
+      <app-card title="Users" titleId="overview-users" class="block h-full [&>section]:h-full">
+        <div class="flex flex-1 flex-col gap-4">
+          @if (VUsersError()) {
+            <p class="text-sm text-danger" role="alert">
+              {{ VUsersError() }}
+              <button
+                type="button"
+                class="cursor-pointer font-medium underline"
+                (click)="VUsers.reload()"
+              >
+                Try again
+              </button>
+            </p>
+          } @else if (VUsers.value(); as VResult) {
+            <p class="text-3xl font-semibold text-ink" data-testid="users-total">
+              {{ VResult.total }}
+              <span class="text-sm font-normal text-muted">
+                {{ VResult.total === 1 ? 'account' : 'accounts' }}
+              </span>
+            </p>
+          } @else {
+            <p class="text-sm text-muted" aria-live="polite">Counting users…</p>
+          }
+          <p class="text-sm text-muted">Create accounts, change roles, and remove access.</p>
+          <a
+            routerLink="/admin/users"
+            class="mt-auto text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Manage users →
+          </a>
+        </div>
+      </app-card>
+    </li>
+    <li>
+      <app-card
+        title="Organizer area"
+        titleId="overview-organizer"
+        class="block h-full [&>section]:h-full"
+      >
+        <p class="text-sm text-muted">
+          The events you created and every venue on the platform, with the same pages organizers
+          use.
+        </p>
+        <div class="flex flex-wrap gap-4">
+          <a
+            routerLink="/organizer/events"
+            class="text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            My Events →
+          </a>
+          <a
+            routerLink="/organizer/venues"
+            class="text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Venues →
+          </a>
+        </div>
+      </app-card>
+    </li>
+    <li>
+      <app-card title="Store" titleId="overview-store" class="block h-full [&>section]:h-full">
+        <p class="text-sm text-muted">The public event listing, as customers see it.</p>
+        <a
+          routerLink="/"
+          class="text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          Open the store →
+        </a>
+      </app-card>
+    </li>
+  </ul>
+</section>

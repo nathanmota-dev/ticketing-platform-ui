@@ -1,0 +1,45 @@
+@if (VOpen()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-6 font-sans"
+    data-testid="confirm-dialog-backdrop"
+    (click)="MBackdropClick($event)"
+  >
+    <section
+      class="flex w-full max-w-md flex-col gap-4 rounded-2xl border border-line bg-surface p-6 shadow-lg"
+      role="alertdialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="VTitleId"
+    >
+      <h2 class="text-lg font-medium text-ink" [id]="VTitleId">{{ VTitle() }}</h2>
+      @if (VMessage()) {
+        <p class="text-sm text-muted">{{ VMessage() }}</p>
+      }
+      @if (VError()) {
+        <p class="rounded-xl bg-danger-100 px-4 py-3 text-sm text-danger" role="alert">
+          {{ VError() }}
+        </p>
+      }
+      <div class="flex justify-end gap-3 pt-2">
+        <button
+          #cancelButton
+          app-button
+          type="button"
+          variant="outline"
+          [disabled]="VLoading()"
+          (click)="MCancel()"
+        >
+          Cancel
+        </button>
+        <button
+          app-button
+          type="button"
+          variant="danger"
+          [loading]="VLoading()"
+          (click)="MConfirm()"
+        >
+          {{ VConfirmLabel() }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

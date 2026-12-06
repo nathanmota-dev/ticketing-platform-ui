@@ -19,9 +19,14 @@ describe('FRoleGuard', () => {
     expect(await FRun(['customer', 'organizer'], 'admin', 'organizer')).toBe(true);
   });
 
-  it('sends a user without the role home', async () => {
+  it('sends a customer without the role home', async () => {
     const VResult = (await FRun(['customer'], 'admin')) as UrlTree;
     expect(VResult.toString()).toBe('/home');
+  });
+
+  it('sends an organizer without the role to their events, not the customer home', async () => {
+    const VResult = (await FRun(['organizer'], 'admin')) as UrlTree;
+    expect(VResult.toString()).toBe('/organizer/events');
   });
 
   it('sends a visitor to login, remembering the page', async () => {

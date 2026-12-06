@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, switchMap } from 'rxjs';
+import { TRole } from '../interfaces/user/role';
 import { IPagedResponse } from '../interfaces/common/paged-response';
 import { ICreateUserRequest } from '../interfaces/user/create-user-request';
 import { IUpdateUserRequest } from '../interfaces/user/update-user-request';
@@ -27,6 +28,21 @@ export class CUserFacade {
 
   MUpdate(VId: string, VRequest: IUpdateUserRequest): Observable<IUser> {
     return this.VUserHttp.MUpdate(VId, VRequest);
+  }
+
+  /**
+   * Saves an edited user: name, email and password, then the roles when `VRoles` isn't `null`, and emits the user
+   * as it ends up. Stops at the first failure; the fields stay saved if only the roles fail.
+   */
+  MUpdateWithRoles(
+    VId: string,
+    VRequest: IUpdateUserRequest,
+    VRoles: TRole[] | null,
+  ): Observable<IUser> {
+    const VUpdate = this.VUserHttp.MUpdate(VId, VRequest);
+    return VRoles === null
+      ? VUpdate
+      : VUpdate.pipe(switchMap(() => this.VUserHttp.MUpdateRoles(VId, { roles: VRoles })));
   }
 
   /** Replaces every role. Fails with `LastAdmin` when it would leave the platform without an admin. */

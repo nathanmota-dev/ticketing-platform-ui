@@ -87,4 +87,39 @@ describe('CUserFacade', () => {
     });
     await VDelete;
   });
+
+  it('saves the fields alone when the roles stay the same', async () => {
+    const { VUsers, VHttp } = FSetup();
+    const VSave = firstValueFrom(
+      VUsers.MUpdateWithRoles(VUserId, { name: 'João S.', email: VUserMock.email }, null),
+    );
+    VHttp.expectOne({ method: 'PUT', url: VUserUrl }).flush({ ...VUserMock, name: 'João S.' });
+    VHttp.expectNone(`${VUserUrl}/roles`);
+    expect((await VSave).name).toBe('João S.');
+  });
+
+  it('saves the fields, then the roles, and emits the user as it ends up', async () => {
+    const { VUsers, VHttp } = FSetup();
+    const VSave = firstValueFrom(
+      VUsers.MUpdateWithRoles(VUserId, { name: 'João S.', email: VUserMock.email }, ['admin']),
+    );
+    VHttp.expectOne({ method: 'PUT', url: VUserUrl }).flush({ ...VUserMock, name: 'João S.' });
+    const VRolesRequest = VHttp.expectOne({ method: 'PUT', url: `${VUserUrl}/roles` });
+    expect(VRolesRequest.request.body).toEqual({ roles: ['admin'] });
+    VRolesRequest.flush({ ...VUserMock, name: 'João S.', roles: ['admin'] });
+    expect(await VSave).toEqual({ ...VUserMock, name: 'João S.', roles: ['admin'] });
+  });
+
+  it("doesn't change the roles when saving the fields fails", async () => {
+    const { VUsers, VHttp } = FSetup();
+    const VSave = firstValueFrom(
+      VUsers.MUpdateWithRoles(VUserId, { name: 'João S.', email: 'taken@example.com' }, ['admin']),
+    );
+    VHttp.expectOne({ method: 'PUT', url: VUserUrl }).flush(
+      { code: 'EmailAlreadyInUse' },
+      { status: 409, statusText: 'Conflict' },
+    );
+    await expect(VSave).rejects.toBeTruthy();
+    VHttp.expectNone(`${VUserUrl}/roles`);
+  });
 });

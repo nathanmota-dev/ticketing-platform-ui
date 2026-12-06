@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { CBackLink } from '../../core/components/back-link/back-link';
 import { CButton } from '../../core/components/button/button';
 import { CCard } from '../../core/components/card/card';
 import { CInput } from '../../core/components/input/input';
@@ -49,7 +50,7 @@ const VVenuePageSize = 100;
  */
 @Component({
   selector: 'app-event-form',
-  imports: [CButton, CCard, CFlyerPicker, CInput, CListingPreview, CSelect, CTextarea],
+  imports: [CBackLink, CButton, CCard, CFlyerPicker, CInput, CListingPreview, CSelect, CTextarea],
   templateUrl: './event-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:beforeunload)': 'MWarnBeforeUnload($event)' },
@@ -61,6 +62,7 @@ export class CEventForm implements IHasUnsavedChanges {
   private readonly VDestroyRef = inject(DestroyRef);
 
   protected readonly VCategories = VEventCategories;
+  protected readonly VEventsPath = VEventsPath;
   protected readonly VEventId = inject(ActivatedRoute).snapshot.paramMap.get('id');
 
   protected readonly VDraft = signal<IEventDraft>(FEmptyEventDraft());

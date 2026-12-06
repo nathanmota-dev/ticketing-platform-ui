@@ -1,0 +1,122 @@
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
+  <header class="flex flex-col items-start gap-3">
+    <app-back-link [link]="VUsersLink" ariaLabel="Back to Users" />
+    <div class="flex flex-col gap-1">
+      <h1 class="text-2xl font-medium text-ink">{{ VTitle() }}</h1>
+      <p class="text-sm text-muted">
+        @if (VUserId) {
+          {{ VUser()?.email ?? 'Change the account and the roles of this user.' }}
+        } @else {
+          Create an account with any role. Share the password with the person so they can log in.
+        }
+      </p>
+    </div>
+  </header>
+
+  @if (VLoading()) {
+    <p class="py-16 text-center text-sm text-muted" aria-live="polite">Loading the user…</p>
+  } @else if (VLoadError()) {
+    <div
+      class="flex items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
+      role="alert"
+    >
+      <p class="text-sm text-danger">{{ VLoadError() }}</p>
+      <button app-button variant="outline" size="sm" (click)="MCancel()">Back to Users</button>
+    </div>
+  } @else {
+    <form
+      class="flex flex-col gap-8 lg:flex-row lg:items-start"
+      novalidate
+      (submit)="MSubmit($event)"
+    >
+      <div class="flex min-w-0 flex-1 flex-col gap-6">
+        <app-card title="Account">
+          <div class="flex flex-col gap-4">
+            <app-input
+              variant="field"
+              label="Name"
+              inputId="user-name"
+              autocomplete="off"
+              [value]="VDraft().name"
+              [error]="VErrors().name ?? ''"
+              (valueChange)="MSetField('name', $event)"
+            />
+            <app-input
+              variant="field"
+              label="Email"
+              type="email"
+              inputId="user-email"
+              autocomplete="off"
+              [value]="VDraft().email"
+              [error]="VErrors().email ?? ''"
+              (valueChange)="MSetField('email', $event)"
+            />
+            <div class="flex flex-col gap-1">
+              <app-input
+                variant="field"
+                type="password"
+                inputId="user-password"
+                autocomplete="new-password"
+                [label]="VUserId ? 'New password' : 'Password'"
+                [placeholder]="VUserId ? 'Leave empty to keep the current one' : ''"
+                [value]="VDraft().password"
+                [error]="VErrors().password ?? ''"
+                (valueChange)="MSetField('password', $event)"
+              />
+              @if (!VErrors().password) {
+                <p class="text-[13px] text-muted">
+                  {{ VLimits.PasswordMin }} to {{ VLimits.PasswordMax }} characters.
+                </p>
+              }
+            </div>
+          </div>
+        </app-card>
+
+        <app-card title="Roles">
+          @if (VIsSelf()) {
+            <p class="text-sm text-muted">
+              You can't change your own roles. Ask another admin to do it.
+            </p>
+          }
+          <app-role-picker
+            [roles]="VDraft().roles"
+            [disabled]="VIsSelf()"
+            [error]="VErrors().roles ?? ''"
+            (rolesChange)="MSetRoles($event)"
+          />
+        </app-card>
+      </div>
+
+      <aside class="flex w-full flex-col gap-4 lg:w-[320px] lg:shrink-0">
+        @if (VIsSelf()) {
+          <p class="rounded-xl bg-primary-100 px-4 py-3 text-sm text-ink" role="note">
+            This is your account. Saving signs you out, and you log in again with the new details.
+          </p>
+        }
+        @if (VFormError()) {
+          <p class="rounded-xl bg-danger-100 px-4 py-3 text-sm text-danger" role="alert">
+            {{ VFormError() }}
+          </p>
+        }
+        <button app-button type="submit" size="lg" class="w-full" [loading]="VSubmitting()">
+          {{ VUserId ? 'Save Changes' : 'Create User' }}
+        </button>
+        <button
+          app-button
+          type="button"
+          variant="outline"
+          size="lg"
+          class="w-full"
+          (click)="MCancel()"
+        >
+          Cancel
+        </button>
+        @if (VUserId && !VIsSelf()) {
+          <p class="text-[13px] text-muted">
+            Saving signs this user out. They log in again with their email and password.
+          </p>
+        }
+      </aside>
+    </form>
+  }
+</section>
