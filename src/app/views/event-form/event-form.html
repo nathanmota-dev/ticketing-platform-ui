@@ -2,13 +2,15 @@
   <header class="flex items-center justify-between gap-6">
     <div class="flex flex-col gap-1">
       <h1 class="text-2xl font-medium text-ink">{{ VTitle() }}</h1>
-      <p class="text-sm text-muted">
-        @if (VReadOnly()) {
-          This event was cancelled and can no longer be changed.
-        } @else {
-          Saved as a draft. Buyers only see it after you publish.
-        }
-      </p>
+      @if (!VLoadError()) {
+        <p class="text-sm text-muted">
+          @if (VReadOnly()) {
+            This event was cancelled and can no longer be changed.
+          } @else {
+            Saved as a draft. Buyers only see it after you publish.
+          }
+        </p>
+      }
     </div>
 
     @if (!VEventId) {
@@ -46,8 +48,12 @@
   @if (VLoading()) {
     <p class="py-16 text-center text-sm text-muted" aria-live="polite">Loading the event…</p>
   } @else if (VLoadError()) {
-    <div class="rounded-2xl border border-danger bg-danger-100 px-6 py-4" role="alert">
+    <div
+      class="flex items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
+      role="alert"
+    >
       <p class="text-sm text-danger">{{ VLoadError() }}</p>
+      <button app-button variant="outline" size="sm" (click)="MCancel()">Back to My Events</button>
     </div>
   } @else {
     <form class="flex items-start gap-8" novalidate (submit)="MSubmit($event)">

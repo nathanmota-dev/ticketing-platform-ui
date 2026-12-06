@@ -155,4 +155,50 @@ describe('CVenueForm', () => {
     await FSubmit();
     expect(FText('[role="alert"]')).toBe('The section has tickets.');
   });
+
+  it('says the venue was not found for a 404 with no API code', async () => {
+    const VError: IAppError = {
+      status: 404,
+      code: null,
+      message: 'Something went wrong. Please try again.',
+    };
+    const { FText } = await FSetup({
+      id: 'abc',
+      facade: { MGet: vi.fn(() => throwError(() => VError)) },
+    });
+    expect(FText('[role="alert"]')).toBe('Venue not found.');
+  });
+
+  it('has no unsaved changes until the form changes', async () => {
+    const { VFixture, FType } = await FSetup({ id: 'v1' });
+    const VForm = VFixture.componentInstance;
+    expect(VForm.MHasUnsavedChanges()).toBe(false);
+    FType('#venue-name', 'Arena Norte 2');
+    expect(VForm.MHasUnsavedChanges()).toBe(true);
+    FType('#venue-name', 'Arena Norte');
+    expect(VForm.MHasUnsavedChanges()).toBe(false);
+  });
+
+  it('counts a new venue as changed once something is typed', async () => {
+    const { VFixture, FType } = await FSetup();
+    const VForm = VFixture.componentInstance;
+    expect(VForm.MHasUnsavedChanges()).toBe(false);
+    FType('#venue-name', 'Arena Sul');
+    expect(VForm.MHasUnsavedChanges()).toBe(true);
+  });
+
+  it('has no unsaved changes once saved, so leaving does not ask', async () => {
+    const { VFixture, FType, FSubmit } = await FSetup({ id: 'v1' });
+    FType('#venue-name', 'Arena Norte 2');
+    await FSubmit();
+    expect(VFixture.componentInstance.MHasUnsavedChanges()).toBe(false);
+  });
+
+  it('does not count a read-only venue as changed', async () => {
+    const { VFixture } = await FSetup({
+      id: 'v1',
+      venue: { ...VVenueMock, createdById: 'someone-else' },
+    });
+    expect(VFixture.componentInstance.MHasUnsavedChanges()).toBe(false);
+  });
 });

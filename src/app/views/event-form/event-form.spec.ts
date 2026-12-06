@@ -167,4 +167,81 @@ describe('CEventForm', () => {
     await FSubmit();
     expect(FText('#event-starts-at-error')).toBe('The event must start in the future.');
   });
+
+  it('says the event was not found for a 404 with no API code, with a way back', async () => {
+    const VError: IAppError = {
+      status: 404,
+      code: null,
+      message: 'Something went wrong. Please try again.',
+    };
+    const { VElement, VNavigate, FText } = await FSetup({
+      id: 'abc',
+      facade: { MGet: vi.fn(() => throwError(() => VError)) },
+    });
+    expect(FText('[role="alert"] p')).toBe('Event not found.');
+    expect(VElement.textContent).not.toContain('Saved as a draft');
+    (VElement.querySelector('[role="alert"] button') as HTMLButtonElement).click();
+    expect(VNavigate).toHaveBeenCalledWith('/organizer/events');
+  });
+
+  it('has no unsaved changes until a field or the flyer changes', async () => {
+    const { VFixture, FSet } = await FSetup({ id: 'e1' });
+    const VForm = VFixture.componentInstance;
+    expect(VForm.MHasUnsavedChanges()).toBe(false);
+    FSet('#event-name', 'Another name');
+    expect(VForm.MHasUnsavedChanges()).toBe(true);
+    FSet('#event-name', VEventMock.name);
+    expect(VForm.MHasUnsavedChanges()).toBe(false);
+    VForm.MPickFlyer(new File(['x'], 'flyer.png', { type: 'image/png' }));
+    expect(VForm.MHasUnsavedChanges()).toBe(true);
+  });
+
+  it('has no unsaved changes once saved, so leaving does not ask', async () => {
+    const { VFixture, FSet, FSubmit } = await FSetup({ id: 'e1' });
+    FSet('#event-name', 'Another name');
+    await FSubmit();
+    expect(VFixture.componentInstance.MHasUnsavedChanges()).toBe(false);
+  });
+
+  it('asks the browser to confirm a reload only with unsaved changes', async () => {
+    const { VFixture, FSet } = await FSetup();
+    const FUnload = () => {
+      const VEvent = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(VEvent);
+      return VEvent.defaultPrevented;
+    };
+    expect(FUnload()).toBe(false);
+    FSet('#event-name', 'Something typed');
+    expect(FUnload()).toBe(true);
+    VFixture.destroy();
+  });
+
+  it('tells apart venues with the same name and city by their address', async () => {
+    TestBed.overrideProvider(CVenueFacade, {
+      useValue: {
+        MList: vi.fn(() =>
+          of({
+            items: [
+              { id: 'v1', name: 'Arena', city: 'Recife', address: 'Rua A, 1' },
+              { id: 'v2', name: 'Arena', city: 'Recife', address: 'Rua B, 2' },
+              { id: 'v3', name: 'Arena', city: 'Natal', address: 'Rua C, 3' },
+            ],
+            page: 1,
+            pageSize: 100,
+            total: 3,
+          }),
+        ),
+      },
+    });
+    const { VElement } = await FSetup();
+    const VLabels = Array.from(VElement.querySelectorAll('#event-venue option')).map((VOption) =>
+      VOption.textContent?.trim(),
+    );
+    expect(VLabels).toEqual([
+      'Choose a venue',
+      'Arena · Recife · Rua A, 1',
+      'Arena · Recife · Rua B, 2',
+      'Arena · Natal',
+    ]);
+  });
 });

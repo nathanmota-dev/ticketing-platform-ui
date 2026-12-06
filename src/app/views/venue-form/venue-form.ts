@@ -12,6 +12,8 @@ import { CButton } from '../../core/components/button/button';
 import { CCard } from '../../core/components/card/card';
 import { CInput } from '../../core/components/input/input';
 import { FFieldError } from '../../core/erros/error-message-resolver';
+import { VErrorMessages } from '../../core/erros/error-messages';
+import { IHasUnsavedChanges } from '../../core/guards/unsaved-changes-guard';
 import { IAppError } from '../../core/interfaces/common/app-error';
 import { IVenue } from '../../core/interfaces/venue/venue';
 import { CAuthFacade } from '../../core/services/auth-facade';
@@ -40,14 +42,15 @@ const VVenuesPath = '/organizer/venues';
 /**
  * Creates a venue with its sections (`/organizer/venues/new`) or edits one (`/organizer/venues/:id/edit`).
  * A venue someone else created opens read only for an organizer.
- */
-@Component({
+ * Leaving with unsaved changes asks first (`FUnsavedChangesGuard` and the browser's beforeunload).
+ */ @Component({
   selector: 'app-venue-form',
   imports: [CButton, CCard, CInput, CSectionEditor, CVenueSummary, RouterLink],
   templateUrl: './venue-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(window:beforeunload)': 'MWarnBeforeUnload($event)' },
 })
-export class CVenueForm {
+export class CVenueForm implements IHasUnsavedChanges {
   private readonly VVenueFacade = inject(CVenueFacade);
   private readonly VAuth = inject(CAuthFacade);
   private readonly VRouter = inject(Router);
@@ -69,6 +72,9 @@ export class CVenueForm {
   protected readonly VLoading = signal(this.VVenueId !== null);
   protected readonly VLoadError = signal('');
   protected readonly VSubmitting = signal(false);
+  /** The form as it was loaded (or empty, for a new venue), to tell whether anything changed. */
+  private readonly VInitialState = signal(FFormState(this.VDetails(), this.VSections()));
+  private readonly VSaved = signal(false);
 
   protected readonly VReadOnly = computed(() => {
     const VVenue = this.VVenue();
@@ -139,7 +145,10 @@ export class CVenueForm {
 
     this.VSubmitting.set(true);
     VSave.pipe(takeUntilDestroyed(this.VDestroyRef)).subscribe({
-      next: () => void this.VRouter.navigateByUrl(VVenuesPath),
+      next: () => {
+        this.VSaved.set(true);
+        void this.VRouter.navigateByUrl(VVenuesPath);
+      },
       error: (VError: IAppError) => {
         this.VSubmitting.set(false);
         this.MShowError(VError);
@@ -151,6 +160,19 @@ export class CVenueForm {
     void this.VRouter.navigateByUrl(VVenuesPath);
   }
 
+  MHasUnsavedChanges(): boolean {
+    if (this.VSaved() || this.VReadOnly()) {
+      return false;
+    }
+    return FFormState(this.VDetails(), this.VSections()) !== this.VInitialState();
+  }
+
+  MWarnBeforeUnload(VEvent: BeforeUnloadEvent): void {
+    if (this.MHasUnsavedChanges()) {
+      VEvent.preventDefault();
+    }
+  }
+
   private MLoad(VId: string): void {
     this.VVenueFacade.MGet(VId)
       .pipe(takeUntilDestroyed(this.VDestroyRef))
@@ -159,10 +181,14 @@ export class CVenueForm {
           this.VVenue.set(VVenue);
           this.VDetails.set(FVenueDetailsFrom(VVenue));
           this.VSections.set(VVenue.sections.map(FSectionDraftFrom));
+          this.VInitialState.set(FFormState(this.VDetails(), this.VSections()));
           this.VLoading.set(false);
         },
         error: (VError: IAppError) => {
-          this.VLoadError.set(VError.message);
+          // A malformed id gets a 404 with no body, so the status says more than the generic message.
+          this.VLoadError.set(
+            VError.status === 404 ? VErrorMessages.VenueNotFound : VError.message,
+          );
           this.VLoading.set(false);
         },
       });
@@ -187,4 +213,9 @@ export class CVenueForm {
       this.VFormError.set(Object.values(VError.errors)[0]?.[0] ?? VError.message);
     }
   }
+}
+
+/** The editable part of the form, as a string that is equal for equal forms. */
+function FFormState(VDetails: TVenueDetailsDraft, VSections: ISectionDraft[]): string {
+  return JSON.stringify({ VDetails, VSections });
 }

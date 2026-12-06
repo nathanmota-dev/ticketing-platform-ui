@@ -14,10 +14,13 @@ import { CInput } from '../../core/components/input/input';
 import { CSelect, ISelectOption } from '../../core/components/select/select';
 import { CTextarea } from '../../core/components/textarea/textarea';
 import { FFieldError } from '../../core/erros/error-message-resolver';
+import { VErrorMessages } from '../../core/erros/error-messages';
+import { IHasUnsavedChanges } from '../../core/guards/unsaved-changes-guard';
 import { IAppError } from '../../core/interfaces/common/app-error';
 import { IEvent } from '../../core/interfaces/event/event';
 import { CEventFacade } from '../../core/services/event-facade';
 import { FGetFileProblem, VUploadFileField } from '../../core/services/upload-facade';
+import { IVenueSummary } from '../../core/interfaces/venue/venue-summary';
 import { CVenueFacade } from '../../core/services/venue-facade';
 import { CFlyerPicker } from '../../features/event-form/components/flyer-picker/flyer-picker';
 import { CListingPreview } from '../../features/event-form/components/listing-preview/listing-preview';
@@ -42,14 +45,16 @@ const VVenuePageSize = 100;
 /**
  * Creates an event as a draft (`/organizer/events/new`) or edits one (`/organizer/events/:id/edit`).
  * The flyer is uploaded when the form is saved. A cancelled event opens read only.
+ * Leaving with unsaved changes asks first (`FUnsavedChangesGuard` and the browser's beforeunload).
  */
 @Component({
   selector: 'app-event-form',
   imports: [CButton, CCard, CFlyerPicker, CInput, CListingPreview, CSelect, CTextarea],
   templateUrl: './event-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(window:beforeunload)': 'MWarnBeforeUnload($event)' },
 })
-export class CEventForm {
+export class CEventForm implements IHasUnsavedChanges {
   private readonly VEventFacade = inject(CEventFacade);
   private readonly VVenueFacade = inject(CVenueFacade);
   private readonly VRouter = inject(Router);
@@ -68,15 +73,15 @@ export class CEventForm {
   protected readonly VFlyerFile = signal<File | null>(null);
   protected readonly VFlyerError = signal('');
   private readonly VFlyerObjectUrl = signal<string | null>(null);
+  /** The draft as it was loaded (or empty, for a new event), to tell whether anything changed. */
+  private readonly VInitialDraft = signal<IEventDraft>(FEmptyEventDraft());
+  private readonly VSaved = signal(false);
 
   protected readonly VVenues = rxResource({
     stream: () => this.VVenueFacade.MList({ pageSize: VVenuePageSize }),
   });
   protected readonly VVenueOptions = computed<ISelectOption[]>(() => {
-    const VOptions = (this.VVenues.value()?.items ?? []).map((VVenue) => ({
-      value: VVenue.id,
-      label: `${VVenue.name} · ${VVenue.city}`,
-    }));
+    const VOptions = FVenueOptions(this.VVenues.value()?.items ?? []);
     const VCurrent = this.VEvent()?.venue;
     if (VCurrent && !VOptions.some((VOption) => VOption.value === VCurrent.id)) {
       VOptions.unshift({ value: VCurrent.id, label: `${VCurrent.name} · ${VCurrent.city}` });
@@ -149,7 +154,10 @@ export class CEventForm {
 
     this.VSubmitting.set(true);
     VSave.pipe(takeUntilDestroyed(this.VDestroyRef)).subscribe({
-      next: () => void this.VRouter.navigateByUrl(VEventsPath),
+      next: () => {
+        this.VSaved.set(true);
+        void this.VRouter.navigateByUrl(VEventsPath);
+      },
       error: (VError: IAppError) => {
         this.VSubmitting.set(false);
         this.MShowError(VError);
@@ -161,6 +169,22 @@ export class CEventForm {
     void this.VRouter.navigateByUrl(VEventsPath);
   }
 
+  MHasUnsavedChanges(): boolean {
+    if (this.VSaved() || this.VReadOnly()) {
+      return false;
+    }
+    return (
+      this.VFlyerFile() !== null ||
+      JSON.stringify(this.VDraft()) !== JSON.stringify(this.VInitialDraft())
+    );
+  }
+
+  MWarnBeforeUnload(VEvent: BeforeUnloadEvent): void {
+    if (this.MHasUnsavedChanges()) {
+      VEvent.preventDefault();
+    }
+  }
+
   private MLoad(VId: string): void {
     this.VEventFacade.MGet(VId)
       .pipe(takeUntilDestroyed(this.VDestroyRef))
@@ -168,10 +192,14 @@ export class CEventForm {
         next: (VEvent) => {
           this.VEvent.set(VEvent);
           this.VDraft.set(FEventDraftFrom(VEvent));
+          this.VInitialDraft.set(FEventDraftFrom(VEvent));
           this.VLoading.set(false);
         },
         error: (VError: IAppError) => {
-          this.VLoadError.set(VError.message);
+          // A malformed id gets a 404 with no body, so the status says more than the generic message.
+          this.VLoadError.set(
+            VError.status === 404 ? VErrorMessages.EventNotFound : VError.message,
+          );
           this.VLoading.set(false);
         },
       });
@@ -201,4 +229,20 @@ export class CEventForm {
       URL.revokeObjectURL(VUrl);
     }
   }
+}
+
+/** One option per venue, `Name · City`. Venues sharing a name and city also show the address, to tell them apart. */
+function FVenueOptions(VVenues: IVenueSummary[]): ISelectOption[] {
+  const FLabel = (VVenue: IVenueSummary) => `${VVenue.name} · ${VVenue.city}`;
+  const VCounts = new Map<string, number>();
+  for (const VVenue of VVenues) {
+    VCounts.set(FLabel(VVenue), (VCounts.get(FLabel(VVenue)) ?? 0) + 1);
+  }
+  return VVenues.map((VVenue) => ({
+    value: VVenue.id,
+    label:
+      (VCounts.get(FLabel(VVenue)) ?? 0) > 1
+        ? `${FLabel(VVenue)} · ${VVenue.address}`
+        : FLabel(VVenue),
+  }));
 }

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { FUnsavedChangesGuard } from '../core/guards/unsaved-changes-guard';
 
 /** Organizer pages. Reached through `/organizer`, guarded by `FRoleGuard('admin', 'organizer')` in `app.routes.ts`. */
 const VOrganizerRoutes: Routes = [
@@ -11,11 +12,13 @@ const VOrganizerRoutes: Routes = [
   {
     path: 'events/new',
     title: 'New Event · Ticketer',
+    canDeactivate: [FUnsavedChangesGuard],
     loadComponent: () => import('./event-form/event-form').then((VModule) => VModule.CEventForm),
   },
   {
     path: 'events/:id/edit',
     title: 'Edit Event · Ticketer',
+    canDeactivate: [FUnsavedChangesGuard],
     loadComponent: () => import('./event-form/event-form').then((VModule) => VModule.CEventForm),
   },
   {
@@ -26,11 +29,13 @@ const VOrganizerRoutes: Routes = [
   {
     path: 'venues/new',
     title: 'New Venue · Ticketer',
+    canDeactivate: [FUnsavedChangesGuard],
     loadComponent: () => import('./venue-form/venue-form').then((VModule) => VModule.CVenueForm),
   },
   {
     path: 'venues/:id/edit',
     title: 'Edit Venue · Ticketer',
+    canDeactivate: [FUnsavedChangesGuard],
     loadComponent: () => import('./venue-form/venue-form').then((VModule) => VModule.CVenueForm),
   },
 ];
