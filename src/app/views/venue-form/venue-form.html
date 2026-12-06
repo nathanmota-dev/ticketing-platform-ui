@@ -1,5 +1,6 @@
 <section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
-  <header class="flex items-center justify-between gap-6">
+  <header class="flex flex-col items-start gap-3">
+    <app-back-link [link]="VVenuesPath" ariaLabel="Back to Venues" />
     <div class="flex flex-col gap-1">
       <h1 class="text-2xl font-medium text-ink">{{ VTitle() }}</h1>
       <p class="text-sm text-muted">
@@ -10,24 +11,6 @@
         }
       </p>
     </div>
-    <a
-      [routerLink]="VVenuesPath"
-      class="flex items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-    >
-      <svg
-        class="size-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m12 19-7-7 7-7M19 12H5" />
-      </svg>
-      Back to Venues
-    </a>
   </header>
 
   @if (VLoading()) {
