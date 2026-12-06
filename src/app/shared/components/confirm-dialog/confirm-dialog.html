@@ -12,7 +12,7 @@
     >
       <h2 class="text-lg font-medium text-ink" [id]="VTitleId">{{ VTitle() }}</h2>
       @if (VMessage()) {
-        <p class="text-sm text-muted">{{ VMessage() }}</p>
+        <p class="text-sm text-muted-foreground">{{ VMessage() }}</p>
       }
       @if (VError()) {
         <p class="rounded-xl bg-danger-100 px-4 py-3 text-sm text-danger" role="alert">

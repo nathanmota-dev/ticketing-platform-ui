@@ -5,7 +5,7 @@
       <div class="flex flex-col gap-1">
         <h1 class="text-2xl font-medium text-ink">{{ VTitle() }}</h1>
         @if (!VLoadError()) {
-          <p class="text-sm text-muted">
+          <p class="text-sm text-muted-foreground">
             @if (VReadOnly()) {
               This event was cancelled and can no longer be changed.
             } @else {
@@ -26,7 +26,7 @@
             <span class="font-semibold text-ink">Details</span>
           </li>
           <li class="h-px w-10 bg-line" aria-hidden="true"></li>
-          <li class="flex items-center gap-2 text-muted">
+          <li class="flex items-center gap-2 text-muted-foreground">
             <span
               class="flex size-7 items-center justify-center rounded-full border border-line text-[13px] font-semibold"
             >
@@ -35,7 +35,7 @@
             Tickets
           </li>
           <li class="h-px w-10 bg-line" aria-hidden="true"></li>
-          <li class="flex items-center gap-2 text-muted">
+          <li class="flex items-center gap-2 text-muted-foreground">
             <span
               class="flex size-7 items-center justify-center rounded-full border border-line text-[13px] font-semibold"
             >
@@ -49,7 +49,7 @@
   </header>
 
   @if (VLoading()) {
-    <p class="py-16 text-center text-sm text-muted" aria-live="polite">Loading the event…</p>
+    <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">Loading the event…</p>
   } @else if (VLoadError()) {
     <div
       class="flex items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"

@@ -2,7 +2,7 @@
   <header class="flex items-center justify-between gap-6">
     <div class="flex flex-col gap-1">
       <h1 class="text-2xl font-medium text-ink">Venues</h1>
-      <p class="text-sm text-muted">
+      <p class="text-sm text-muted-foreground">
         Places where your events happen. Sections and seats are set here, once per venue.
       </p>
     </div>
@@ -36,7 +36,7 @@
       >
         <svg
           inputSuffix
-          class="size-4 shrink-0 text-muted"
+          class="size-4 shrink-0 text-muted-foreground"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -71,10 +71,10 @@
       <button app-button variant="outline" size="sm" (click)="VVenues.reload()">Try again</button>
     </div>
   } @else if (VVenues.isLoading() && !VVenues.hasValue()) {
-    <p class="py-16 text-center text-sm text-muted" aria-live="polite">Loading venues…</p>
+    <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">Loading venues…</p>
   } @else if (VVenues.value(); as VResult) {
     @if (VResult.items.length === 0 && VFiltered()) {
-      <p class="py-16 text-center text-sm text-muted" aria-live="polite">
+      <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">
         No venue matches this search. Try another name or city.
       </p>
     } @else {

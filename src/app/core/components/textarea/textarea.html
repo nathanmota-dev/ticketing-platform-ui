@@ -1,7 +1,7 @@
 <div class="flex w-full flex-col gap-2 font-sans">
   <label class="text-sm font-medium text-ink" [for]="VTextareaId()">{{ VLabel() }}</label>
   <textarea
-    class="w-full resize-y rounded-xl border bg-surface px-4 py-3.5 text-sm text-ink outline-none transition-colors duration-150 placeholder:text-muted"
+    class="w-full resize-y rounded-xl border bg-surface px-4 py-3.5 text-sm text-ink outline-none transition-colors duration-150 placeholder:text-muted-foreground"
     [class]="VError() ? 'border-danger' : 'border-line focus:border-primary'"
     [id]="VTextareaId()"
     [rows]="VRows()"

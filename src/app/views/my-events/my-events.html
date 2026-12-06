@@ -2,7 +2,7 @@
   <header class="flex items-center justify-between gap-6">
     <div class="flex flex-col gap-1">
       <h1 class="text-2xl font-medium text-ink">My Events</h1>
-      <p class="text-sm text-muted">Events you organize, drafts included.</p>
+      <p class="text-sm text-muted-foreground">Events you organize, drafts included.</p>
     </div>
 
     <div class="flex items-center gap-4">
@@ -47,7 +47,7 @@
       <button app-button variant="outline" size="sm" (click)="VEvents.reload()">Try again</button>
     </div>
   } @else if (VEvents.isLoading() && !VEvents.hasValue()) {
-    <p class="py-16 text-center text-sm text-muted" aria-live="polite">Loading your events…</p>
+    <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">Loading your events…</p>
   } @else if (VEvents.value(); as VResult) {
     @if (VResult.items.length === 0) {
       <div
@@ -60,7 +60,7 @@
           </button>
         } @else {
           <p class="text-base font-medium text-ink">Your first event starts here.</p>
-          <p class="max-w-md text-sm text-muted">
+          <p class="max-w-md text-sm text-muted-foreground">
             Create it as a draft, add tickets, and publish it when you are ready to sell.
           </p>
           <button app-button (click)="MNewEvent()">New Event</button>

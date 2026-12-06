@@ -43,7 +43,7 @@
       <span class="h-5" aria-hidden="true"></span>
       <button
         type="button"
-        class="flex size-12 cursor-pointer items-center justify-center rounded-xl border border-line text-muted transition-colors duration-150 hover:border-danger hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
+        class="flex size-12 cursor-pointer items-center justify-center rounded-xl border border-line text-muted-foreground transition-colors duration-150 hover:border-danger hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
         [disabled]="!VRemovable()"
         [attr.aria-label]="'Remove ' + (VSection().name || 'section')"
         (click)="VRemove.emit()"
@@ -108,7 +108,7 @@
             @if (VSection().rows.length > 1) {
               <button
                 type="button"
-                class="mt-9 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:text-danger focus-visible:outline-2 focus-visible:outline-primary"
+                class="mt-9 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-danger focus-visible:outline-2 focus-visible:outline-primary"
                 [attr.aria-label]="'Remove row ' + VRow.label"
                 (click)="MRemoveRow(VRow.key)"
               >
