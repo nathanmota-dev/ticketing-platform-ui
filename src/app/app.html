@@ -1,6 +1,11 @@
 <div class="flex min-h-screen flex-col bg-surface">
   <div class="px-6 pt-10 pb-14">
-    <app-navbar [variant]="VNavbarVariant()" (login)="MOpenLogin()" (account)="MOpenAccount()" />
+    <app-navbar
+      [variant]="VNavbarVariant()"
+      [authenticated]="VIsAuthenticated()"
+      (login)="MOpenLogin()"
+      (account)="MOpenAccount()"
+    />
   </div>
   <main class="flex-1 px-6">
     <router-outlet />

@@ -5,6 +5,7 @@ import { CNavbar, TNavbarVariant } from './navbar';
 
 interface INavbarStoryArgs {
   variant: TNavbarVariant;
+  authenticated: boolean;
 }
 
 const VMeta = preview.type<{ args: INavbarStoryArgs }>().meta({
@@ -13,15 +14,16 @@ const VMeta = preview.type<{ args: INavbarStoryArgs }>().meta({
   tags: ['autodocs'],
   argTypes: {
     variant: { control: 'inline-radio', options: ['consumer', 'organizer'] },
+    authenticated: { control: 'boolean' },
   },
-  args: { variant: 'consumer' },
+  args: { variant: 'consumer', authenticated: false },
   decorators: [applicationConfig({ providers: [provideRouter([])] })],
   parameters: {
     layout: 'padded',
     docs: {
       description: {
         component:
-          'Header of every page. The `consumer` variant has Events and My Bookings, and its cart and Login/Register buttons emit `cart` and `login`. The `organizer` variant has My Events and Venues, and its My Account button emits `account`.',
+          'Header of every page. The `consumer` variant has Events and My Bookings, and its cart and Login/Register buttons emit `cart` and `login`. With `authenticated`, My Account takes the place of Login/Register and emits `account`. The `organizer` variant has My Events and Venues, and its My Account button emits `account`.',
       },
     },
   },
@@ -29,6 +31,11 @@ const VMeta = preview.type<{ args: INavbarStoryArgs }>().meta({
 
 export const VDefault = VMeta.story({
   name: 'Default',
+});
+
+export const VLoggedIn = VMeta.story({
+  name: 'Logged in',
+  args: { authenticated: true },
 });
 
 export const VOrganizer = VMeta.story({

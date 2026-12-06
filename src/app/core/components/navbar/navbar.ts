@@ -2,7 +2,10 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { CButton } from '../button/button';
 
-/** `consumer`: Events, My Bookings, cart and login. `organizer`: My Events, Venues and the account. */
+/**
+ * `consumer`: Events, My Bookings, cart, and login (or the account when logged in).
+ * `organizer`: My Events, Venues and the account.
+ */
 export type TNavbarVariant = 'consumer' | 'organizer';
 
 @Component({
@@ -13,6 +16,8 @@ export type TNavbarVariant = 'consumer' | 'organizer';
 })
 export class CNavbar {
   readonly VVariant = input<TNavbarVariant>('consumer', { alias: 'variant' });
+  /** In the consumer variant, a logged-in user gets My Account in place of Login/Register. */
+  readonly VAuthenticated = input(false, { alias: 'authenticated' });
   readonly VLogin = output<void>({ alias: 'login' });
   readonly VCart = output<void>({ alias: 'cart' });
   readonly VAccount = output<void>({ alias: 'account' });

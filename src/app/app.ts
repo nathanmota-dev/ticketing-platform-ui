@@ -5,6 +5,7 @@ import { filter, map } from 'rxjs';
 import { CFooter } from './core/components/footer/footer';
 import { CNavbar, TNavbarVariant } from './core/components/navbar/navbar';
 import { VHomePath, VLoginPath } from './core/guards/auth-redirect';
+import { CAuthFacade } from './core/services/auth-facade';
 
 const VOrganizerPrefix = '/organizer';
 
@@ -15,6 +16,9 @@ const VOrganizerPrefix = '/organizer';
 })
 export class CApp {
   private readonly VRouter = inject(Router);
+  private readonly VAuth = inject(CAuthFacade);
+
+  protected readonly VIsAuthenticated = this.VAuth.VIsAuthenticated;
 
   /** The organizer pages get the organizer navbar. */
   protected readonly VNavbarVariant = toSignal(

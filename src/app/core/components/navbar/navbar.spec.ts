@@ -3,10 +3,11 @@ import { provideRouter } from '@angular/router';
 import { CNavbar, TNavbarVariant } from './navbar';
 
 describe('CNavbar', () => {
-  async function FSetup(VVariant?: TNavbarVariant) {
+  async function FSetup(VVariant?: TNavbarVariant, VAuthenticated = false) {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const VFixture = TestBed.createComponent(CNavbar);
     if (VVariant) VFixture.componentRef.setInput('variant', VVariant);
+    VFixture.componentRef.setInput('authenticated', VAuthenticated);
     await VFixture.whenStable();
     const VElement = VFixture.nativeElement as HTMLElement;
     return { VFixture, VElement };
@@ -52,5 +53,21 @@ describe('CNavbar', () => {
     (VElement.querySelector('button[app-button]') as HTMLButtonElement).click();
     expect(VElement.textContent).toContain('My Account');
     expect(VAccountCount).toBe(1);
+  });
+
+  it('shows My Account in place of Login/Register for a logged-in user on the consumer variant', async () => {
+    const { VFixture, VElement } = await FSetup('consumer', true);
+    expect(VElement.textContent).not.toContain('Login/Register');
+    expect(VElement.querySelector('button[aria-label="Cart"]')).not.toBeNull();
+
+    let VAccountCount = 0;
+    let VLoginCount = 0;
+    VFixture.componentInstance.VAccount.subscribe(() => VAccountCount++);
+    VFixture.componentInstance.VLogin.subscribe(() => VLoginCount++);
+    const VAccountButton = VElement.querySelector('button[app-button]') as HTMLButtonElement;
+    expect(VAccountButton.textContent?.trim()).toBe('My Account');
+    VAccountButton.click();
+    expect(VAccountCount).toBe(1);
+    expect(VLoginCount).toBe(0);
   });
 });
