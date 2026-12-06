@@ -19,6 +19,17 @@ npm test -- --watch=false    # tests
 npm run storybook            # Storybook at http://localhost:6006
 ```
 
+## Before finishing a task
+
+1. Run `npm run build` and `npm test -- --watch=false`; both must pass.
+2. Test the change in the browser with `agent-browser` (run `agent-browser --help` for its commands), against `npm start` at http://localhost:4200:
+   - Walk through the full flow that the change touches, as a real user would, from the entry point to the end result (for example, from the event page through seat selection to checkout), with each role the change affects (admin, organizer, customer).
+   - Check that the flow is intuitive: the next step is obvious, labels and feedback messages are clear, loading, empty, and error states are shown, and nothing is confusing or hidden.
+   - Look for edge cases: invalid and empty input, double clicks and repeated submissions, back and refresh in the middle of a flow, an expired session or hold, API errors, direct URL access without permission, and narrow (mobile) screens.
+   - Check the browser console for errors and warnings.
+3. For each problem found, fix it and add a test that covers it, then run the commands in step 1 again and repeat the browser check of the affected flow.
+4. In the final message, list what was tested in the browser, the problems found, and how each was fixed.
+
 ## Skills and rules
 
 - **`.claude/skills/git-pr-conventions/SKILL.md`**: read it before committing and before opening a pull request.
