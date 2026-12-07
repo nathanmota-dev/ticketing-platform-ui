@@ -66,12 +66,16 @@
         <input
           type="checkbox"
           class="size-4 shrink-0 cursor-pointer accent-primary"
+          required
           [checked]="VAgreed()"
           [disabled]="VDisabled() || VSubmitting()"
           data-testid="privacy-checkbox"
           (change)="MToggleAgreed($event)"
         />
-        <span>By clicking this, I agree to Ticketer Privacy Policy</span>
+        <span>
+          By clicking this, I agree to Ticketer Privacy Policy
+          <span class="text-danger" aria-hidden="true">*</span>
+        </span>
       </label>
 
       <button

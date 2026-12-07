@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  model,
+  output,
+} from '@angular/core';
 
 let VNextTextareaId = 0;
 
@@ -15,6 +23,7 @@ export class CTextarea {
   readonly VTextareaId = input(`app-textarea-${++VNextTextareaId}`, { alias: 'textareaId' });
   readonly VRows = input(4, { alias: 'rows' });
   readonly VMaxLength = input<number | null>(null, { alias: 'maxLength' });
+  readonly VRequired = input(false, { alias: 'required', transform: booleanAttribute });
   /** Error shown below the box. Empty means valid. */
   readonly VError = input('', { alias: 'error' });
   readonly VBlurred = output<void>({ alias: 'blurred' });

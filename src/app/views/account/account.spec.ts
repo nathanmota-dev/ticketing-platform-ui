@@ -233,6 +233,34 @@ describe('CAccount', () => {
     expect(VElement.querySelector('#account-email-error')).toBeNull();
   });
 
+  it('marks profile fields required and marks password fields required only when changing password', async () => {
+    const { VFixture, VElement, FFindButton, FType } = await FSetup(['customer']);
+
+    FFindButton('Edit profile')!.click();
+    await VFixture.whenStable();
+
+    expect(VElement.querySelector('label[for="account-name"]')?.textContent?.trim()).toBe('Name *');
+    expect(VElement.querySelector('label[for="account-email"]')?.textContent?.trim()).toBe(
+      'Email *',
+    );
+    expect(
+      VElement.querySelector('label[for="account-current-password"]')?.textContent?.trim(),
+    ).toBe('Current password');
+
+    FType('account-new-password', 'new-secret');
+    await VFixture.whenStable();
+
+    expect(
+      VElement.querySelector('label[for="account-current-password"]')?.textContent?.trim(),
+    ).toBe('Current password *');
+    expect(VElement.querySelector('label[for="account-new-password"]')?.textContent?.trim()).toBe(
+      'New password *',
+    );
+    expect(
+      VElement.querySelector('label[for="account-confirm-password"]')?.textContent?.trim(),
+    ).toBe('Confirm new password *');
+  });
+
   it('ignores repeated submits while saving', async () => {
     const VPending = new Subject<IUser>();
     const VUpdate = vi.fn(() => VPending.asObservable());

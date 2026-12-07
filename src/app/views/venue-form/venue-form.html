@@ -31,6 +31,7 @@
             @for (VField of VDetailsFields.slice(0, 2); track VField.field) {
               <app-input
                 variant="field"
+                required
                 [label]="VField.label"
                 [inputId]="'venue-' + VField.field"
                 [value]="VDetails()[VField.field]"
@@ -43,6 +44,7 @@
               @for (VField of VDetailsFields.slice(2); track VField.field) {
                 <app-input
                   variant="field"
+                  required
                   [label]="VField.label"
                   [inputId]="'venue-' + VField.field"
                   [value]="VDetails()[VField.field]"

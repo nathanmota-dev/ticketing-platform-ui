@@ -70,6 +70,10 @@ export class CAccount implements IHasUnsavedChanges {
   private readonly VInitialState = signal(JSON.stringify(FEmptyProfileDraft()));
 
   private readonly VClientErrors = computed(() => FValidateProfile(this.VDraft()));
+  protected readonly VChangingPassword = computed(() => {
+    const VDraft = this.VDraft();
+    return Boolean(VDraft.currentPassword || VDraft.password || VDraft.confirmPassword);
+  });
   protected readonly VErrors = computed(() =>
     FVisibleFieldErrors(
       this.VClientErrors(),

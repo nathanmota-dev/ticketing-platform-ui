@@ -45,10 +45,10 @@ describe('CRegister', () => {
   it('renders name, email, password and confirm password, and the log in link', async () => {
     const { VElement, FText } = await FSetup();
     expect(FText('h1')).toBe('Sign Up');
-    expect(FText('label[for="register-name"]')).toBe('Name');
-    expect(FText('label[for="register-email"]')).toBe('Email');
-    expect(FText('label[for="register-password"]')).toBe('Password');
-    expect(FText('label[for="register-confirm-password"]')).toBe('Confirm password');
+    expect(FText('label[for="register-name"]')).toBe('Name *');
+    expect(FText('label[for="register-email"]')).toBe('Email *');
+    expect(FText('label[for="register-password"]')).toBe('Password *');
+    expect(FText('label[for="register-confirm-password"]')).toBe('Confirm password *');
     expect(VElement.querySelector('a[href="/login"]')?.textContent).toContain('Log In');
   });
 

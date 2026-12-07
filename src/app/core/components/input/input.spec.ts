@@ -41,10 +41,12 @@ describe('CInput', () => {
     expect(VFixture.componentInstance.VValue()).toBe('London');
   });
 
-  it('puts the form label above the box, tied to the input', async () => {
+  it('puts the form label above the box, tied to the input, with a required indicator', async () => {
     const { VElement, VFormInput } = await FSetup();
     const VLabel = VElement.querySelector('label[for="email"]');
-    expect(VLabel?.textContent?.trim()).toBe('Email');
+    expect(VLabel?.textContent?.trim()).toBe('Email *');
+    expect(VLabel?.querySelector('[aria-hidden="true"]')?.textContent?.trim()).toBe('*');
+    expect(VElement.querySelector('label[for="venue-name"]')?.textContent?.trim()).toBe('Venue name');
     expect(VFormInput.getAttribute('aria-label')).toBeNull();
     expect(VFormInput.autocomplete).toBe('email');
     expect(VFormInput.required).toBe(true);

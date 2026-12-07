@@ -12,6 +12,7 @@ class CSelectHost {
     { value: 'name', label: 'Name' },
   ];
   readonly VValue = signal('date');
+  readonly VRequired = signal(false);
   readonly VError = signal('');
 }
 
@@ -52,5 +53,10 @@ describe('CSelect', () => {
       'Choose a venue.',
     );
     expect(VField.getAttribute('aria-describedby')).toBe('event-venue-error');
+
+    VFixture.componentInstance.VRequired.set(true);
+    await VFixture.whenStable();
+    expect(VElement.querySelector('label[for="event-venue"]')?.textContent?.trim()).toBe('Venue *');
+    expect(VField.required).toBe(true);
   });
 });

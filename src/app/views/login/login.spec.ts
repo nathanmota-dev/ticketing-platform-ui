@@ -31,8 +31,8 @@ describe('CLogin', () => {
   it('renders the email and password fields and the sign up link', async () => {
     const { VElement, FText } = await FSetup();
     expect(FText('h1')).toBe('Log In');
-    expect(FText('label[for="login-email"]')).toBe('Email');
-    expect(FText('label[for="login-password"]')).toBe('Password');
+    expect(FText('label[for="login-email"]')).toBe('Email *');
+    expect(FText('label[for="login-password"]')).toBe('Password *');
     expect(VElement.querySelector('a[href="/register"]')?.textContent).toContain('Sign Up');
   });
 

@@ -1,6 +1,7 @@
 <app-textarea
   label="Description"
   textareaId="event-description"
+  [required]="VRequired()"
   [error]="VError()"
   [(value)]="VValue"
 />

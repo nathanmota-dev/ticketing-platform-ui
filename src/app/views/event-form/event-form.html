@@ -55,6 +55,7 @@
               placeholder="e.g. Rock in Rio Warm-up"
               variant="field"
               inputId="event-name"
+              required
               [value]="VDraft().name"
               [error]="VErrors().name ?? ''"
               (valueChange)="MSet('name', $event)"
@@ -65,6 +66,7 @@
                 variant="field"
                 label="Category"
                 selectId="event-category"
+                required
                 [options]="VCategories"
                 [value]="VDraft().category"
                 [error]="VErrors().category ?? ''"
@@ -75,6 +77,7 @@
                 variant="field"
                 label="Venue"
                 selectId="event-venue"
+                required
                 [options]="VVenueOptions()"
                 [value]="VDraft().venueId"
                 [error]="VErrors().venueId ?? ''"
@@ -88,6 +91,7 @@
                 type="datetime-local"
                 variant="field"
                 inputId="event-starts-at"
+                required
                 [value]="VDraft().startsAt"
                 [error]="VErrors().startsAt ?? ''"
                 (valueChange)="MSet('startsAt', $event)"

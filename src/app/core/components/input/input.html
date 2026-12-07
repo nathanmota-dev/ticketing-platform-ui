@@ -5,6 +5,9 @@
       [for]="VInputId()"
     >
       {{ VLabel() }}
+      @if (VRequired()) {
+        <span class="text-danger" aria-hidden="true">*</span>
+      }
     </label>
   }
   <label
