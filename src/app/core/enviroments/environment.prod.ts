@@ -60,8 +60,5 @@ export const VEnvironment = {
     UploadEndpoint: {
       Create: VUrlBack + '/uploads',
     },
-    HealthEndpoint: {
-      Get: VUrlBack + '/health',
-    },
   },
 };
