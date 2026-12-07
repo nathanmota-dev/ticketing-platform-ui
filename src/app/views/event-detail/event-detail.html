@@ -1,0 +1,236 @@
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
+  <div class="flex flex-col gap-6">
+    <app-back-link link="/" ariaLabel="Back to Events" />
+    <app-booking-steps current="section" />
+  </div>
+
+  @if (VLoadError()) {
+    <div
+      class="flex flex-col items-center gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-12 text-center"
+      role="alert"
+    >
+      <p class="text-base font-medium text-danger">{{ VLoadError() }}</p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a
+          routerLink="/"
+          class="inline-flex h-9 items-center justify-center rounded-xl border border-primary px-4 text-sm font-medium text-primary transition-colors hover:bg-primary-100"
+        >
+          Back to Events
+        </a>
+        <button app-button variant="outline" size="sm" (click)="MReload()">Try again</button>
+      </div>
+    </div>
+  } @else if (VLoading()) {
+    <div class="flex flex-col gap-6" aria-live="polite" aria-busy="true">
+      <p class="sr-only">Loading event details…</p>
+      <div class="h-8 w-2/5 animate-pulse rounded-lg bg-muted"></div>
+      <div class="h-[260px] w-full animate-pulse rounded-3xl bg-muted sm:h-[380px] lg:h-[448px]"></div>
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div class="h-36 animate-pulse rounded-xl bg-muted"></div>
+        <div class="h-36 animate-pulse rounded-xl bg-muted"></div>
+      </div>
+    </div>
+  } @else {
+    @let VEventValue = VEventData()!;
+
+    <div class="flex flex-col gap-6">
+      <header class="flex flex-wrap items-center gap-3">
+        <h1 class="text-2xl font-medium text-ink sm:text-[28px]">{{ VEventValue.name }}</h1>
+        <app-badge [label]="VEventValue.category" />
+        @if (VIsCancelled()) {
+          <app-badge label="Cancelled" variant="danger" />
+        }
+      </header>
+
+      @if (VIsCancelled()) {
+        <p
+          class="rounded-2xl border border-danger bg-danger-100 px-5 py-4 text-sm text-danger"
+          role="status"
+        >
+          This event has been cancelled and tickets are no longer on sale.
+        </p>
+      } @else if (VHasStarted()) {
+        <p
+          class="rounded-2xl border border-line bg-muted px-5 py-4 text-sm text-muted-foreground"
+          role="status"
+        >
+          This event has already started. Ticket sales are closed.
+        </p>
+      }
+
+      @if (VEventValue.flyerUrl) {
+        <img
+          class="h-[240px] w-full rounded-3xl object-cover sm:h-[360px] lg:h-[448px]"
+          [class.opacity-60]="VIsCancelled()"
+          [src]="VEventValue.flyerUrl"
+          [alt]="VEventValue.name"
+        />
+      } @else {
+        <div
+          class="flex h-[240px] w-full items-center justify-center rounded-3xl bg-linear-to-br from-primary-600 to-ink sm:h-[360px] lg:h-[448px]"
+          data-testid="event-detail-flyer-placeholder"
+        >
+          <span class="text-lg font-medium text-primary-200">{{ VEventValue.category }}</span>
+        </div>
+      }
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-12">
+        <div class="flex flex-col gap-4">
+          <p class="flex items-center gap-2.5 text-base text-ink">
+            <svg
+              class="size-5 shrink-0 text-subtle"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M8 2v4M16 2v4" />
+              <rect width="18" height="18" x="3" y="4" rx="2" />
+              <path d="M3 10h18" />
+            </svg>
+            <span>
+              <span class="text-muted-foreground">Date:</span>
+              <time [attr.datetime]="VEventValue.startsAt">
+                {{ VEventValue.startsAt | date: 'EEEE, d MMMM y' }}
+              </time>
+            </span>
+          </p>
+
+          <p class="flex items-center gap-2.5 text-base text-ink">
+            <svg
+              class="size-5 shrink-0 text-subtle"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>
+              <span class="text-muted-foreground">Time:</span>
+              {{ VEventValue.startsAt | date: 'hh:mm a' }}
+              @if (VEventValue.endsAt) {
+                – {{ VEventValue.endsAt | date: 'hh:mm a' }}
+              }
+            </span>
+          </p>
+        </div>
+
+        <div class="flex flex-col items-start gap-4">
+          <div class="flex items-start gap-2.5 text-base text-ink">
+            <svg
+              class="mt-0.5 size-5 shrink-0 text-subtle"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+              />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <div class="flex flex-col gap-0.5">
+              <p class="font-medium">
+                Location: {{ VEventValue.venue.name }}, {{ VEventValue.venue.city }}
+              </p>
+              @if (VVenueData(); as VVenueValue) {
+                <p class="text-sm text-muted-foreground">
+                  {{ VVenueValue.address }} · {{ VVenueValue.city }}, {{ VVenueValue.state }}
+                </p>
+              }
+            </div>
+          </div>
+
+          <a
+            [href]="VDirectionsUrl()"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex h-10 items-center gap-2 rounded-2xl border border-primary px-6 text-sm font-medium text-primary transition-colors hover:bg-primary-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Get Direction
+            <svg
+              class="size-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 17 17 7M7 7h10v10" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      @if (VEventValue.description) {
+        <section class="flex flex-col gap-2 border-t border-line pt-6" aria-labelledby="about-title">
+          <h2 id="about-title" class="text-lg font-medium text-ink">About this event</h2>
+          <p class="max-w-3xl whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+            {{ VEventValue.description }}
+          </p>
+        </section>
+      }
+    </div>
+
+    <section class="flex flex-col gap-8 pt-4" aria-labelledby="sections-title">
+      <header class="flex flex-col items-center gap-1.5 text-center">
+        <h2 id="sections-title" class="text-2xl font-semibold text-ink">Choose Your Section</h2>
+        <p class="max-w-lg text-sm text-muted-foreground">
+          Prices are for the current batch. When a batch sells out, the next one opens.
+        </p>
+      </header>
+
+      @if (VSelectedOffer(); as VChosen) {
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary-300 bg-primary-100 px-5 py-4"
+          role="status"
+          data-testid="section-selection-notice"
+        >
+          <p class="text-sm text-primary-600">
+            <span class="font-semibold">{{ VChosen.name }}</span> (Batch {{ VChosen.batchCode }})
+            selected. Seat selection and checkout will be available in the next step of the platform.
+          </p>
+          <button
+            type="button"
+            class="cursor-pointer text-sm font-medium text-primary hover:underline"
+            (click)="VSelectedOffer.set(null)"
+          >
+            Dismiss
+          </button>
+        </div>
+      }
+
+      @if (VOffers().length === 0) {
+        <div
+          class="flex flex-col items-center gap-2 rounded-2xl border border-line px-6 py-12 text-center"
+        >
+          <p class="text-base font-medium text-ink">No tickets available yet.</p>
+          <p class="text-sm text-muted-foreground">
+            Tickets for this event haven't been released yet. Check back soon.
+          </p>
+        </div>
+      } @else {
+        <ul class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          @for (VOffer of VOffers(); track VOffer.sectionId) {
+            <li>
+              <app-section-card [offer]="VOffer" (select)="MSelectSection($event)" />
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</section>
