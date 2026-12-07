@@ -5,6 +5,7 @@ import { Observable, of, Subject, throwError } from 'rxjs';
 import { IAppError } from '../../core/interfaces/common/app-error';
 import { IUser } from '../../core/interfaces/user/user';
 import { CAuthFacade } from '../../core/services/auth-facade';
+import { CToastService } from '../../core/services/toast-service';
 import { CUserFacade } from '../../core/services/user-facade';
 import { CUserForm } from './user-form';
 
@@ -47,6 +48,7 @@ describe('CUserForm', () => {
       ],
     });
     const VNavigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const VInfoToast = vi.spyOn(TestBed.inject(CToastService), 'MInfo').mockReturnValue('info');
     const VFixture = TestBed.createComponent(CUserForm);
     await VFixture.whenStable();
     const VElement = VFixture.nativeElement as HTMLElement;
@@ -60,7 +62,17 @@ describe('CUserForm', () => {
       await VFixture.whenStable();
     };
     const FText = (VSelector: string) => VElement.querySelector(VSelector)?.textContent?.trim();
-    return { VFixture, VElement, VFacadeMock, VNavigate, VClearSession, FType, FSubmit, FText };
+    return {
+      VFixture,
+      VElement,
+      VFacadeMock,
+      VNavigate,
+      VClearSession,
+      VInfoToast,
+      FType,
+      FSubmit,
+      FText,
+    };
   }
 
   it('shows every missing field and sends nothing', async () => {
@@ -206,9 +218,10 @@ describe('CUserForm', () => {
 
   it('locks the roles of the admin editing themselves and signs them out after saving', async () => {
     const VMe: IUser = { ...VMaria, id: 'me', roles: ['admin'] };
-    const { VElement, VFacadeMock, VNavigate, VClearSession, FType, FSubmit } = await FSetup('me', {
-      MGet: () => of(VMe),
-    });
+    const { VElement, VFacadeMock, VNavigate, VClearSession, VInfoToast, FType, FSubmit } =
+      await FSetup('me', {
+        MGet: () => of(VMe),
+      });
     expect(VElement.querySelector('#role-admin')?.matches(':disabled')).toBe(true);
     expect(VElement.querySelector('[role="note"]')?.textContent).toContain('Saving signs you out');
 
@@ -220,6 +233,7 @@ describe('CUserForm', () => {
       null,
     );
     expect(VClearSession).toHaveBeenCalled();
+    expect(VInfoToast).toHaveBeenCalledWith('Please log in again with your updated details.');
     expect(VNavigate).toHaveBeenCalledWith('/login');
   });
 

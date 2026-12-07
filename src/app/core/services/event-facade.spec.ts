@@ -6,6 +6,7 @@ import { VEnvironment } from '../enviroments/environment';
 import { ICreateEventRequest } from '../interfaces/event/create-event-request';
 import { IEvent } from '../interfaces/event/event';
 import { CEventFacade } from './event-facade';
+import { CToastService } from './toast-service';
 
 const VEndpoint = VEnvironment.ApiEndpoint.EventEndpoint;
 const VEventId = '6f1c2a40-0000-4000-8000-000000000020';
@@ -48,9 +49,12 @@ describe('CEventFacade', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
+    const VToast = TestBed.inject(CToastService);
     return {
       VEvents: TestBed.inject(CEventFacade),
       VHttp: TestBed.inject(HttpTestingController),
+      VSuccessToast: vi.spyOn(VToast, 'MSuccess').mockReturnValue('ok'),
+      VActionErrorToast: vi.spyOn(VToast, 'MFromActionError').mockReturnValue(null),
     };
   }
 
@@ -78,13 +82,14 @@ describe('CEventFacade', () => {
     await VList;
   });
 
-  it('creates an event without a flyer in one request', async () => {
-    const { VEvents, VHttp } = FSetup();
+  it('creates an event without a flyer in one request and shows a success toast', async () => {
+    const { VEvents, VHttp, VSuccessToast } = FSetup();
     const VCreate = firstValueFrom(VEvents.MCreate(VRequestMock));
     const VRequest = VHttp.expectOne({ method: 'POST', url: VEndpoint.Create });
     expect(VRequest.request.body).toEqual(VRequestMock);
     VRequest.flush(VEventMock);
     expect(await VCreate).toEqual(VEventMock);
+    expect(VSuccessToast).toHaveBeenCalledExactlyOnceWith('Event saved as draft.');
   });
 
   it('uploads the flyer first and creates the event with its key', async () => {
@@ -131,18 +136,20 @@ describe('CEventFacade', () => {
     await VUpdate;
   });
 
-  it('gets, publishes, cancels and deletes an event', async () => {
-    const { VEvents, VHttp } = FSetup();
+  it('gets, publishes, cancels and deletes an event with mutation toasts', async () => {
+    const { VEvents, VHttp, VSuccessToast } = FSetup();
 
     const VGet = firstValueFrom(VEvents.MGet(VEventId));
     VHttp.expectOne({ method: 'GET', url: VEventUrl }).flush(VEventMock);
     expect(await VGet).toEqual(VEventMock);
+    expect(VSuccessToast).not.toHaveBeenCalled();
 
     const VPublish = firstValueFrom(VEvents.MPublish(VEventId));
     const VPublishRequest = VHttp.expectOne({ method: 'POST', url: `${VEventUrl}/publish` });
     expect(VPublishRequest.request.body).toBeNull();
     VPublishRequest.flush({ ...VEventMock, status: 'published' });
     expect((await VPublish).status).toBe('published');
+    expect(VSuccessToast).toHaveBeenLastCalledWith('Event published.');
 
     const VCancel = firstValueFrom(VEvents.MCancel(VEventId));
     VHttp.expectOne({ method: 'POST', url: `${VEventUrl}/cancel` }).flush({
@@ -150,6 +157,7 @@ describe('CEventFacade', () => {
       status: 'cancelled',
     });
     expect((await VCancel).status).toBe('cancelled');
+    expect(VSuccessToast).toHaveBeenLastCalledWith('Event cancelled.');
 
     const VDelete = firstValueFrom(VEvents.MDelete(VEventId), { defaultValue: undefined });
     VHttp.expectOne({ method: 'DELETE', url: VEventUrl }).flush(null, {
@@ -157,5 +165,17 @@ describe('CEventFacade', () => {
       statusText: 'No Content',
     });
     await VDelete;
+    expect(VSuccessToast).toHaveBeenLastCalledWith('Event deleted.');
+  });
+
+  it('forwards mutation errors to the toast service', async () => {
+    const { VEvents, VHttp, VActionErrorToast } = FSetup();
+    const VPublish = firstValueFrom(VEvents.MPublish(VEventId)).catch(() => undefined);
+    VHttp.expectOne({ method: 'POST', url: `${VEventUrl}/publish` }).flush(
+      { code: 'EventHasNoTickets', message: '' },
+      { status: 409, statusText: 'Conflict' },
+    );
+    await VPublish;
+    expect(VActionErrorToast).toHaveBeenCalledTimes(1);
   });
 });

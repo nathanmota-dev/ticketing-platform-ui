@@ -8,6 +8,7 @@ import { IUpdateProfileRequest } from '../interfaces/auth/update-profile-request
 import { TRole } from '../interfaces/user/role';
 import { IUser } from '../interfaces/user/user';
 import { CAuthHttpService } from './auth-http-service';
+import { CToastService } from './toast-service';
 
 /**
  * Session state of the app. The httpOnly cookie is the source of truth: nothing goes to localStorage,
@@ -17,6 +18,7 @@ import { CAuthHttpService } from './auth-http-service';
 export class CAuthFacade {
   private readonly VAuthHttp = inject(CAuthHttpService);
   private readonly VRouter = inject(Router);
+  private readonly VToast = inject(CToastService);
   private VRestoring: Promise<void> | null = null;
 
   private readonly VUser = signal<IUser | null>(null);
@@ -47,18 +49,38 @@ export class CAuthFacade {
     return this.VRestoring;
   }
 
-  MLogin(VRequest: ILoginRequest): Observable<IUser> {
-    return this.VAuthHttp.MLogin(VRequest).pipe(tap((VUser) => this.MSetUser(VUser)));
+  /** Logs in and stores the user. Pass `VSilent = true` when chaining right after registration to avoid duplicate toasts. */
+  MLogin(VRequest: ILoginRequest, VSilent = false): Observable<IUser> {
+    return this.VAuthHttp.MLogin(VRequest).pipe(
+      tap({
+        next: (VUser) => {
+          this.MSetUser(VUser);
+          if (!VSilent) {
+            this.VToast.MSuccess('Logged in successfully.');
+          }
+        },
+        error: (VError) => this.VToast.MFromActionError(VError),
+      }),
+    );
   }
 
   /** Creates a customer account, or an organizer one with `role`. Doesn't log in: call `MLogin` next. */
   MRegister(VRequest: IRegisterRequest): Observable<IUser> {
-    return this.VAuthHttp.MRegister(VRequest);
+    return this.VAuthHttp.MRegister(VRequest).pipe(
+      tap({
+        next: () => this.VToast.MSuccess('Account created successfully.'),
+        error: (VError) => this.VToast.MFromActionError(VError),
+      }),
+    );
   }
 
   /** Ends the session in the API and opens `VRedirectPath`. The local session is cleared even if the request fails. */
   MLogout(VRedirectPath = VLoginPath): Observable<void> {
     return this.VAuthHttp.MLogout().pipe(
+      tap({
+        next: () => this.VToast.MInfo('You have been logged out.'),
+        error: (VError) => this.VToast.MFromActionError(VError),
+      }),
       finalize(() => {
         this.MClearSession();
         void this.VRouter.navigateByUrl(VRedirectPath);
@@ -67,7 +89,15 @@ export class CAuthFacade {
   }
 
   MUpdateProfile(VRequest: IUpdateProfileRequest): Observable<IUser> {
-    return this.VAuthHttp.MUpdateMe(VRequest).pipe(tap((VUser) => this.MSetUser(VUser)));
+    return this.VAuthHttp.MUpdateMe(VRequest).pipe(
+      tap({
+        next: (VUser) => {
+          this.MSetUser(VUser);
+          this.VToast.MSuccess('Profile updated.');
+        },
+        error: (VError) => this.VToast.MFromActionError(VError),
+      }),
+    );
   }
 
   /** True when the logged-in user has at least one of the roles. */

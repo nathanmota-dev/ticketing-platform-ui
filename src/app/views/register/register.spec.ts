@@ -67,7 +67,10 @@ describe('CRegister', () => {
       email: 'maria@example.com',
       password: 's3nha-forte',
     });
-    expect(VLogin).toHaveBeenCalledWith({ email: 'maria@example.com', password: 's3nha-forte' });
+    expect(VLogin).toHaveBeenCalledWith(
+      { email: 'maria@example.com', password: 's3nha-forte' },
+      true,
+    );
     expect(VNavigate).toHaveBeenCalledWith('/home');
   });
 

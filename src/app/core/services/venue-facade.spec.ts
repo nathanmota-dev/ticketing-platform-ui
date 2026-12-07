@@ -6,6 +6,7 @@ import { VEnvironment } from '../enviroments/environment';
 import { ICreateVenueRequest } from '../interfaces/venue/create-venue-request';
 import { IVenue } from '../interfaces/venue/venue';
 import { IVenueSectionRequest } from '../interfaces/venue/venue-section-request';
+import { CToastService } from './toast-service';
 import { CVenueFacade } from './venue-facade';
 
 const VEndpoint = VEnvironment.ApiEndpoint.VenueEndpoint;
@@ -45,9 +46,12 @@ describe('CVenueFacade', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
+    const VToast = TestBed.inject(CToastService);
     return {
       VVenues: TestBed.inject(CVenueFacade),
       VHttp: TestBed.inject(HttpTestingController),
+      VSuccessToast: vi.spyOn(VToast, 'MSuccess').mockReturnValue('ok'),
+      VActionErrorToast: vi.spyOn(VToast, 'MFromActionError').mockReturnValue(null),
     };
   }
 
@@ -129,8 +133,8 @@ describe('CVenueFacade', () => {
     await VDelete;
   });
 
-  it('saves an edited venue and its section changes in order, then reads it back', async () => {
-    const { VVenues, VHttp } = FSetup();
+  it('saves an edited venue and its section changes in order, then reads it back with a single toast', async () => {
+    const { VVenues, VHttp, VSuccessToast } = FSetup();
     const VVenueUrl = `${VEnvironment.UrlBack}/venues/${VVenueId}`;
     const VDetails = {
       name: 'Arena Norte',
@@ -161,10 +165,11 @@ describe('CVenueFacade', () => {
     VHttp.expectOne({ method: 'GET', url: VVenueUrl }).flush(VVenueMock);
 
     expect(await VSave).toEqual(VVenueMock);
+    expect(VSuccessToast).toHaveBeenCalledExactlyOnceWith('Venue updated.');
   });
 
-  it('stops at the first failed section change', async () => {
-    const { VVenues, VHttp } = FSetup();
+  it('stops at the first failed section change and forwards the error to the toast service', async () => {
+    const { VVenues, VHttp, VSuccessToast, VActionErrorToast } = FSetup();
     const VVenueUrl = `${VEnvironment.UrlBack}/venues/${VVenueId}`;
     const VSave = firstValueFrom(
       VVenues.MUpdateWithSections(VVenueId, VVenueMock, {
@@ -182,5 +187,7 @@ describe('CVenueFacade', () => {
     await VSave;
     VHttp.expectNone(`${VVenueUrl}/sections/6f1c2a40-0000-4000-8000-000000000012`);
     VHttp.expectNone(VVenueUrl);
+    expect(VSuccessToast).not.toHaveBeenCalled();
+    expect(VActionErrorToast).toHaveBeenCalledTimes(1);
   });
 });

@@ -65,7 +65,7 @@ export class CRegisterForm {
       ...VCredentials,
       ...(VRole && { role: VRole }),
     })
-      .pipe(switchMap(() => this.VAuth.MLogin(VCredentials)))
+      .pipe(switchMap(() => this.VAuth.MLogin(VCredentials, true)))
       .subscribe({
         next: (VUser) => {
           // The person may have left the page while waiting.

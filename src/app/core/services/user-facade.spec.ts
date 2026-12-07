@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { VEnvironment } from '../enviroments/environment';
 import { IUser } from '../interfaces/user/user';
+import { CToastService } from './toast-service';
 import { CUserFacade } from './user-facade';
 
 const VEndpoint = VEnvironment.ApiEndpoint.UserEndpoint;
@@ -24,9 +25,12 @@ describe('CUserFacade', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
+    const VToast = TestBed.inject(CToastService);
     return {
       VUsers: TestBed.inject(CUserFacade),
       VHttp: TestBed.inject(HttpTestingController),
+      VSuccessToast: vi.spyOn(VToast, 'MSuccess').mockReturnValue('ok'),
+      VActionErrorToast: vi.spyOn(VToast, 'MFromActionError').mockReturnValue(null),
     };
   }
 
@@ -78,14 +82,15 @@ describe('CUserFacade', () => {
     expect((await VUpdate).roles).toEqual(['admin', 'organizer']);
   });
 
-  it('deletes a user', async () => {
-    const { VUsers, VHttp } = FSetup();
+  it('deletes a user and shows a success toast', async () => {
+    const { VUsers, VHttp, VSuccessToast } = FSetup();
     const VDelete = firstValueFrom(VUsers.MDelete(VUserId), { defaultValue: undefined });
     VHttp.expectOne({ method: 'DELETE', url: VUserUrl }).flush(null, {
       status: 204,
       statusText: 'No Content',
     });
     await VDelete;
+    expect(VSuccessToast).toHaveBeenCalledExactlyOnceWith('User deleted.');
   });
 
   it('saves the fields alone when the roles stay the same', async () => {
@@ -98,8 +103,8 @@ describe('CUserFacade', () => {
     expect((await VSave).name).toBe('João S.');
   });
 
-  it('saves the fields, then the roles, and emits the user as it ends up', async () => {
-    const { VUsers, VHttp } = FSetup();
+  it('saves the fields, then the roles, and emits the user as it ends up with a single toast', async () => {
+    const { VUsers, VHttp, VSuccessToast } = FSetup();
     const VSave = firstValueFrom(
       VUsers.MUpdateWithRoles(VUserId, { name: 'João S.', email: VUserMock.email }, ['admin']),
     );
@@ -108,6 +113,7 @@ describe('CUserFacade', () => {
     expect(VRolesRequest.request.body).toEqual({ roles: ['admin'] });
     VRolesRequest.flush({ ...VUserMock, name: 'João S.', roles: ['admin'] });
     expect(await VSave).toEqual({ ...VUserMock, name: 'João S.', roles: ['admin'] });
+    expect(VSuccessToast).toHaveBeenCalledExactlyOnceWith('User updated.');
   });
 
   it("doesn't change the roles when saving the fields fails", async () => {

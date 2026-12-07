@@ -20,6 +20,7 @@ import { IAppError } from '../../core/interfaces/common/app-error';
 import { TRole } from '../../core/interfaces/user/role';
 import { IUser } from '../../core/interfaces/user/user';
 import { CAuthFacade } from '../../core/services/auth-facade';
+import { CToastService } from '../../core/services/toast-service';
 import { CUserFacade } from '../../core/services/user-facade';
 import { CRolePicker } from '../../features/user-form/components/role-picker/role-picker';
 import {
@@ -53,6 +54,7 @@ const VApiFields: TUserDraftField[] = ['name', 'email', 'password', 'roles'];
 export class CUserForm implements IHasUnsavedChanges {
   private readonly VUserFacade = inject(CUserFacade);
   private readonly VAuth = inject(CAuthFacade);
+  private readonly VToast = inject(CToastService);
   private readonly VRouter = inject(Router);
   private readonly VDestroyRef = inject(DestroyRef);
 
@@ -125,6 +127,7 @@ export class CUserForm implements IHasUnsavedChanges {
         if (this.VIsSelf()) {
           // The API ended every session of the edited user, this one included.
           this.VAuth.MClearSession();
+          this.VToast.MInfo('Please log in again with your updated details.');
           void this.VRouter.navigateByUrl(VLoginPath);
         } else {
           void this.VRouter.navigateByUrl(this.VUsersPath);

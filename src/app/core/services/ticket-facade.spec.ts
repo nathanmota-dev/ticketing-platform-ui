@@ -8,6 +8,7 @@ import { IGenerateTicketsRequest } from '../interfaces/ticket/generate-tickets-r
 import { ISeatTicket } from '../interfaces/ticket/seat-ticket';
 import { ITicketBatch } from '../interfaces/ticket/ticket-batch';
 import { CTicketFacade } from './ticket-facade';
+import { CToastService } from './toast-service';
 
 const VEventId = '6f1c2a40-0000-4000-8000-000000000020';
 const VSectionId = '6f1c2a40-0000-4000-8000-000000000011';
@@ -17,9 +18,11 @@ describe('CTicketFacade', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
+    const VToast = TestBed.inject(CToastService);
     return {
       VTickets: TestBed.inject(CTicketFacade),
       VHttp: TestBed.inject(HttpTestingController),
+      VSuccessToast: vi.spyOn(VToast, 'MSuccess').mockReturnValue('ok'),
     };
   }
 
@@ -99,8 +102,8 @@ describe('CTicketFacade', () => {
     VHttp.verify();
   });
 
-  it('adds one batch to one section and returns it', async () => {
-    const { VTickets, VHttp } = FSetup();
+  it('adds one batch to one section, returns it, and shows a single toast', async () => {
+    const { VTickets, VHttp, VSuccessToast } = FSetup();
     const VBatch: ITicketBatch = {
       id: 'b2',
       sectionId: VSectionId,
@@ -123,6 +126,7 @@ describe('CTicketFacade', () => {
     VRequest.flush([VBatch], { status: 201, statusText: 'Created' });
 
     expect(await VAdd).toEqual(VBatch);
+    expect(VSuccessToast).toHaveBeenCalledExactlyOnceWith('Ticket batch created.');
     VHttp.verify();
   });
 });
