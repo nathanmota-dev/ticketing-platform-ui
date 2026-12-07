@@ -9,6 +9,11 @@ import { CInput } from './input';
 class CInputHost {
   readonly VValue = signal('');
   readonly VError = signal('');
+  VBlurCount = 0;
+
+  MOnBlur(): void {
+    this.VBlurCount++;
+  }
 }
 
 describe('CInput', () => {
@@ -67,5 +72,15 @@ describe('CInput', () => {
     expect(VElement.querySelector('#venue-name-error')?.textContent?.trim()).toBe(
       'Enter the venue name.',
     );
+    expect(VElement.querySelector('#newsletter-email-error')?.textContent?.trim()).toBe(
+      'Enter the venue name.',
+    );
+  });
+
+  it('emits blurred when the native input loses focus', async () => {
+    const { VFixture, VFormInput } = await FSetup();
+    VFormInput.dispatchEvent(new Event('blur'));
+    await VFixture.whenStable();
+    expect(VFixture.componentInstance.VBlurCount).toBe(1);
   });
 });

@@ -25,11 +25,13 @@ src/app/
 │   ├── guards/              ← route guards (auth, guest, role, unsaved changes)
 │   ├── interceptors/        ← HTTP interceptors
 │   ├── interfaces/<domain>/ ← API contracts: requests, responses, enums of the backend
+│   ├── schemas/             ← Zod validation helpers and app-wide schemas (common primitives, uploads, footer)
 │   ├── services/            ← two per domain: <domain>-http-service (HTTP only) + <domain>-facade (logic)
 │   └── utils/               ← pure helper functions not tied to one domain
 ├── shared/                  ← reused by two or more features, but not app-wide
 │   ├── components/
 │   ├── contracts/
+│   ├── schemas/             ← Zod schemas shared by two or more pages (e.g. auth forms)
 │   └── services/
 ├── views/                   ← one folder per routed page + one *.routes.ts per flow
 │   ├── consumer.routes.ts
@@ -41,6 +43,7 @@ src/app/
     └── <page>/              ← everything a page needs besides the page itself
         ├── components/
         ├── models/
+        ├── schemas/         ← Zod schemas used only by this page
         └── mocks/
 ```
 
@@ -107,6 +110,7 @@ Pick the folder by who uses the component:
 - **Interceptor** → `core/interceptors/<name>-interceptor.ts`, a functional interceptor with a `.spec.ts`, registered in `app.config.ts` in the right order.
 - **API error message** → add the code to `TApiErrorCode` in `core/interfaces/common/api-error.ts` and its message to `core/erros/error-messages.ts`. Resolve messages through `error-message-resolver.ts`; do not write error text in views.
 - **Helper function** used by more than one domain → `core/utils/<topic>-utils.ts`, with a `.spec.ts`. A helper used by one component stays after that component's class.
+- **Validation schema (Zod)** → always inside a `schemas/` folder chosen by scope: `core/schemas/` for validation helpers and app-wide schemas, `shared/schemas/` for schemas used by two or more pages, and `features/<page>/schemas/` for single-page forms. Keep schema files framework-agnostic (no Angular imports in schema definitions) with a `.spec.ts` next to them.
 
 ## Before you create a file
 

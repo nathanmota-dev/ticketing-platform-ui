@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 
 let VNextTextareaId = 0;
 
@@ -17,10 +17,15 @@ export class CTextarea {
   readonly VMaxLength = input<number | null>(null, { alias: 'maxLength' });
   /** Error shown below the box. Empty means valid. */
   readonly VError = input('', { alias: 'error' });
+  readonly VBlurred = output<void>({ alias: 'blurred' });
 
   protected readonly VErrorId = computed(() => `${this.VTextareaId()}-error`);
 
   MOnInput(VEvent: Event): void {
     this.VValue.set((VEvent.target as HTMLTextAreaElement).value);
+  }
+
+  MOnBlur(): void {
+    this.VBlurred.emit();
   }
 }

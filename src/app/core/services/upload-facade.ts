@@ -2,7 +2,8 @@ import { inject, Injectable } from '@angular/core';
 import { defer, map, Observable, switchMap, throwError } from 'rxjs';
 import { VErrorMessages } from '../erros/error-messages';
 import { IAppError } from '../interfaces/common/app-error';
-import { TUploadContentType, VUploadPolicy } from '../interfaces/upload/upload-policy';
+import { TUploadContentType } from '../interfaces/upload/upload-policy';
+import { VUploadFileSchema } from '../schemas/common-schemas';
 import { CUploadHttpService } from './upload-http-service';
 
 /** Field of `IAppError.errors` that holds why a file was refused before reaching the API. */
@@ -41,13 +42,8 @@ export class CUploadFacade {
 
 /** Why the API would refuse the file, or `null` when it is accepted. */
 export function FGetFileProblem(VFile: File): string | null {
-  if (!(VUploadPolicy.AcceptedTypes as readonly string[]).includes(VFile.type)) {
-    return 'The file must be a JPEG, PNG or WebP image.';
-  }
-  if (VFile.size < 1 || VFile.size > VUploadPolicy.MaxBytes) {
-    return 'The file must have between 1 byte and 10 MB.';
-  }
-  return null;
+  const VResult = VUploadFileSchema.safeParse({ type: VFile.type, size: VFile.size });
+  return VResult.success ? null : (VResult.error.issues[0]?.message ?? null);
 }
 
 function FInvalidFileError(VProblem: string): IAppError {

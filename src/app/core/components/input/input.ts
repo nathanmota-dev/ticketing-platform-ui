@@ -5,6 +5,7 @@ import {
   computed,
   input,
   model,
+  output,
 } from '@angular/core';
 
 /**
@@ -30,15 +31,21 @@ export class CInput {
   readonly VInputId = input(`app-input-${++VNextInputId}`, { alias: 'inputId' });
   readonly VAutocomplete = input<string | undefined>(undefined, { alias: 'autocomplete' });
   readonly VRequired = input(false, { alias: 'required', transform: booleanAttribute });
-  /** Error shown below the box (`form` and `field` variants). Empty means valid. */
+  /** Error shown below the box (`form`, `field`, and `outlined` variants). Empty means valid. */
   readonly VError = input('', { alias: 'error' });
+  readonly VBlurred = output<void>({ alias: 'blurred' });
 
   protected readonly VErrorId = computed(() => `${this.VInputId()}-error`);
   protected readonly VLabelAbove = computed(
     () => this.VVariant() === 'form' || this.VVariant() === 'field',
   );
+  protected readonly VShowError = computed(() => this.VVariant() !== 'plain' && Boolean(this.VError()));
 
   MOnInput(VEvent: Event): void {
     this.VValue.set((VEvent.target as HTMLInputElement).value);
+  }
+
+  MOnBlur(): void {
+    this.VBlurred.emit();
   }
 }

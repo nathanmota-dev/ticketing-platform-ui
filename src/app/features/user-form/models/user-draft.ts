@@ -2,7 +2,10 @@ import { ICreateUserRequest } from '../../../core/interfaces/user/create-user-re
 import { TRole } from '../../../core/interfaces/user/role';
 import { IUpdateUserRequest } from '../../../core/interfaces/user/update-user-request';
 import { IUser } from '../../../core/interfaces/user/user';
+import { VAccountLimits } from '../../../core/schemas/common-schemas';
+import { FValidateSchema, TFieldErrors } from '../../../core/schemas/zod-validation';
 import { VRoleDisplays } from '../../users/models/role-display';
+import { FCreateUserSchema } from '../schemas/user-schema';
 
 /** `create` needs a password; `edit` keeps the current one when the field is left empty. */
 export type TUserFormMode = 'create' | 'edit';
@@ -16,17 +19,10 @@ export interface IUserDraft {
 }
 
 export type TUserDraftField = keyof IUserDraft;
-export type TUserFormErrors = Partial<Record<TUserDraftField, string>>;
+export type TUserFormErrors = TFieldErrors<TUserDraftField>;
 
 /** Limits of `CreateUserRequest` and `UpdateUserRequest` in the API. */
-export const VUserLimits = {
-  NameMax: 100,
-  EmailMax: 254,
-  PasswordMin: 8,
-  PasswordMax: 72,
-} as const;
-
-const VEmailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const VUserLimits = VAccountLimits;
 
 export function FEmptyUserDraft(): IUserDraft {
   return { name: '', email: '', password: '', roles: ['customer'] };
@@ -38,40 +34,7 @@ export function FUserDraftFrom(VUser: IUser): IUserDraft {
 
 /** One message per invalid field; an empty object means the draft can be sent. */
 export function FValidateUser(VDraft: IUserDraft, VMode: TUserFormMode): TUserFormErrors {
-  const VErrors: TUserFormErrors = {};
-  const VName = VDraft.name.trim();
-  const VEmail = VDraft.email.trim();
-
-  if (!VName) {
-    VErrors.name = 'Enter the name.';
-  } else if (VName.length > VUserLimits.NameMax) {
-    VErrors.name = `Use at most ${VUserLimits.NameMax} characters.`;
-  }
-
-  if (!VEmail) {
-    VErrors.email = 'Enter the email.';
-  } else if (VEmail.length > VUserLimits.EmailMax) {
-    VErrors.email = `Use at most ${VUserLimits.EmailMax} characters.`;
-  } else if (!VEmailPattern.test(VEmail)) {
-    VErrors.email = 'Enter a valid email.';
-  }
-
-  if (!VDraft.password) {
-    if (VMode === 'create') {
-      VErrors.password = 'Enter a password.';
-    }
-  } else if (
-    VDraft.password.length < VUserLimits.PasswordMin ||
-    VDraft.password.length > VUserLimits.PasswordMax
-  ) {
-    VErrors.password = `Use ${VUserLimits.PasswordMin} to ${VUserLimits.PasswordMax} characters.`;
-  }
-
-  if (VDraft.roles.length === 0) {
-    VErrors.roles = 'Choose at least one role.';
-  }
-
-  return VErrors;
+  return FValidateSchema<TUserDraftField>(FCreateUserSchema(VMode), VDraft);
 }
 
 export function FToCreateRequest(VDraft: IUserDraft): ICreateUserRequest {

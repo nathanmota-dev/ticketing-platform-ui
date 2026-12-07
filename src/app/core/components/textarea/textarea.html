@@ -11,6 +11,7 @@
     [attr.aria-describedby]="VError() ? VErrorId() : null"
     [value]="VValue()"
     (input)="MOnInput($event)"
+    (blur)="MOnBlur()"
   ></textarea>
   @if (VError()) {
     <p class="text-sm text-danger" [id]="VErrorId()">{{ VError() }}</p>

@@ -9,5 +9,7 @@
   autocomplete="email"
   required
   [error]="VError()"
+  (blurred)="MOnBlur()"
 />
 <app-input label="Venue name" variant="field" inputId="venue-name" [error]="VError()" />
+<app-input placeholder="Newsletter" variant="outlined" inputId="newsletter-email" [error]="VError()" />

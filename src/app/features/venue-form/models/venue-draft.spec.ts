@@ -102,7 +102,12 @@ describe('venue draft', () => {
     expect(VErrors.sections[VTwin.key]).toEqual({
       name: 'Another section already uses this name.',
     });
-    expect(VErrors.sections[VSeats.key]).toEqual({ rows: 'Row labels must be different.' });
+    expect(VErrors.sections[VSeats.key]).toEqual({
+      rows: 'Row labels must be different.',
+      rowErrors: {
+        [VSeats.rows[1].key]: { label: 'Duplicate row label.' },
+      },
+    });
   });
 
   it('lists the sections created, changed and removed while editing', () => {
