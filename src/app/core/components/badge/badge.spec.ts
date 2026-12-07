@@ -19,6 +19,7 @@ describe('CBadge', () => {
   it.each([
     ['glass', 'bg-white/15'],
     ['success', 'bg-success-100'],
+    ['warning', 'bg-warning-100'],
     ['danger', 'bg-danger-100'],
     ['outline', 'border-line'],
   ] as const)('uses the %s style', async (VVariant, VClass) => {

@@ -13,7 +13,7 @@ const VMeta = preview.type<{ args: IBadgeStoryArgs }>().meta({
   argTypes: {
     variant: {
       control: 'inline-radio',
-      options: ['primary', 'glass', 'success', 'danger', 'outline'],
+      options: ['primary', 'glass', 'success', 'warning', 'danger', 'outline'],
     },
   },
   args: { label: 'Concert', variant: 'primary' },
@@ -32,6 +32,11 @@ export const VFeatured = VMeta.story({
 export const VPublished = VMeta.story({
   name: 'Status · Published',
   args: { label: 'Published', variant: 'success' },
+});
+
+export const VPending = VMeta.story({
+  name: 'Status · Pending',
+  args: { label: 'Pending', variant: 'warning' },
 });
 
 export const VDraft = VMeta.story({
