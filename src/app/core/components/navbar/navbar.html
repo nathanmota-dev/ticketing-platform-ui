@@ -1,9 +1,9 @@
 <header
-  class="mx-auto grid w-full max-w-[1232px] grid-cols-[auto_1fr] items-center gap-y-6 font-sans lg:h-10 lg:grid-cols-3"
+  class="mx-auto grid w-full max-w-[1232px] grid-cols-[auto_1fr] items-center gap-y-4 font-sans sm:gap-y-5 lg:h-10 lg:grid-cols-3 lg:gap-y-6"
 >
   <nav
     aria-label="Main"
-    class="order-last col-span-2 flex items-center gap-6 lg:order-none lg:col-span-1 lg:gap-8"
+    class="order-last col-span-2 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-3 sm:gap-x-6 lg:order-none lg:col-span-1 lg:flex-nowrap lg:gap-8 lg:border-t-0 lg:pt-0"
     [class.max-lg:hidden]="VVariant() === 'admin'"
   >
     @if (VVariant() === 'organizer') {
@@ -11,7 +11,7 @@
         routerLink="/organizer/events"
         routerLinkActive="underline decoration-ink decoration-1 underline-offset-8"
         ariaCurrentWhenActive="page"
-        class="text-base font-medium text-ink hover:text-primary"
+        class="text-sm font-medium whitespace-nowrap text-ink hover:text-primary sm:text-base"
       >
         My Events
       </a>
@@ -19,7 +19,7 @@
         routerLink="/organizer/venues"
         routerLinkActive="underline decoration-ink decoration-1 underline-offset-8"
         ariaCurrentWhenActive="page"
-        class="text-base font-medium text-ink hover:text-primary"
+        class="text-sm font-medium whitespace-nowrap text-ink hover:text-primary sm:text-base"
       >
         Venues
       </a>
@@ -29,7 +29,7 @@
         routerLinkActive="underline decoration-ink decoration-1 underline-offset-8"
         ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="{ exact: true }"
-        class="text-base font-medium text-ink hover:text-primary"
+        class="text-sm font-medium whitespace-nowrap text-ink hover:text-primary sm:text-base"
       >
         Events
       </a>
@@ -37,7 +37,7 @@
         routerLink="/my-bookings"
         routerLinkActive="underline decoration-ink decoration-1 underline-offset-8"
         ariaCurrentWhenActive="page"
-        class="text-base font-medium text-ink hover:text-primary"
+        class="text-sm font-medium whitespace-nowrap text-ink hover:text-primary sm:text-base"
       >
         My Bookings
       </a>
@@ -45,7 +45,7 @@
         routerLink="/create-event"
         routerLinkActive="underline decoration-ink decoration-1 underline-offset-8"
         ariaCurrentWhenActive="page"
-        class="text-base font-medium text-ink hover:text-primary"
+        class="text-sm font-medium whitespace-nowrap text-ink hover:text-primary sm:text-base"
       >
         Create Event
       </a>
@@ -53,12 +53,12 @@
   </nav>
 
   <a routerLink="/" class="lg:justify-self-center" aria-label="Ticketer home">
-    <img class="w-28 sm:w-52" src="images/logo.svg" alt="Ticketer" width="208" height="40" />
+    <img class="w-32 sm:w-44 lg:w-52" src="images/logo.svg" alt="Ticketer" width="208" height="40" />
   </a>
 
   <div class="flex items-center gap-2 justify-self-end sm:gap-6">
     @if (VVariant() !== 'consumer') {
-      <button app-button variant="outline" (click)="VAccount.emit()">
+      <button app-button variant="outline" class="max-sm:h-9 max-sm:px-3.5" (click)="VAccount.emit()">
         <svg
           class="size-4 max-sm:hidden"
           viewBox="0 0 24 24"
@@ -76,7 +76,7 @@
       </button>
     } @else {
       @if (VAuthenticated()) {
-        <button app-button variant="outline" (click)="VAccount.emit()">
+        <button app-button variant="outline" class="max-sm:h-9 max-sm:px-3.5" (click)="VAccount.emit()">
           <svg
             class="size-4 max-sm:hidden"
             viewBox="0 0 24 24"
@@ -93,7 +93,7 @@
           My Account
         </button>
       } @else {
-        <button app-button (click)="VLogin.emit()">
+        <button app-button class="max-sm:h-9 max-sm:px-3.5" (click)="VLogin.emit()">
           <svg
             class="size-4 max-sm:hidden"
             viewBox="0 0 24 24"

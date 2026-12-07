@@ -124,11 +124,11 @@
         </aside>
       </form>
     } @else {
-      <div class="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-6">
-        <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div class="flex min-w-0 items-center gap-4">
+      <div class="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-4 sm:p-6">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <div class="flex min-w-0 items-center gap-3.5 sm:gap-4">
             <span
-              class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-100 text-2xl font-semibold text-primary"
+              class="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xl font-semibold text-primary sm:size-16 sm:text-2xl"
               aria-hidden="true"
             >
               {{ VInitial() }}
@@ -142,6 +142,7 @@
             <button
               app-button
               type="button"
+              class="flex-1 sm:flex-initial"
               [disabled]="VLoggingOut()"
               (click)="MStartEdit()"
             >
@@ -151,6 +152,7 @@
               app-button
               type="button"
               variant="outline"
+              class="flex-1 sm:flex-initial"
               [loading]="VLoggingOut()"
               (click)="MLogout()"
             >

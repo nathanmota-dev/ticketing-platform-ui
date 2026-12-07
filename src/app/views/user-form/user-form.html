@@ -17,7 +17,7 @@
     <app-form-skeleton label="Loading the user…" [cards]="2" />
   } @else if (VLoadError()) {
     <div
-      class="flex items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
+      class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
       role="alert"
     >
       <p class="text-sm text-danger">{{ VLoadError() }}</p>

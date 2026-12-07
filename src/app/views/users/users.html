@@ -1,12 +1,12 @@
 <section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
-  <header class="flex flex-wrap items-center justify-between gap-6">
+  <header class="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6">
     <div class="flex flex-col gap-1">
       <h1 class="text-2xl font-medium text-ink">Users</h1>
       <p class="text-sm text-muted-foreground">
         Everyone with an account, and the roles that set what they can do.
       </p>
     </div>
-    <button app-button (click)="MNewUser()">
+    <button app-button class="w-full sm:w-auto" (click)="MNewUser()">
       <svg
         class="size-4"
         viewBox="0 0 24 24"
@@ -52,7 +52,7 @@
 
   @if (VError()) {
     <div
-      class="flex items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
+      class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
       role="alert"
     >
       <p class="text-sm text-danger">{{ VError() }}</p>
@@ -63,7 +63,7 @@
   } @else if (VUsers.value(); as VResult) {
     @if (VResult.items.length === 0) {
       <div
-        class="flex flex-col items-center gap-4 rounded-2xl border border-line py-16 text-center"
+        class="flex flex-col items-center gap-4 rounded-2xl border border-line px-6 py-16 text-center"
       >
         @if (VSearch().trim()) {
           <p class="text-base font-medium text-ink" aria-live="polite">

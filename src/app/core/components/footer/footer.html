@@ -1,92 +1,87 @@
 <footer class="w-full border-t border-line font-sans text-ink">
-  <div class="mx-auto flex w-full max-w-[1232px] flex-col gap-12 py-12">
-    <div class="flex flex-col gap-12">
-      <a routerLink="/" class="self-start" aria-label="Ticketer home">
-        <img src="images/logo.svg" alt="Ticketer" width="208" height="40" />
-      </a>
+  <div class="px-4 sm:px-6">
+    <div class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 py-8 sm:gap-10 sm:py-10 lg:gap-12 lg:py-12">
+      <div class="flex flex-col gap-8 lg:gap-12">
+        <a routerLink="/" class="self-start" aria-label="Ticketer home">
+          <img
+            class="w-36 sm:w-44 lg:w-52"
+            src="images/logo.svg"
+            alt="Ticketer"
+            width="208"
+            height="40"
+          />
+        </a>
 
-      <div class="flex justify-between gap-28">
-        <div class="flex flex-1 flex-col gap-14">
-          <section class="flex flex-col gap-4">
-            <h2 class="text-2xl font-medium">Who we are?</h2>
-            <p class="max-w-sm text-sm">
-              Ticketer is a global ticketing platform for live experiences that allows anyone to
-              create, share, find and attend events that fuel their passions and enrich their lives.
-            </p>
-          </section>
-          <section class="flex flex-col gap-4">
-            <h2 class="text-xl font-medium">Contact</h2>
-            <a href="mailto:ticketercontacts@gmail.com" class="text-base hover:text-primary">
-              Ticketercontacts&#64;gmail.com
-            </a>
-          </section>
-        </div>
+        <div class="flex flex-col justify-between gap-10 lg:flex-row lg:gap-28">
+          <div class="flex flex-1 flex-col gap-8 lg:gap-14">
+            <section class="flex flex-col gap-3 lg:gap-4">
+              <h2 class="text-xl font-medium lg:text-2xl">Who we are?</h2>
+              <p class="max-w-sm text-sm">
+                Ticketer is a global ticketing platform for live experiences that allows anyone to
+                create, share, find and attend events that fuel their passions and enrich their lives.
+              </p>
+            </section>
+            <section class="flex flex-col gap-2 lg:gap-4">
+              <h2 class="text-lg font-medium lg:text-xl">Contact</h2>
+              <a
+                href="mailto:ticketercontacts@gmail.com"
+                class="text-sm break-all hover:text-primary sm:text-base"
+              >
+                Ticketercontacts&#64;gmail.com
+              </a>
+            </section>
+          </div>
 
-        <div class="flex flex-1 justify-between gap-20">
-          <nav aria-labelledby="footer-ticketer" class="flex flex-col gap-4">
-            <h2 id="footer-ticketer" class="text-2xl font-medium">TICKETER</h2>
-            <a routerLink="/about" class="text-sm hover:text-primary">About Us</a>
-            <a routerLink="/contact" class="text-sm hover:text-primary">Contact Us</a>
-            <a routerLink="/faq" class="text-sm hover:text-primary">FAQs</a>
-          </nav>
-          <nav aria-labelledby="footer-help" class="flex flex-col gap-4">
-            <h2 id="footer-help" class="text-2xl font-medium">Help</h2>
-            <a routerLink="/help/concert-ticketing" class="text-sm hover:text-primary">
-              Concert Ticketing
-            </a>
-            <a routerLink="/help/account-support" class="text-sm hover:text-primary">
-              Account Support
-            </a>
-            <a routerLink="/terms" class="text-sm hover:text-primary">Terms & Conditions</a>
-          </nav>
-          <nav aria-labelledby="footer-legal" class="flex flex-col gap-4">
-            <h2 id="footer-legal" class="text-2xl font-medium">Legal</h2>
-            <a routerLink="/terms" class="text-sm hover:text-primary">Terms of Use</a>
-            <a routerLink="/acceptable-use" class="text-sm hover:text-primary">Acceptable Use</a>
-            <a routerLink="/privacy" class="text-sm hover:text-primary">Privacy Policy</a>
-          </nav>
+          <div
+            class="grid flex-1 grid-cols-2 gap-8 sm:grid-cols-3 lg:flex lg:justify-between lg:gap-20"
+          >
+            <nav aria-labelledby="footer-ticketer" class="flex flex-col gap-3 lg:gap-4">
+              <h2 id="footer-ticketer" class="text-lg font-medium lg:text-2xl">TICKETER</h2>
+              <a routerLink="/about" class="text-sm hover:text-primary">About Us</a>
+              <a routerLink="/contact" class="text-sm hover:text-primary">Contact Us</a>
+              <a routerLink="/faq" class="text-sm hover:text-primary">FAQs</a>
+            </nav>
+            <nav aria-labelledby="footer-help" class="flex flex-col gap-3 lg:gap-4">
+              <h2 id="footer-help" class="text-lg font-medium lg:text-2xl">Help</h2>
+              <a routerLink="/help/concert-ticketing" class="text-sm hover:text-primary">
+                Concert Ticketing
+              </a>
+              <a routerLink="/help/account-support" class="text-sm hover:text-primary">
+                Account Support
+              </a>
+              <a routerLink="/terms" class="text-sm hover:text-primary">Terms & Conditions</a>
+            </nav>
+            <nav aria-labelledby="footer-legal" class="flex flex-col gap-3 lg:gap-4">
+              <h2 id="footer-legal" class="text-lg font-medium lg:text-2xl">Legal</h2>
+              <a routerLink="/terms" class="text-sm hover:text-primary">Terms of Use</a>
+              <a routerLink="/acceptable-use" class="text-sm hover:text-primary">Acceptable Use</a>
+              <a routerLink="/privacy" class="text-sm hover:text-primary">Privacy Policy</a>
+            </nav>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="flex items-center gap-28 border-y border-divider py-14">
-      <p class="flex-1 text-2xl font-medium text-muted-foreground">
-        Join our mailing list to stay in the loop with our newest events and concerts.
-      </p>
-      <form class="flex-1" novalidate (submit)="MOnSubscribe($event)">
-        <app-input
-          type="email"
-          name="email"
-          inputId="footer-newsletter-email"
-          placeholder="Enter your email"
-          variant="outlined"
-          [value]="VEmail()"
-          [error]="VEmailError()"
-          (valueChange)="MSetEmail($event)"
-          (blurred)="MBlur()"
-        >
-          <svg
-            inputIcon
-            class="size-5 shrink-0 text-ink"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <rect width="20" height="16" x="2" y="4" rx="2" />
-            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-          </svg>
-          <button
-            inputSuffix
-            type="submit"
-            class="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink transition-colors duration-150 hover:bg-primary-100 focus-visible:outline-2 focus-visible:outline-primary"
-            aria-label="Subscribe"
+      <div
+        class="flex flex-col gap-6 border-y border-divider py-8 sm:py-10 lg:flex-row lg:items-center lg:gap-28 lg:py-14"
+      >
+        <p class="flex-1 text-lg font-medium text-muted-foreground sm:text-xl lg:text-2xl">
+          Join our mailing list to stay in the loop with our newest events and concerts.
+        </p>
+        <form class="w-full lg:flex-1" novalidate (submit)="MOnSubscribe($event)">
+          <app-input
+            type="email"
+            name="email"
+            inputId="footer-newsletter-email"
+            placeholder="Enter your email"
+            variant="outlined"
+            [value]="VEmail()"
+            [error]="VEmailError()"
+            (valueChange)="MSetEmail($event)"
+            (blurred)="MBlur()"
           >
             <svg
-              class="size-5"
+              inputIcon
+              class="size-5 shrink-0 text-ink"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -95,36 +90,76 @@
               stroke-linejoin="round"
               aria-hidden="true"
             >
-              <path d="M5 12h14M12 5l7 7-7 7" />
+              <rect width="20" height="16" x="2" y="4" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
             </svg>
-          </button>
-        </app-input>
-      </form>
-    </div>
+            <button
+              inputSuffix
+              type="submit"
+              class="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink transition-colors duration-150 hover:bg-primary-100 focus-visible:outline-2 focus-visible:outline-primary"
+              aria-label="Subscribe"
+            >
+              <svg
+                class="size-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+          </app-input>
+        </form>
+      </div>
 
-    <div class="flex items-center justify-between">
-      <p class="text-base text-muted-foreground">&copy; 2024 Not Fulltime Pvt. Ltd.</p>
-      <nav aria-label="Policies" class="flex items-center gap-8">
-        <a routerLink="/terms" class="text-base font-medium hover:text-primary">Terms</a>
-        <a routerLink="/privacy" class="text-base font-medium hover:text-primary">Privacy</a>
-        <a routerLink="/cookies" class="text-base font-medium hover:text-primary">Cookies</a>
-      </nav>
-      <div class="flex items-center gap-6">
-        <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter">
-          <img src="images/social-twitter.svg" alt="" width="24" height="24" />
-        </a>
-        <a href="https://telegram.org" target="_blank" rel="noopener" aria-label="Telegram">
-          <img src="images/social-telegram.svg" alt="" width="24" height="24" />
-        </a>
-        <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">
-          <img src="images/social-facebook.svg" alt="" width="24" height="24" />
-        </a>
+      <div
+        class="flex flex-col items-center gap-6 text-center md:flex-row md:justify-between md:text-left"
+      >
+        <p class="text-sm text-muted-foreground lg:text-base">&copy; 2024 Not Fulltime Pvt. Ltd.</p>
+        <nav aria-label="Policies" class="flex flex-wrap items-center justify-center gap-6 lg:gap-8">
+          <a routerLink="/terms" class="text-sm font-medium hover:text-primary lg:text-base">
+            Terms
+          </a>
+          <a routerLink="/privacy" class="text-sm font-medium hover:text-primary lg:text-base">
+            Privacy
+          </a>
+          <a routerLink="/cookies" class="text-sm font-medium hover:text-primary lg:text-base">
+            Cookies
+          </a>
+        </nav>
+        <div class="flex items-center gap-6">
+          <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter">
+            <img src="images/social-twitter.svg" alt="" width="24" height="24" />
+          </a>
+          <a href="https://telegram.org" target="_blank" rel="noopener" aria-label="Telegram">
+            <img src="images/social-telegram.svg" alt="" width="24" height="24" />
+          </a>
+          <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">
+            <img src="images/social-facebook.svg" alt="" width="24" height="24" />
+          </a>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="flex justify-between" aria-hidden="true">
-    <img src="images/footer-bars.svg" alt="" width="211" height="90" />
-    <img src="images/footer-bars.svg" alt="" width="211" height="90" />
+  <div class="flex justify-between overflow-hidden" aria-hidden="true">
+    <img
+      class="h-auto w-28 sm:w-40 lg:w-[211px]"
+      src="images/footer-bars.svg"
+      alt=""
+      width="211"
+      height="90"
+    />
+    <img
+      class="h-auto w-28 sm:w-40 lg:w-[211px]"
+      src="images/footer-bars.svg"
+      alt=""
+      width="211"
+      height="90"
+    />
   </div>
 </footer>

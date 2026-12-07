@@ -1,5 +1,5 @@
 <div class="flex min-h-screen flex-col bg-surface">
-  <div class="px-6 pt-10 pb-14">
+  <div class="px-4 pt-5 pb-8 sm:px-6 sm:pt-8 sm:pb-10 lg:pt-10 lg:pb-14">
     <app-navbar
       [variant]="VNavbarVariant()"
       [authenticated]="VIsAuthenticated()"
@@ -8,24 +8,24 @@
     />
   </div>
   <main
-    class="flex-1 px-6"
+    class="flex-1 px-4 sm:px-6"
     [class]="
       VShowSidebar()
-        ? 'mx-auto flex w-full max-w-[1232px] flex-col gap-8 md:flex-row md:items-start'
+        ? 'mx-auto flex w-full max-w-[1232px] flex-col gap-6 lg:flex-row lg:items-start lg:gap-8'
         : VIsOrganizerAuth()
-          ? 'flex items-center pb-14'
+          ? 'flex items-center pb-10 sm:pb-14'
           : ''
     "
   >
     @if (VShowSidebar()) {
-      <app-sidebar class="md:shrink-0" ariaLabel="Admin" [sections]="VAdminNavigation" />
+      <app-sidebar class="lg:shrink-0" ariaLabel="Admin" [sections]="VAdminNavigation" />
     }
     <div class="min-w-0 flex-1">
       <router-outlet />
     </div>
   </main>
   @if (!VIsOrganizerAuth()) {
-    <app-footer class="mt-20" />
+    <app-footer class="mt-12 sm:mt-16 lg:mt-20" />
   }
 </div>
 <hlm-toaster />

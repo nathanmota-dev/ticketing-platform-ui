@@ -1,12 +1,12 @@
 <section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
-  <header class="flex items-center justify-between gap-6">
+  <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
     <div class="flex flex-col gap-1">
       <h1 class="text-2xl font-medium text-ink">My Events</h1>
       <p class="text-sm text-muted-foreground">Events you organize, drafts included.</p>
     </div>
 
-    <div class="flex items-center gap-4">
-      <div class="flex gap-2" role="group" aria-label="Filter by status">
+    <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:justify-end lg:gap-4">
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
         @for (VFilter of VFilters; track VFilter.label) {
           <button
             app-button
@@ -20,7 +20,7 @@
           </button>
         }
       </div>
-      <button app-button (click)="MNewEvent()">
+      <button app-button class="w-full sm:w-auto" (click)="MNewEvent()">
         <svg
           class="size-4"
           viewBox="0 0 24 24"
@@ -40,7 +40,7 @@
 
   @if (VError()) {
     <div
-      class="flex items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
+      class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
       role="alert"
     >
       <p class="text-sm text-danger">{{ VError() }}</p>
@@ -51,7 +51,7 @@
   } @else if (VEvents.value(); as VResult) {
     @if (VResult.items.length === 0) {
       <div
-        class="flex flex-col items-center gap-4 rounded-2xl border border-line py-16 text-center"
+        class="flex flex-col items-center gap-4 rounded-2xl border border-line px-6 py-16 text-center"
       >
         @if (VStatus()) {
           <p class="text-base font-medium text-ink">No events with this status.</p>

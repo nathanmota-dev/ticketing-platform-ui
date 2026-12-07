@@ -22,23 +22,23 @@
           class="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between"
           data-testid="selected-seat-item"
         >
-          <div class="flex items-center gap-4">
+          <div class="flex min-w-0 items-center gap-3 sm:gap-4">
             @if (VEvent().flyerUrl) {
               <img
-                class="h-20 w-28 shrink-0 rounded-xl object-cover"
+                class="h-16 w-22 shrink-0 rounded-xl object-cover sm:h-20 sm:w-28"
                 [src]="VEvent().flyerUrl"
                 [alt]="VEvent().name"
               />
             } @else {
               <div
-                class="flex h-20 w-28 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-600 to-ink px-2 text-center text-xs font-medium text-primary-200"
+                class="flex h-16 w-22 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-600 to-ink px-2 text-center text-xs font-medium text-primary-200 sm:h-20 sm:w-28"
               >
                 {{ VEvent().category }}
               </div>
             }
 
             <div class="flex min-w-0 flex-col gap-1">
-              <p class="truncate text-lg font-medium text-ink">{{ VEvent().name }}</p>
+              <p class="truncate text-base font-medium text-ink sm:text-lg">{{ VEvent().name }}</p>
               <p class="text-sm text-muted-foreground">
                 {{ VEvent().startsAt | date: 'MMMM d, EEE. hh:mm a' }} · {{ VSeat.sectionName }}
               </p>
@@ -65,23 +65,23 @@
           class="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between"
           data-testid="selected-ga-item"
         >
-          <div class="flex items-center gap-4">
+          <div class="flex min-w-0 items-center gap-3 sm:gap-4">
             @if (VEvent().flyerUrl) {
               <img
-                class="h-20 w-28 shrink-0 rounded-xl object-cover"
+                class="h-16 w-22 shrink-0 rounded-xl object-cover sm:h-20 sm:w-28"
                 [src]="VEvent().flyerUrl"
                 [alt]="VEvent().name"
               />
             } @else {
               <div
-                class="flex h-20 w-28 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-600 to-ink px-2 text-center text-xs font-medium text-primary-200"
+                class="flex h-16 w-22 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-600 to-ink px-2 text-center text-xs font-medium text-primary-200 sm:h-20 sm:w-28"
               >
                 {{ VEvent().category }}
               </div>
             }
 
             <div class="flex min-w-0 flex-col gap-1">
-              <p class="truncate text-lg font-medium text-ink">{{ VEvent().name }}</p>
+              <p class="truncate text-base font-medium text-ink sm:text-lg">{{ VEvent().name }}</p>
               <p class="text-sm text-muted-foreground">
                 {{ VEvent().startsAt | date: 'MMMM d, EEE. hh:mm a' }} · {{ VGa.sectionName }}
               </p>

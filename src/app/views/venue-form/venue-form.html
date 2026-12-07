@@ -20,7 +20,7 @@
       <p class="text-sm text-danger">{{ VLoadError() }}</p>
     </div>
   } @else {
-    <form class="flex items-start gap-8" novalidate (submit)="MSubmit($event)">
+    <form class="flex flex-col items-stretch gap-8 lg:flex-row lg:items-start" novalidate (submit)="MSubmit($event)">
       <fieldset class="flex min-w-0 flex-1 flex-col gap-6" [disabled]="VReadOnly()">
         <legend class="sr-only">{{ VTitle() }}</legend>
 
@@ -38,7 +38,7 @@
                 (blurred)="MBlurDetail(VField.field)"
               />
             }
-            <div class="grid grid-cols-[2fr_0.6fr_1fr] gap-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-[2fr_0.6fr_1fr]">
               @for (VField of VDetailsFields.slice(2); track VField.field) {
                 <app-input
                   variant="field"
@@ -97,7 +97,7 @@
         </app-card>
       </fieldset>
 
-      <aside class="flex w-[400px] shrink-0 flex-col gap-6">
+      <aside class="flex w-full shrink-0 flex-col gap-6 lg:w-[400px]">
         <app-venue-summary [sections]="VSections()">
           @if (VFormError()) {
             <p class="text-sm text-danger" role="alert">{{ VFormError() }}</p>

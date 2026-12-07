@@ -1,4 +1,4 @@
-<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-10 font-sans">
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-6 font-sans lg:gap-10">
   <app-booking-steps current="checkout" />
 
   @if (VLoadError()) {
@@ -109,33 +109,33 @@
       </div>
     }
 
-    <div class="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:items-start">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start lg:gap-12">
       <section class="flex flex-col gap-6" aria-labelledby="ticket-list-title">
-        <h2 id="ticket-list-title" class="text-2xl font-medium text-ink">Your Ticket List</h2>
+        <h2 id="ticket-list-title" class="text-xl font-medium text-ink sm:text-2xl">Your Ticket List</h2>
 
         <ul class="flex flex-col divide-y divide-line border-t border-b border-line">
           @for (VItem of VBookingValue.items; track VItem.ticketId) {
             <li
-              class="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between"
+              class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-5"
               data-testid="checkout-ticket-item"
             >
-              <div class="flex items-center gap-4">
+              <div class="flex min-w-0 items-center gap-3 sm:gap-4">
                 @if (VEventData()?.flyerUrl; as VFlyer) {
                   <img
-                    class="h-24 w-[120px] shrink-0 rounded-xl object-cover"
+                    class="h-18 w-24 shrink-0 rounded-xl object-cover sm:h-24 sm:w-[120px]"
                     [src]="VFlyer"
                     [alt]="VBookingValue.eventName"
                   />
                 } @else {
                   <div
-                    class="flex h-24 w-[120px] shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-600 to-ink px-2 text-center text-xs font-medium text-primary-200"
+                    class="flex h-18 w-24 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-600 to-ink px-2 text-center text-xs font-medium text-primary-200 sm:h-24 sm:w-[120px]"
                   >
                     {{ VEventData()?.category ?? 'Ticket' }}
                   </div>
                 }
 
                 <div class="flex min-w-0 flex-col gap-1">
-                  <p class="truncate text-lg font-medium text-ink">{{ VBookingValue.eventName }}</p>
+                  <p class="truncate text-base font-medium text-ink sm:text-lg">{{ VBookingValue.eventName }}</p>
                   <p class="text-sm text-muted-foreground">
                     {{ VBookingValue.eventStartsAt | date: 'MMMM d, EEE. hh:mm a' }}
                   </p>
@@ -149,7 +149,7 @@
                 </div>
               </div>
 
-              <p class="shrink-0 text-base font-medium text-ink tabular-nums">
+              <p class="shrink-0 self-end text-base font-medium text-ink tabular-nums sm:self-auto">
                 {{ VItem.price | currency: 'BRL' }}
               </p>
             </li>

@@ -1,4 +1,4 @@
-<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-6 font-sans lg:gap-8">
   <div class="flex flex-col gap-6">
     <app-back-link [link]="'/events/' + VEventId()" ariaLabel="Back to Event" />
     <app-booking-steps current="seat" />
@@ -30,13 +30,13 @@
 
       @if (VEventValue.flyerUrl) {
         <img
-          class="h-[200px] w-full rounded-3xl object-cover sm:h-[320px] lg:h-[380px]"
+          class="h-[190px] w-full rounded-2xl object-cover sm:h-[320px] sm:rounded-3xl lg:h-[380px]"
           [src]="VEventValue.flyerUrl"
           [alt]="VEventValue.name"
         />
       } @else {
         <div
-          class="flex h-[200px] w-full items-center justify-center rounded-3xl bg-linear-to-br from-primary-600 to-ink sm:h-[320px] lg:h-[380px]"
+          class="flex h-[190px] w-full items-center justify-center rounded-2xl bg-linear-to-br from-primary-600 to-ink sm:h-[320px] sm:rounded-3xl lg:h-[380px]"
         >
           <span class="text-lg font-medium text-primary-200">{{ VEventValue.category }}</span>
         </div>
@@ -71,14 +71,14 @@
     } @else {
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
         <span class="shrink-0 text-base font-medium text-ink sm:text-lg">Ticket Price:</span>
-        <div class="flex flex-wrap gap-3" role="tablist" aria-label="Event sections">
+        <div class="flex flex-wrap gap-2 sm:gap-3" role="tablist" aria-label="Event sections">
           @for (VSection of VSections(); track VSection.sectionId) {
             @let VIsActive = VActiveSection()?.sectionId === VSection.sectionId;
             @let VCount = VSelectedCountBySection()[VSection.sectionId] ?? 0;
             <button
               type="button"
               role="tab"
-              class="flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              class="flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-left text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
               [class]="
                 VIsActive
                   ? 'border-primary bg-primary-100 text-primary-600'

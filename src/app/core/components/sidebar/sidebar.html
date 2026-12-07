@@ -1,12 +1,12 @@
 <nav
-  class="flex gap-6 overflow-x-auto rounded-2xl border border-line bg-surface p-3 font-sans md:sticky md:top-6 md:w-56 md:flex-col md:gap-5 md:overflow-visible md:p-4"
+  class="flex items-center gap-4 overflow-x-auto rounded-2xl border border-line bg-surface p-3 font-sans lg:sticky lg:top-6 lg:w-56 lg:flex-col lg:items-stretch lg:gap-5 lg:overflow-visible lg:p-4"
   [attr.aria-label]="VAriaLabel()"
 >
   @for (VSection of VSections(); track $index) {
-    <div class="flex shrink-0 items-center gap-1 md:flex-col md:items-stretch">
+    <div class="flex shrink-0 items-center gap-1 lg:flex-col lg:items-stretch">
       @if (VSection.label) {
         <p
-          class="px-3 text-xs font-semibold tracking-wide whitespace-nowrap text-subtle uppercase md:pb-1"
+          class="px-2.5 text-xs font-semibold tracking-wide whitespace-nowrap text-subtle uppercase lg:px-3 lg:pb-1"
         >
           {{ VSection.label }}
         </p>

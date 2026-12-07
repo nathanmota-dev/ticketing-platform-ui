@@ -1,7 +1,7 @@
 <section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
   <header class="flex flex-col items-start gap-3">
     <app-back-link [link]="VBackPath()" [ariaLabel]="VBackLabel()" />
-    <div class="flex w-full items-center justify-between gap-6">
+    <div class="flex w-full flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
       <div class="flex flex-col gap-1">
         <h1 class="text-2xl font-medium text-ink">{{ VTitle() }}</h1>
         @if (!VLoadError()) {
@@ -27,14 +27,14 @@
     <app-form-skeleton label="Loading the event…" [cards]="3" />
   } @else if (VLoadError()) {
     <div
-      class="flex items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
+      class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
       role="alert"
     >
       <p class="text-sm text-danger">{{ VLoadError() }}</p>
       <button app-button variant="outline" size="sm" (click)="MCancel()">Back to My Events</button>
     </div>
   } @else {
-    <form class="flex items-start gap-8" novalidate (submit)="MSubmit($event)">
+    <form class="flex flex-col items-stretch gap-8 lg:flex-row lg:items-start" novalidate (submit)="MSubmit($event)">
       <fieldset class="flex min-w-0 flex-1 flex-col gap-6" [disabled]="VReadOnly()">
         <legend class="sr-only">{{ VTitle() }}</legend>
 
@@ -59,7 +59,7 @@
               (valueChange)="MSet('name', $event)"
               (blurred)="MBlur('name')"
             />
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <app-select
                 variant="field"
                 label="Category"
@@ -85,7 +85,7 @@
                 (blurred)="MBlur('venueId')"
               />
             </div>
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <app-date-picker
                 label="Starts at"
                 placeholder="Choose start date and time"
@@ -127,7 +127,7 @@
         </app-card>
       </fieldset>
 
-      <aside class="flex w-[400px] shrink-0 flex-col gap-4">
+      <aside class="flex w-full shrink-0 flex-col gap-4 lg:w-[400px]">
         <app-listing-preview
           [name]="VDraft().name"
           [startsAt]="VPreviewStartsAt()"

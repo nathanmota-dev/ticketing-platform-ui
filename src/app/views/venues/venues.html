@@ -1,12 +1,12 @@
 <section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
-  <header class="flex items-center justify-between gap-6">
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
     <div class="flex flex-col gap-1">
       <h1 class="text-2xl font-medium text-ink">Venues</h1>
       <p class="text-sm text-muted-foreground">
         Places where your events happen. Sections and seats are set here, once per venue.
       </p>
     </div>
-    <button app-button (click)="MNewVenue()">
+    <button app-button class="w-full shrink-0 sm:w-auto" (click)="MNewVenue()">
       <svg
         class="size-4"
         viewBox="0 0 24 24"
@@ -23,8 +23,8 @@
     </button>
   </header>
 
-  <div class="flex gap-4" role="search">
-    <div class="flex-3">
+  <div class="flex flex-col gap-4 sm:flex-row" role="search">
+    <div class="sm:flex-3">
       <app-input
         label="Search"
         placeholder="Venue name"
@@ -50,7 +50,7 @@
         </svg>
       </app-input>
     </div>
-    <div class="flex-1">
+    <div class="sm:flex-1">
       <app-input
         label="City"
         placeholder="All cities"
@@ -64,7 +64,7 @@
 
   @if (VError()) {
     <div
-      class="flex items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
+      class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
       role="alert"
     >
       <p class="text-sm text-danger">{{ VError() }}</p>
@@ -78,7 +78,7 @@
         No venue matches this search. Try another name or city.
       </p>
     } @else {
-      <ul class="grid grid-cols-3 gap-6" [attr.aria-busy]="VVenues.isLoading()">
+      <ul class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" [attr.aria-busy]="VVenues.isLoading()">
         @for (VVenue of VResult.items; track VVenue.id) {
           <li>
             <app-venue-card

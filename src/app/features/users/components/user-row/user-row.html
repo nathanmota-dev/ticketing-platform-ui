@@ -1,5 +1,5 @@
 <article
-  class="flex flex-col gap-4 border-b border-line py-5 font-sans md:flex-row md:items-center md:gap-6"
+  class="flex flex-col gap-4 border-b border-line py-5 font-sans lg:flex-row lg:items-center lg:gap-6"
 >
   <div class="flex min-w-0 flex-1 items-center gap-4">
     <span
@@ -19,18 +19,18 @@
     </div>
   </div>
 
-  <ul class="flex flex-wrap gap-2 md:w-60 md:shrink-0" aria-label="Roles">
+  <ul class="flex flex-wrap gap-2 lg:w-44 lg:shrink-0 xl:w-60" aria-label="Roles">
     @for (VRole of VRoles(); track VRole.role) {
       <li><app-badge [label]="VRole.label" [variant]="VRole.badge" /></li>
     }
   </ul>
 
-  <p class="text-sm whitespace-nowrap text-muted-foreground md:w-36 md:shrink-0">
+  <p class="text-sm whitespace-nowrap text-muted-foreground lg:w-32 lg:shrink-0 xl:w-36">
     Joined
     <time [attr.datetime]="VUser().createdAt">{{ VUser().createdAt | date: 'MMM d, y' }}</time>
   </p>
 
-  <div class="flex shrink-0 items-center gap-2 md:w-[124px] md:justify-end">
+  <div class="flex shrink-0 items-center gap-2 lg:w-[124px] lg:justify-end">
     <button
       app-button
       variant="outline"
@@ -61,7 +61,7 @@
         </svg>
       </button>
     } @else {
-      <span class="hidden size-9 md:block" aria-hidden="true"></span>
+      <span class="hidden size-9 lg:block" aria-hidden="true"></span>
     }
   </div>
 </article>

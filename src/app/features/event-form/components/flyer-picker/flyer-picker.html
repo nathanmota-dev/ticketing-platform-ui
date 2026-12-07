@@ -1,10 +1,14 @@
 <div class="flex flex-col gap-2 font-sans">
-  <div class="flex gap-6">
+  <div class="flex flex-col gap-4 sm:flex-row sm:gap-6">
     @if (VImageUrl(); as VUrl) {
-      <img class="h-40 w-60 shrink-0 rounded-xl object-cover" [src]="VUrl" alt="Current flyer" />
+      <img
+        class="h-44 w-full shrink-0 rounded-xl object-cover sm:h-40 sm:w-60"
+        [src]="VUrl"
+        alt="Current flyer"
+      />
     }
     <label
-      class="flex h-40 flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border bg-surface text-center transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary hover:bg-primary-100"
+      class="flex min-h-40 flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border bg-surface px-4 text-center transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary hover:bg-primary-100"
       [class]="VError() ? 'border-danger' : 'border-primary-300'"
     >
       <svg

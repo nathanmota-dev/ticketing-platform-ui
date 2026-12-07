@@ -1,8 +1,8 @@
 <section
-  class="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6 font-sans"
+  class="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 font-sans sm:p-6"
   [attr.aria-labelledby]="VTitleId() ?? null"
 >
-  <header class="flex items-center justify-between gap-4">
+  <header class="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
     <h2 class="text-lg font-medium text-ink" [id]="VTitleId() ?? null">{{ VTitle() }}</h2>
     <ng-content select="[cardAction]" />
   </header>

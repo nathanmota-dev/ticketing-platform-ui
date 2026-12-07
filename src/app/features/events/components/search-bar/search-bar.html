@@ -1,9 +1,11 @@
 <form
   role="search"
-  class="flex w-full flex-col gap-2 rounded-2xl border border-line bg-surface p-2 font-sans md:flex-row md:items-center"
+  class="grid w-full grid-cols-1 gap-2 rounded-2xl border border-line bg-surface p-2 font-sans sm:grid-cols-2 lg:flex lg:flex-row lg:items-center"
   (submit)="MOnSubmit($event)"
 >
-  <div class="flex-1 border-b border-line pb-2 md:border-r md:border-b-0 md:pb-0">
+  <div
+    class="min-w-0 border-b border-line pb-2 sm:border-r sm:pr-2 lg:flex-1 lg:border-b-0 lg:pr-0 lg:pb-0"
+  >
     <app-input
       label="Event"
       placeholder="Search by event or artist"
@@ -28,7 +30,7 @@
     </app-input>
   </div>
 
-  <div class="flex-1 border-b border-line pb-2 md:border-r md:border-b-0 md:pb-0">
+  <div class="min-w-0 border-b border-line pb-2 lg:flex-1 lg:border-r lg:border-b-0 lg:pb-0">
     <app-input label="City" placeholder="All cities" variant="plain" [(value)]="VCity">
       <svg
         inputIcon
@@ -49,7 +51,7 @@
     </app-input>
   </div>
 
-  <div class="flex-1">
+  <div class="min-w-0 lg:flex-1">
     <app-date-picker label="Date" placeholder="Any date" variant="plain" [(value)]="VDate">
       <svg
         datePickerIcon
@@ -69,7 +71,7 @@
     </app-date-picker>
   </div>
 
-  <button app-button type="submit" size="xl" rounded="md" class="w-full md:w-auto">
+  <button app-button type="submit" size="xl" rounded="md" class="w-full self-center lg:w-auto">
     Find Events
   </button>
 </form>

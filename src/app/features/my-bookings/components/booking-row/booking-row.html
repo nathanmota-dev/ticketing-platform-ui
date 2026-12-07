@@ -14,13 +14,13 @@
     </p>
   </div>
 
-  <div class="flex flex-wrap items-center justify-between gap-4 sm:justify-end sm:gap-6">
-    <div class="flex w-28 shrink-0 sm:justify-center">
+  <div class="flex flex-wrap items-center justify-between gap-3 sm:flex-nowrap sm:justify-end sm:gap-6">
+    <div class="flex shrink-0 sm:w-28 sm:justify-center">
       <app-badge [label]="VDisplay().label" [variant]="VDisplay().badge" />
     </div>
 
     <div
-      class="flex w-36 shrink-0 flex-col sm:items-end"
+      class="flex shrink-0 flex-col items-end sm:w-36"
       [class.opacity-60]="VDisplay().muted"
     >
       <span class="text-base font-semibold text-ink tabular-nums">
@@ -35,7 +35,7 @@
 
     <button
       app-button
-      class="w-28 shrink-0"
+      class="w-full shrink-0 sm:w-28"
       [variant]="VDisplay().actionVariant"
       [attr.aria-label]="VDisplay().action + ' ' + VBooking().eventName"
       data-testid="booking-row-action"

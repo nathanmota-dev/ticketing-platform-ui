@@ -1,7 +1,7 @@
 <section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
   <header class="flex flex-col items-start gap-3">
     <app-back-link link="/organizer/events" ariaLabel="Back to My Events" />
-    <div class="flex w-full flex-wrap items-center justify-between gap-6">
+    <div class="flex w-full flex-wrap items-center justify-between gap-4 lg:gap-6">
       <div class="flex flex-col gap-1">
         <h1 class="text-2xl font-medium text-ink">Review &amp; Publish</h1>
         <p class="text-sm text-muted-foreground">
@@ -16,7 +16,7 @@
 
   @if (VLoadError()) {
     <div
-      class="flex items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
+      class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
       role="alert"
     >
       <p class="text-sm text-danger">{{ VLoadError() }}</p>
@@ -29,20 +29,20 @@
     <div class="flex flex-col items-start gap-8 lg:flex-row">
       <div class="flex w-full min-w-0 flex-1 flex-col gap-6">
         <section
-          class="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6"
+          class="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-6"
           aria-labelledby="publish-event-name"
         >
-          <div class="flex items-start gap-5">
+          <div class="flex flex-col items-stretch gap-4 sm:flex-row sm:items-start sm:gap-5">
             @if (VEventValue.flyerUrl) {
               <img
-                class="h-24 w-30 shrink-0 rounded-xl object-cover"
+                class="h-40 w-full shrink-0 rounded-xl object-cover sm:h-24 sm:w-30"
                 [src]="VEventValue.flyerUrl"
                 [alt]="VEventValue.name"
               />
             }
-            <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-              <div class="flex items-center gap-3">
-                <h2 id="publish-event-name" class="truncate text-xl font-medium text-ink">
+            <div class="flex w-full min-w-0 flex-1 flex-col gap-1.5">
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <h2 id="publish-event-name" class="min-w-0 truncate text-xl font-medium text-ink">
                   {{ VEventValue.name }}
                 </h2>
                 <app-badge
@@ -87,32 +87,34 @@
         </section>
 
         <app-card title="Tickets">
-          <table class="w-full text-left text-sm">
-            <thead class="text-xs text-muted-foreground uppercase">
-              <tr class="border-b border-line">
-                <th scope="col" class="py-2 font-medium">Section</th>
-                <th scope="col" class="py-2 text-right font-medium">Batches</th>
-                <th scope="col" class="py-2 text-right font-medium">Tickets</th>
-                <th scope="col" class="py-2 text-right font-medium">Opening price</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (VSection of VSections(); track VSection.id) {
-                <tr class="border-b border-line last:border-b-0">
-                  <td class="py-3 font-medium text-ink">{{ VSection.name }}</td>
-                  <td class="py-3 text-right text-ink">{{ VSection.batches }}</td>
-                  <td class="py-3 text-right text-ink">{{ VSection.tickets | number }}</td>
-                  <td class="py-3 text-right text-ink">
-                    {{
-                      VSection.openingPrice === null
-                        ? '—'
-                        : (VSection.openingPrice | currency: 'BRL')
-                    }}
-                  </td>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[420px] text-left text-sm">
+              <thead class="text-xs text-muted-foreground uppercase">
+                <tr class="border-b border-line">
+                  <th scope="col" class="py-2 pr-3 font-medium">Section</th>
+                  <th scope="col" class="py-2 pr-3 text-right font-medium">Batches</th>
+                  <th scope="col" class="py-2 pr-3 text-right font-medium">Tickets</th>
+                  <th scope="col" class="py-2 text-right font-medium">Opening price</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (VSection of VSections(); track VSection.id) {
+                  <tr class="border-b border-line last:border-b-0">
+                    <td class="py-3 pr-3 font-medium text-ink">{{ VSection.name }}</td>
+                    <td class="py-3 pr-3 text-right text-ink">{{ VSection.batches }}</td>
+                    <td class="py-3 pr-3 text-right text-ink">{{ VSection.tickets | number }}</td>
+                    <td class="py-3 text-right whitespace-nowrap text-ink">
+                      {{
+                        VSection.openingPrice === null
+                          ? '—'
+                          : (VSection.openingPrice | currency: 'BRL')
+                      }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </app-card>
       </div>
 

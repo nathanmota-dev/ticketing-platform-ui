@@ -1,4 +1,4 @@
-<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-6 font-sans lg:gap-8">
   <div class="flex flex-col gap-6">
     <app-back-link link="/" ariaLabel="Back to Events" />
     <app-booking-steps current="section" />
@@ -52,14 +52,14 @@
 
       @if (VEventValue.flyerUrl) {
         <img
-          class="h-[240px] w-full rounded-3xl object-cover sm:h-[360px] lg:h-[448px]"
+          class="h-[220px] w-full rounded-2xl object-cover sm:h-[360px] sm:rounded-3xl lg:h-[448px]"
           [class.opacity-60]="VIsCancelled()"
           [src]="VEventValue.flyerUrl"
           [alt]="VEventValue.name"
         />
       } @else {
         <div
-          class="flex h-[240px] w-full items-center justify-center rounded-3xl bg-linear-to-br from-primary-600 to-ink sm:h-[360px] lg:h-[448px]"
+          class="flex h-[220px] w-full items-center justify-center rounded-2xl bg-linear-to-br from-primary-600 to-ink sm:h-[360px] sm:rounded-3xl lg:h-[448px]"
           data-testid="event-detail-flyer-placeholder"
         >
           <span class="text-lg font-medium text-primary-200">{{ VEventValue.category }}</span>

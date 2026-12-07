@@ -1,20 +1,22 @@
-<article class="flex items-center gap-6 border-b border-line py-5 font-sans">
+<article
+  class="grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3 border-b border-line py-5 font-sans md:flex md:items-center md:gap-6"
+>
   @if (VEvent().flyerUrl; as VFlyerUrl) {
     <img
-      class="h-24 w-30 shrink-0 rounded-xl object-cover"
+      class="h-18 w-24 shrink-0 rounded-xl object-cover md:h-24 md:w-30"
       [class.opacity-60]="VIsCancelled()"
       [src]="VFlyerUrl"
       [alt]="VEvent().name"
     />
   } @else {
     <div
-      class="h-24 w-30 shrink-0 rounded-xl border border-line bg-primary-100"
+      class="h-18 w-24 shrink-0 rounded-xl border border-line bg-primary-100 md:h-24 md:w-30"
       data-testid="event-row-placeholder"
     ></div>
   }
 
-  <div class="flex min-w-0 flex-1 flex-col gap-1.5" [class.opacity-60]="VIsCancelled()">
-    <h3 class="truncate text-lg font-medium text-ink">{{ VEvent().name }}</h3>
+  <div class="flex min-w-0 flex-1 flex-col gap-1 md:gap-1.5" [class.opacity-60]="VIsCancelled()">
+    <h3 class="truncate text-base font-medium text-ink md:text-lg">{{ VEvent().name }}</h3>
     <p class="text-sm text-muted-foreground">
       <time [attr.datetime]="VEvent().startsAt">
         {{ VEvent().startsAt | date: 'MMM dd, EEE. h:mm a' }}
@@ -24,13 +26,13 @@
     <p class="text-sm font-medium text-ink">{{ VEvent().category }}</p>
   </div>
 
-  <div class="flex w-28 shrink-0 justify-center">
+  <div class="flex items-center self-center md:w-28 md:shrink-0 md:justify-center">
     <app-badge [label]="VDisplay().label" [variant]="VDisplay().badge" />
   </div>
 
   <button
     app-button
-    class="w-28 shrink-0"
+    class="w-28 shrink-0 justify-self-end md:justify-self-auto"
     [variant]="VDisplay().actionVariant"
     [attr.aria-label]="VDisplay().action + ' ' + VEvent().name"
     (click)="VOpen.emit()"
