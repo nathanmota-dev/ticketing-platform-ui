@@ -5,12 +5,18 @@ import { filter, map } from 'rxjs';
 import { CFooter } from './core/components/footer/footer';
 import { CNavbar, TNavbarVariant } from './core/components/navbar/navbar';
 import { CSidebar } from './core/components/sidebar/sidebar';
-import { FLandingPathFor, VLoginPath } from './core/guards/auth-redirect';
+import {
+  FLandingPathFor,
+  VLoginPath,
+  VOrganizerLoginPath,
+  VOrganizerPrefix,
+  VOrganizerRegisterPath,
+} from './core/guards/auth-redirect';
 import { VAdminNavigation } from './core/navigation/admin-navigation';
 import { CAuthFacade } from './core/services/auth-facade';
+import { FIsUnder } from './core/utils/url-utils';
 
 const VAdminPrefix = '/admin';
-const VOrganizerPrefix = '/organizer';
 
 @Component({
   imports: [CFooter, CNavbar, CSidebar, RouterOutlet],
@@ -32,9 +38,16 @@ export class CApp {
     { initialValue: '/' },
   );
 
+  /** The organizer login and register: for visitors, so with the consumer navbar, and with no footer. */
+  protected readonly VIsOrganizerAuth = computed(
+    () =>
+      FIsUnder(this.VUrl(), VOrganizerLoginPath) || FIsUnder(this.VUrl(), VOrganizerRegisterPath),
+  );
+
   /** An admin keeps the admin sidebar on the admin pages and on the organizer pages they also use. */
   protected readonly VShowSidebar = computed(
     () =>
+      !this.VIsOrganizerAuth() &&
       this.VAuth.VRoles().includes('admin') &&
       (FIsUnder(this.VUrl(), VAdminPrefix) || FIsUnder(this.VUrl(), VOrganizerPrefix)),
   );
@@ -44,7 +57,9 @@ export class CApp {
     if (this.VShowSidebar()) {
       return 'admin';
     }
-    return FIsUnder(this.VUrl(), VOrganizerPrefix) ? 'organizer' : 'consumer';
+    return FIsUnder(this.VUrl(), VOrganizerPrefix) && !this.VIsOrganizerAuth()
+      ? 'organizer'
+      : 'consumer';
   });
 
   MOpenLogin(): void {
@@ -55,10 +70,4 @@ export class CApp {
   MOpenAccount(): void {
     void this.VRouter.navigateByUrl(FLandingPathFor(this.VAuth.VRoles()));
   }
-}
-
-/** True for the path itself and every page under it, query and fragment aside. */
-function FIsUnder(VUrl: string, VPrefix: string): boolean {
-  const VPath = VUrl.split(/[?#]/)[0];
-  return VPath === VPrefix || VPath.startsWith(VPrefix + '/');
 }

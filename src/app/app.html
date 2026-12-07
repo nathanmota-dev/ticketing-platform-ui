@@ -12,7 +12,9 @@
     [class]="
       VShowSidebar()
         ? 'mx-auto flex w-full max-w-[1232px] flex-col gap-8 md:flex-row md:items-start'
-        : ''
+        : VIsOrganizerAuth()
+          ? 'flex items-center pb-14'
+          : ''
     "
   >
     @if (VShowSidebar()) {
@@ -22,5 +24,7 @@
       <router-outlet />
     </div>
   </main>
-  <app-footer class="mt-20" />
+  @if (!VIsOrganizerAuth()) {
+    <app-footer class="mt-20" />
+  }
 </div>

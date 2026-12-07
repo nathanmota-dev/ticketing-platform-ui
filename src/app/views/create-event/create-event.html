@@ -1,0 +1,58 @@
+<section
+  class="mx-auto flex w-full max-w-[1232px] flex-col items-center gap-16 py-10 font-sans text-ink"
+>
+  <header class="flex max-w-[640px] flex-col items-center gap-6 text-center">
+    <div class="flex flex-col gap-3">
+      <h1 class="text-4xl font-semibold text-balance md:text-5xl">Sell tickets to your event</h1>
+      <p class="text-base text-pretty text-muted-foreground">
+        Create your event on Ticketer, choose your prices, and start selling.
+      </p>
+    </div>
+
+    @if (VUser(); as VCustomer) {
+      <div
+        class="flex w-full flex-col items-center gap-4 rounded-2xl border border-primary-200 bg-primary-100 p-6"
+      >
+        <div class="flex flex-col gap-1">
+          <h2 class="text-base font-medium">You need an organizer account</h2>
+          <p class="text-sm text-pretty wrap-anywhere text-muted-foreground">
+            You are logged in as {{ VCustomer.email }}, an account for buying tickets. To create
+            events, sign up as an organizer with a different email.
+          </p>
+        </div>
+        <button
+          app-button
+          type="button"
+          class="max-w-full"
+          [loading]="VLoggingOut()"
+          (click)="MSwitchAccount()"
+        >
+          Log out and sign up
+        </button>
+      </div>
+    } @else {
+      <div class="flex flex-col items-center gap-4">
+        <button app-button type="button" size="lg" (click)="MGetStarted()">Get started</button>
+        <p class="text-base text-subtle">
+          Already an organizer?
+          <a [routerLink]="VLoginPath" class="font-medium text-primary hover:underline">Log In</a>
+        </p>
+      </div>
+    }
+  </header>
+
+  <ol class="grid w-full gap-6 md:grid-cols-3">
+    @for (VStep of VSteps; track VStep.title; let VIndex = $index) {
+      <li class="flex flex-col gap-3 rounded-2xl border border-line p-6">
+        <span
+          class="flex size-8 items-center justify-center rounded-full bg-primary-100 text-sm font-medium text-primary"
+          aria-hidden="true"
+        >
+          {{ VIndex + 1 }}
+        </span>
+        <h2 class="text-base font-medium">{{ VStep.title }}</h2>
+        <p class="text-sm text-muted-foreground">{{ VStep.text }}</p>
+      </li>
+    }
+  </ol>
+</section>

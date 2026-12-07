@@ -3,6 +3,8 @@ import { FRoleGuard } from './core/guards/role-guard';
 import VAuthRoutes from './views/auth.routes';
 
 export const VAppRoutes: Routes = [
+  // Before `organizer`: its guard would stop a visitor from opening the organizer login and register.
+  ...VAuthRoutes,
   {
     path: 'admin',
     canMatch: [FRoleGuard('admin')],
@@ -13,7 +15,6 @@ export const VAppRoutes: Routes = [
     canMatch: [FRoleGuard('admin', 'organizer')],
     loadChildren: () => import('./views/organizer.routes'),
   },
-  ...VAuthRoutes,
   {
     path: '',
     loadChildren: () => import('./views/consumer.routes'),

@@ -23,7 +23,7 @@ const VMeta = preview.type<{ args: INavbarStoryArgs }>().meta({
     docs: {
       description: {
         component:
-          'Header of every page. The `consumer` variant has Events and My Bookings, and its cart and Login/Register buttons emit `cart` and `login`. With `authenticated`, My Account takes the place of Login/Register and emits `account`. The `organizer` variant has My Events and Venues, and its My Account button emits `account`. The `admin` variant has only My Account: the admin pages keep their links in the sidebar.',
+          'Header of every page. The `consumer` variant has Events, My Bookings and Create Event, and its cart and Login/Register buttons emit `cart` and `login`. With `authenticated`, My Account takes the place of Login/Register and emits `account`. The `organizer` variant has My Events and Venues, and its My Account button emits `account`. The `admin` variant has only My Account: the admin pages keep their links in the sidebar.',
       },
     },
   },

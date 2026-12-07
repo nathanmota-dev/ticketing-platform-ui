@@ -1,4 +1,4 @@
-import { FLandingPathFor, FSafeReturnUrl } from './auth-redirect';
+import { FLandingPathFor, FOrganizerReturnUrl, FSafeReturnUrl } from './auth-redirect';
 
 describe('FSafeReturnUrl', () => {
   it('keeps a path inside the app', () => {
@@ -40,5 +40,16 @@ describe('FLandingPathFor', () => {
 describe('FSafeReturnUrl fallback', () => {
   it('goes to the fallback when there is no return url', () => {
     expect(FSafeReturnUrl(null, '/organizer/events')).toBe('/organizer/events');
+  });
+});
+
+describe('FOrganizerReturnUrl', () => {
+  it('goes back only to a path inside the app', () => {
+    expect(FOrganizerReturnUrl('/organizer/venues', ['organizer'])).toBe('/organizer/venues');
+    expect(FOrganizerReturnUrl('//evil.example.com', ['organizer'])).toBe('/organizer/events');
+  });
+
+  it('ignores the return url of a customer', () => {
+    expect(FOrganizerReturnUrl('/organizer/venues', ['customer'])).toBe('/create-event');
   });
 });

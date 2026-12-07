@@ -18,7 +18,7 @@ describe('CNavbar', () => {
     const VLinks = Array.from(VElement.querySelectorAll('nav a')).map((VLink) =>
       VLink.textContent?.trim(),
     );
-    expect(VLinks).toEqual(['Events', 'My Bookings']);
+    expect(VLinks).toEqual(['Events', 'My Bookings', 'Create Event']);
     expect(VElement.querySelector('img')?.getAttribute('alt')).toBe('Ticketer');
     expect(VElement.querySelector('button[aria-label="Cart"]')).not.toBeNull();
     expect(VElement.textContent).toContain('Login/Register');

@@ -51,17 +51,17 @@ export class CAuthFacade {
     return this.VAuthHttp.MLogin(VRequest).pipe(tap((VUser) => this.MSetUser(VUser)));
   }
 
-  /** Creates a customer account. Doesn't log in: call `MLogin` next. */
+  /** Creates a customer account, or an organizer one with `role`. Doesn't log in: call `MLogin` next. */
   MRegister(VRequest: IRegisterRequest): Observable<IUser> {
     return this.VAuthHttp.MRegister(VRequest);
   }
 
-  /** Ends the session in the API. The local session is cleared even if the request fails. */
-  MLogout(): Observable<void> {
+  /** Ends the session in the API and opens `VRedirectPath`. The local session is cleared even if the request fails. */
+  MLogout(VRedirectPath = VLoginPath): Observable<void> {
     return this.VAuthHttp.MLogout().pipe(
       finalize(() => {
         this.MClearSession();
-        void this.VRouter.navigateByUrl(VLoginPath);
+        void this.VRouter.navigateByUrl(VRedirectPath);
       }),
     );
   }

@@ -1,0 +1,10 @@
+<app-organizer-auth-card
+  title="Organizer Log In"
+  subtitle="Log in to create and manage your events."
+>
+  <app-login-form
+    [registerPath]="VRegisterPath"
+    [returnUrl]="VReturnUrl"
+    (loggedIn)="MContinue($event)"
+  />
+</app-organizer-auth-card>
