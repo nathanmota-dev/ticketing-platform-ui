@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, linkedSignal, output } from '@angular/core';
 import { CButton } from '../../../../core/components/button/button';
 import { CInput } from '../../../../core/components/input/input';
 
@@ -15,14 +15,21 @@ export interface ISearchBarValue {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CSearchBar {
-  readonly VSearchSubmit = output<ISearchBarValue>({ alias: 'search' });
+  readonly VInitialSearch = input('', { alias: 'search' });
+  readonly VInitialCity = input('', { alias: 'city' });
+  readonly VInitialDate = input('', { alias: 'date' });
+  readonly VSearchSubmit = output<ISearchBarValue>({ alias: 'searchSubmit' });
 
-  protected readonly VSearch = signal('');
-  protected readonly VCity = signal('');
-  protected readonly VDate = signal('');
+  protected readonly VSearch = linkedSignal(() => this.VInitialSearch());
+  protected readonly VCity = linkedSignal(() => this.VInitialCity());
+  protected readonly VDate = linkedSignal(() => this.VInitialDate());
 
   MOnSubmit(VEvent: SubmitEvent): void {
     VEvent.preventDefault();
-    this.VSearchSubmit.emit({ search: this.VSearch(), city: this.VCity(), date: this.VDate() });
+    this.VSearchSubmit.emit({
+      search: this.VSearch().trim(),
+      city: this.VCity().trim(),
+      date: this.VDate(),
+    });
   }
 }

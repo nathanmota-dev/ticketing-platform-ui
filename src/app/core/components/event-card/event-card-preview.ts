@@ -13,6 +13,5 @@ export class CEventCardPreview {
   readonly VStartsAt = input('', { alias: 'startsAt' });
   readonly VVenue = input('', { alias: 'venue' });
   readonly VCity = input('', { alias: 'city' });
-  readonly VPrice = input<number | null>(null, { alias: 'price' });
   readonly VImageUrl = input<string | null>(null, { alias: 'imageUrl' });
 }
