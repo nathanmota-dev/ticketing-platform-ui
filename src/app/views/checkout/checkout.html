@@ -78,22 +78,41 @@
       <div
         class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-muted px-5 py-4"
         role="status"
+        data-testid="booking-cancelled-banner"
       >
-        <p class="text-sm font-medium text-ink">This reservation was cancelled.</p>
-        <a
-          [routerLink]="['/events', VBookingValue.eventId]"
-          class="text-sm font-medium text-primary hover:underline"
-        >
-          Back to Event
-        </a>
+        <p class="text-sm font-medium text-ink">
+          This reservation was cancelled and its seats were released.
+        </p>
+        <div class="flex items-center gap-4">
+          <a
+            [routerLink]="['/events', VBookingValue.eventId]"
+            class="text-sm font-medium text-primary hover:underline"
+          >
+            Choose seats again
+          </a>
+          <a routerLink="/my-bookings" class="text-sm font-medium text-ink hover:underline">
+            My Bookings
+          </a>
+        </div>
       </div>
     } @else if (VBookingValue.status === 'confirmed') {
       <div
         class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-success bg-success-100 px-5 py-4"
         role="status"
+        data-testid="booking-confirmed-banner"
       >
         <p class="text-sm font-medium text-success">This booking is already confirmed.</p>
-        <a routerLink="/" class="text-sm font-medium text-success underline">Browse Events</a>
+        <div class="flex items-center gap-4">
+          <a
+            [routerLink]="['/bookings', VBookingValue.id]"
+            class="text-sm font-medium text-success underline"
+          >
+            View Tickets
+          </a>
+          <a routerLink="/my-bookings" class="text-sm font-medium text-success underline">
+            My Bookings
+          </a>
+        </div>
       </div>
     }
 
@@ -155,33 +174,25 @@
         </div>
 
         @if (VIsPendingActive()) {
-          <button
-            type="button"
-            class="inline-flex w-fit cursor-pointer items-center gap-2 text-sm font-medium text-danger transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
-            data-testid="cancel-reservation-button"
-            (click)="MOnCancelClick()"
-          >
-            <svg
-              class="size-4 shrink-0"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-            <span>Cancel reservation and release seats</span>
-          </button>
+          <app-cancel-booking-dialog
+            [cancelling]="VCancelling()"
+            [disabled]="VPaymentSubmitting()"
+            (confirmCancel)="MConfirmCancel()"
+          />
         }
       </section>
 
       <app-payment-details-card
+        [bookingId]="VBookingValue.id"
         [totalAmount]="VBookingValue.totalAmount"
-        [disabled]="!VIsPendingActive()"
-        (payAttempt)="MOnPayAttempt()"
+        [checkout]="VCheckoutSession()"
+        [checkoutLoading]="VCheckoutLoading()"
+        [checkoutError]="VCheckoutError()"
+        [canRetryCheckout]="VCanRetryCheckout()"
+        [disabled]="!VIsPendingActive() || VCancelling()"
+        (paymentSubmitted)="MOnPaymentSubmitted()"
+        (submittingChange)="MOnPaymentSubmittingChange($event)"
+        (retryCheckout)="MRetryCheckout()"
       />
     </div>
   }

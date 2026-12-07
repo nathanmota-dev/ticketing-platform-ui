@@ -1,0 +1,52 @@
+<hlm-alert-dialog>
+  <button
+    hlmAlertDialogTrigger
+    type="button"
+    class="inline-flex w-fit cursor-pointer items-center gap-2 text-sm font-medium text-danger transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger disabled:cursor-not-allowed disabled:opacity-50"
+    [disabled]="VDisabled() || VCancelling()"
+    data-testid="cancel-reservation-button"
+  >
+    <svg
+      class="size-4 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+    <span>Cancel reservation and release seats</span>
+  </button>
+
+  <hlm-alert-dialog-content *hlmAlertDialogPortal="let VCtx" data-testid="cancel-booking-dialog">
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>Cancel this reservation?</h2>
+      <p hlmAlertDialogDescription>
+        Your held seats will be released back on sale immediately and any pending payment attempt
+        will be cancelled. This action cannot be undone.
+      </p>
+    </hlm-alert-dialog-header>
+
+    <hlm-alert-dialog-footer>
+      <button
+        hlmAlertDialogCancel
+        [disabled]="VCancelling()"
+        data-testid="cancel-dialog-keep-button"
+      >
+        Keep reservation
+      </button>
+      <button
+        hlmAlertDialogAction
+        variant="destructive"
+        [disabled]="VCancelling()"
+        data-testid="cancel-dialog-confirm-button"
+        (click)="MConfirm(VCtx)"
+      >
+        {{ VCancelling() ? 'Cancelling…' : 'Cancel reservation' }}
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>
