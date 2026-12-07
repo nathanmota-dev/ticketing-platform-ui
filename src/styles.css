@@ -31,6 +31,8 @@
   --color-seat-selected: #fb4f4f;
   --color-success: #1e7b34;
   --color-success-100: #e6f4ea;
+  --color-warning: #9a5b00;
+  --color-warning-100: #fff4e0;
 
   /* The spartan preset derives the radius scale from --radius; keep Tailwind's defaults. */
   --radius-sm: 0.25rem;

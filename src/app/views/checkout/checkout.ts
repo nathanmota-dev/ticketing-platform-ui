@@ -8,36 +8,46 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { CButton } from '../../core/components/button/button';
-import { FLoadErrorMessage } from '../../core/erros/error-message-resolver';
+import { FActionErrorMessage, FLoadErrorMessage } from '../../core/erros/error-message-resolver';
 import { VErrorMessages } from '../../core/erros/error-messages';
 import { IBooking } from '../../core/interfaces/booking/booking';
+import { ICheckoutResponse } from '../../core/interfaces/booking/checkout-response';
+import { IAppError } from '../../core/interfaces/common/app-error';
 import { CBookingFacade } from '../../core/services/booking-facade';
 import { CEventFacade } from '../../core/services/event-facade';
-import { CToastService } from '../../core/services/toast-service';
+import { CCancelBookingDialog } from '../../features/checkout/components/cancel-booking-dialog/cancel-booking-dialog';
 import { CPaymentDetailsCard } from '../../features/checkout/components/payment-details-card/payment-details-card';
 import { CBookingSteps } from '../../shared/components/booking-steps/booking-steps';
 
 /**
- * Step 5 of the consumer flow ("Checkout" — UI preview for Part 1):
- * shows the real reserved booking items and live 10-minute hold countdown, paired with the
- * UI-only payment form and cancel link (actual payment and cancellation are wired in Part 2).
+ * Step 5 of the consumer flow ("Checkout"): displays the reserved tickets and live hold countdown,
+ * starts a Stripe PaymentIntent via `POST /api/bookings/{id}/checkout`, mounts Stripe Payment Element
+ * for card or Pix payment, and allows cancelling the pending reservation through a confirmation modal.
  */
 @Component({
   selector: 'app-checkout',
-  imports: [CBookingSteps, CButton, CPaymentDetailsCard, CurrencyPipe, DatePipe, RouterLink],
+  imports: [
+    CBookingSteps,
+    CButton,
+    CCancelBookingDialog,
+    CPaymentDetailsCard,
+    CurrencyPipe,
+    DatePipe,
+    RouterLink,
+  ],
   templateUrl: './checkout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CCheckout {
   private readonly VBookingFacade = inject(CBookingFacade);
   private readonly VEventFacade = inject(CEventFacade);
-  private readonly VToast = inject(CToastService);
   private readonly VRoute = inject(ActivatedRoute);
+  private readonly VRouter = inject(Router);
   private readonly VTitle = inject(Title);
   private readonly VDestroyRef = inject(DestroyRef);
 
@@ -51,7 +61,13 @@ export class CCheckout {
     stream: ({ params }) => this.VBookingFacade.MGetById(params),
   });
 
+  private readonly VBookingOverride = signal<IBooking | null>(null);
+
   protected readonly VBooking = computed<IBooking | undefined>(() => {
+    const VOverride = this.VBookingOverride();
+    if (VOverride && VOverride.id === this.VBookingId()) {
+      return VOverride;
+    }
     if (this.VBookingResource.hasValue()) {
       return this.VBookingResource.value();
     }
@@ -78,7 +94,16 @@ export class CCheckout {
 
   protected readonly VLoading = computed(() => !this.VLoadError() && !this.VBooking());
 
+  protected readonly VCheckoutSession = signal<ICheckoutResponse | null>(null);
+  protected readonly VCheckoutLoading = signal(false);
+  protected readonly VCheckoutError = signal('');
+  protected readonly VCanRetryCheckout = signal(false);
+  protected readonly VPaymentSubmitting = signal(false);
+  protected readonly VCancelling = signal(false);
+
   private readonly VNowMs = signal(Date.now());
+  private VCheckoutRequestedForId = '';
+  private VExpiryReloadedForId = '';
 
   protected readonly VRemainingSeconds = computed(() => {
     const VBooking = this.VBooking();
@@ -98,7 +123,10 @@ export class CCheckout {
     if (!VBooking) {
       return false;
     }
-    return VBooking.status === 'expired' || (VBooking.status === 'pending' && this.VRemainingSeconds() <= 0);
+    return (
+      VBooking.status === 'expired' ||
+      (VBooking.status === 'pending' && this.VRemainingSeconds() <= 0)
+    );
   });
   protected readonly VIsPendingActive = computed(
     () => this.VBooking()?.status === 'pending' && !this.VIsExpired(),
@@ -114,20 +142,135 @@ export class CCheckout {
         this.VTitle.setTitle(`Checkout · ${VBooking.eventName} · Ticketer`);
       }
     });
+
+    // Reset local checkout state if navigating between different bookings.
+    effect(() => {
+      const VId = this.VBookingId();
+      if (this.VCheckoutRequestedForId && this.VCheckoutRequestedForId !== VId) {
+        this.VBookingOverride.set(null);
+        this.VCheckoutSession.set(null);
+        this.VCheckoutError.set('');
+        this.VCanRetryCheckout.set(false);
+        this.VCheckoutRequestedForId = '';
+        this.VExpiryReloadedForId = '';
+      }
+    });
+
+    // Automatically start or resume the Stripe PaymentIntent for an active pending booking.
+    effect(() => {
+      const VBooking = this.VBooking();
+      if (!VBooking || !this.VIsPendingActive()) {
+        return;
+      }
+      if (this.VCheckoutRequestedForId === VBooking.id) {
+        return;
+      }
+      this.MStartCheckout(VBooking.id);
+    });
+
+    // When the countdown reaches 00:00 while pending and not mid-payment, sync lazy expiry with the API.
+    effect(() => {
+      const VBooking = this.VBooking();
+      if (
+        !VBooking ||
+        VBooking.status !== 'pending' ||
+        this.VRemainingSeconds() > 0 ||
+        this.VPaymentSubmitting() ||
+        this.VCancelling() ||
+        this.VExpiryReloadedForId === VBooking.id
+      ) {
+        return;
+      }
+      this.VExpiryReloadedForId = VBooking.id;
+      this.VBookingOverride.set(null);
+      this.VBookingResource.reload();
+    });
   }
 
   MReload(): void {
+    this.VBookingOverride.set(null);
     this.VBookingResource.reload();
   }
 
-  MOnPayAttempt(): void {
-    this.VToast.MInfo(
-      'Payment confirmation will be available in the next step. Your seats are currently held.',
-    );
+  MRetryCheckout(): void {
+    const VBooking = this.VBooking();
+    if (!VBooking || !this.VIsPendingActive()) {
+      return;
+    }
+    this.VCheckoutRequestedForId = '';
+    this.MStartCheckout(VBooking.id);
   }
 
-  MOnCancelClick(): void {
-    this.VToast.MInfo('Reservation cancellation will be connected in the next step.');
+  MOnPaymentSubmitted(): void {
+    const VBooking = this.VBooking();
+    if (!VBooking) {
+      return;
+    }
+    void this.VRouter.navigate(['/bookings', VBooking.id]);
+  }
+
+  MOnPaymentSubmittingChange(VSubmitting: boolean): void {
+    this.VPaymentSubmitting.set(VSubmitting);
+  }
+
+  MConfirmCancel(): void {
+    const VBooking = this.VBooking();
+    if (!VBooking || this.VCancelling() || !this.VIsPendingActive()) {
+      return;
+    }
+
+    this.VCancelling.set(true);
+    this.VBookingFacade
+      .MCancel(VBooking.id)
+      .pipe(takeUntilDestroyed(this.VDestroyRef))
+      .subscribe({
+        next: (VCancelled) => {
+          this.VCancelling.set(false);
+          this.VCheckoutSession.set(null);
+          this.VCheckoutError.set('');
+          this.VBookingOverride.set(VCancelled);
+        },
+        error: (VError: IAppError) => {
+          this.VCancelling.set(false);
+          if (VError.code === 'PaymentInProgress') {
+            void this.VRouter.navigate(['/bookings', VBooking.id]);
+            return;
+          }
+          if (VError.code === 'BookingExpired' || VError.code === 'InvalidBookingStatus') {
+            this.VBookingOverride.set(null);
+            this.VBookingResource.reload();
+          }
+        },
+      });
+  }
+
+  private MStartCheckout(VBookingId: string): void {
+    this.VCheckoutRequestedForId = VBookingId;
+    this.VCheckoutLoading.set(true);
+    this.VCheckoutError.set('');
+    this.VCanRetryCheckout.set(false);
+
+    this.VBookingFacade
+      .MCheckout(VBookingId)
+      .pipe(takeUntilDestroyed(this.VDestroyRef))
+      .subscribe({
+        next: (VCheckout) => {
+          this.VCheckoutLoading.set(false);
+          this.VCheckoutSession.set(VCheckout);
+        },
+        error: (VError: IAppError) => {
+          this.VCheckoutLoading.set(false);
+          if (VError.code === 'BookingExpired' || VError.code === 'InvalidBookingStatus') {
+            this.VBookingOverride.set(null);
+            this.VBookingResource.reload();
+            return;
+          }
+          this.VCheckoutError.set(FActionErrorMessage(VError));
+          this.VCanRetryCheckout.set(
+            VError.code === 'PaymentProviderUnavailable' || VError.status === 0 || VError.status >= 500,
+          );
+        },
+      });
   }
 }
 

@@ -1,199 +1,97 @@
-<form class="flex flex-col gap-8 font-sans" (submit)="MSubmit($event)">
-  <div class="flex flex-col gap-6">
-    <h2 class="text-2xl font-medium text-ink">Payment Details</h2>
+<form class="flex flex-col gap-6 font-sans" (submit)="MSubmit($event)">
+  <h2 class="text-2xl font-medium text-ink">Payment Details</h2>
 
+  @if (VCheckoutError()) {
     <div
-      class="flex flex-wrap items-center gap-8 border-b border-line pb-6"
-      role="radiogroup"
-      aria-label="Payment method"
+      class="flex flex-col gap-3 rounded-2xl border border-danger bg-danger-100 p-5"
+      role="alert"
+      data-testid="checkout-init-error"
     >
-      <button
-        type="button"
-        role="radio"
-        class="flex cursor-pointer items-center gap-2.5 text-base font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-        [attr.aria-checked]="VMethod() === 'card'"
-        data-testid="method-card"
-        (click)="MSelectMethod('card')"
-      >
-        <svg class="h-6 w-9 shrink-0" viewBox="0 0 36 24" fill="none" aria-hidden="true">
-          <circle cx="13" cy="12" r="9" fill="#EB001B" opacity="0.85" />
-          <circle cx="23" cy="12" r="9" fill="#F79E1B" opacity="0.85" />
-        </svg>
-        <span>Credit Card</span>
-        <span
-          class="flex size-5 items-center justify-center rounded-full border transition-colors"
-          [class]="VMethod() === 'card' ? 'border-primary bg-primary' : 'border-ink bg-surface'"
-          aria-hidden="true"
-        >
-          @if (VMethod() === 'card') {
-            <span class="size-2 rounded-full bg-surface"></span>
-          }
-        </span>
-      </button>
-
-      <button
-        type="button"
-        role="radio"
-        class="flex cursor-pointer items-center gap-2.5 text-base font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-        [attr.aria-checked]="VMethod() === 'pix'"
-        data-testid="method-pix"
-        (click)="MSelectMethod('pix')"
-      >
-        <svg
-          class="size-6 shrink-0 text-ink"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <rect width="5" height="5" x="3" y="3" rx="1" />
-          <rect width="5" height="5" x="16" y="3" rx="1" />
-          <rect width="5" height="5" x="3" y="16" rx="1" />
-          <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
-          <path d="M21 21v.01" />
-          <path d="M12 7v3a2 2 0 0 1-2 2H7" />
-          <path d="M3 12h.01" />
-          <path d="M12 3h.01" />
-          <path d="M12 16v.01" />
-          <path d="M16 12h1" />
-          <path d="M21 12v.01" />
-          <path d="M12 21v-1" />
-        </svg>
-        <span>Pix</span>
-        <span
-          class="flex size-5 items-center justify-center rounded-full border transition-colors"
-          [class]="VMethod() === 'pix' ? 'border-primary bg-primary' : 'border-ink bg-surface'"
-          aria-hidden="true"
-        >
-          @if (VMethod() === 'pix') {
-            <span class="size-2 rounded-full bg-surface"></span>
-          }
-        </span>
-      </button>
+      <p class="text-sm font-medium text-danger">{{ VCheckoutError() }}</p>
+      @if (VCanRetryCheckout()) {
+        <div>
+          <button app-button type="button" variant="outline" size="sm" (click)="MRetry()">
+            Try again
+          </button>
+        </div>
+      }
     </div>
-  </div>
-
-  @if (VMethod() === 'card') {
-    <div class="flex flex-col gap-6" data-testid="card-fields">
-      <div class="flex flex-col gap-2">
-        <label for="checkout-card-number" class="text-base font-medium text-ink">Card Number</label>
-        <input
-          id="checkout-card-number"
-          type="text"
-          inputmode="numeric"
-          autocomplete="off"
-          placeholder="xxxx xxxx xxxx xxxx"
-          [disabled]="VDisabled()"
-          class="h-12 w-full rounded-full border border-divider bg-surface px-5 text-sm text-ink placeholder:text-muted-foreground focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60"
-        />
-      </div>
-
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div class="flex flex-col gap-2">
-          <label for="checkout-card-expiry" class="text-base font-medium text-ink">
-            Expiration Date
-          </label>
-          <input
-            id="checkout-card-expiry"
-            type="text"
-            inputmode="numeric"
-            autocomplete="off"
-            placeholder="MM/YY"
-            [disabled]="VDisabled()"
-            class="h-12 w-full rounded-full border border-divider bg-surface px-5 text-sm text-ink placeholder:text-muted-foreground focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60"
-          />
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <label for="checkout-card-cvv" class="text-base font-medium text-ink">CVV</label>
-          <input
-            id="checkout-card-cvv"
-            type="text"
-            inputmode="numeric"
-            autocomplete="off"
-            placeholder="XXX"
-            [disabled]="VDisabled()"
-            class="h-12 w-full rounded-full border border-divider bg-surface px-5 text-sm text-ink placeholder:text-muted-foreground focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60"
-          />
-        </div>
-      </div>
-
-      <div class="flex flex-col gap-2">
-        <label for="checkout-card-name" class="text-base font-medium text-ink">Name On Card</label>
-        <input
-          id="checkout-card-name"
-          type="text"
-          autocomplete="off"
-          placeholder="Enter your name"
-          [disabled]="VDisabled()"
-          class="h-12 w-full rounded-full border border-divider bg-surface px-5 text-sm text-ink placeholder:text-muted-foreground focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60"
-        />
-      </div>
+  } @else if (VDisabled()) {
+    <div
+      class="rounded-2xl border border-line bg-muted/50 px-5 py-8 text-center text-sm text-muted-foreground"
+      data-testid="payment-unavailable"
+    >
+      Payment is unavailable for this reservation.
     </div>
   } @else {
-    <div
-      class="flex flex-col items-center gap-3 rounded-2xl border border-line bg-muted/40 px-6 py-10 text-center"
-      data-testid="pix-preview"
-    >
-      <svg
-        class="size-10 text-primary"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.75"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
+    @if (VShowSkeleton()) {
+      <div
+        class="flex flex-col gap-4 rounded-2xl border border-line p-5"
+        aria-live="polite"
+        aria-busy="true"
+        data-testid="payment-element-skeleton"
       >
-        <rect width="5" height="5" x="3" y="3" rx="1" />
-        <rect width="5" height="5" x="16" y="3" rx="1" />
-        <rect width="5" height="5" x="3" y="16" rx="1" />
-        <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
-        <path d="M21 21v.01" />
-        <path d="M12 7v3a2 2 0 0 1-2 2H7" />
-        <path d="M3 12h.01" />
-        <path d="M12 3h.01" />
-        <path d="M12 16v.01" />
-        <path d="M16 12h1" />
-        <path d="M21 12v.01" />
-        <path d="M12 21v-1" />
-      </svg>
-      <p class="text-base font-medium text-ink">Pay instantly with Pix</p>
-      <p class="max-w-sm text-sm text-muted-foreground">
-        A Pix QR code and copy-paste key will be generated once payment processing is enabled.
+        <p class="sr-only">Loading payment options…</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="h-12 animate-pulse rounded-xl bg-muted"></div>
+          <div class="h-12 animate-pulse rounded-xl bg-muted"></div>
+        </div>
+        <div class="h-12 animate-pulse rounded-xl bg-muted"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="h-12 animate-pulse rounded-xl bg-muted"></div>
+          <div class="h-12 animate-pulse rounded-xl bg-muted"></div>
+        </div>
+      </div>
+    }
+
+    <div
+      #stripeContainer
+      class="min-h-12"
+      [class.sr-only]="VShowSkeleton()"
+      data-testid="stripe-payment-element"
+    ></div>
+
+    @if (VStripeError()) {
+      <div
+        class="rounded-xl border border-danger bg-danger-100 px-4 py-3 text-sm font-medium text-danger"
+        role="alert"
+        data-testid="payment-error"
+      >
+        {{ VStripeError() }}
+      </div>
+    }
+
+    <div class="flex flex-col gap-5 pt-2">
+      <label class="flex cursor-pointer items-center gap-3 text-sm font-medium text-muted-foreground">
+        <input
+          type="checkbox"
+          class="size-4 shrink-0 cursor-pointer accent-primary"
+          [checked]="VAgreed()"
+          [disabled]="VDisabled() || VSubmitting()"
+          data-testid="privacy-checkbox"
+          (change)="MToggleAgreed($event)"
+        />
+        <span>By clicking this, I agree to Ticketer Privacy Policy</span>
+      </label>
+
+      <button
+        app-button
+        type="submit"
+        size="xl"
+        class="w-full"
+        [disabled]="!VCanSubmit()"
+        data-testid="pay-button"
+      >
+        @if (VSubmitting()) {
+          Processing payment…
+        } @else {
+          Pay {{ VTotalAmount() | currency: 'BRL' }}
+        }
+      </button>
+
+      <p class="text-center text-xs text-muted-foreground">
+        Payments are securely processed by Stripe. Your card details never touch our servers.
       </p>
     </div>
   }
-
-  <div class="flex flex-col gap-5 pt-2">
-    <label class="flex cursor-pointer items-center gap-3 text-sm font-medium text-muted-foreground">
-      <input
-        type="checkbox"
-        class="size-4 shrink-0 cursor-pointer accent-primary"
-        [checked]="VAgreed()"
-        [disabled]="VDisabled()"
-        data-testid="privacy-checkbox"
-        (change)="MToggleAgreed($event)"
-      />
-      <span>By clicking this, I agree to Ticketer Privacy Policy</span>
-    </label>
-
-    <button
-      app-button
-      type="submit"
-      size="xl"
-      class="w-full"
-      [disabled]="VDisabled() || !VAgreed()"
-      data-testid="pay-button"
-    >
-      Pay {{ VTotalAmount() | currency: 'BRL' }}
-    </button>
-
-    <p class="text-center text-xs text-muted-foreground">
-      Payment confirmation and ticket generation will be connected in the next step.
-    </p>
-  </div>
 </form>
