@@ -1,0 +1,50 @@
+<ol
+  class="mx-auto flex w-full max-w-[600px] items-start justify-between gap-2 font-sans"
+  aria-label="Booking steps"
+>
+  @for (VItem of VSteps; track VItem.step; let VIndex = $index; let VLast = $last) {
+    <li
+      class="flex flex-1 flex-col items-center gap-2"
+      [attr.aria-current]="VIndex === VCurrentIndex() ? 'step' : null"
+    >
+      <div class="flex w-full items-center">
+        <span
+          class="h-0.5 flex-1 rounded-full"
+          [class]="
+            VIndex === 0
+              ? 'bg-transparent'
+              : VIndex <= VCurrentIndex()
+                ? 'bg-primary'
+                : 'bg-divider'
+          "
+          aria-hidden="true"
+        ></span>
+        <span
+          class="flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-medium transition-colors"
+          [class]="
+            VIndex === VCurrentIndex()
+              ? 'border border-ink bg-surface text-ink'
+              : VIndex < VCurrentIndex()
+                ? 'bg-primary text-surface'
+                : 'border border-divider bg-surface text-muted-foreground'
+          "
+        >
+          {{ VIndex + 1 }}
+        </span>
+        <span
+          class="h-0.5 flex-1 rounded-full"
+          [class]="
+            VLast ? 'bg-transparent' : VIndex < VCurrentIndex() ? 'bg-primary' : 'bg-divider'
+          "
+          aria-hidden="true"
+        ></span>
+      </div>
+      <span
+        class="text-center text-xs leading-tight"
+        [class]="VIndex === VCurrentIndex() ? 'font-medium text-ink' : 'text-muted-foreground'"
+      >
+        {{ VItem.label }}
+      </span>
+    </li>
+  }
+</ol>

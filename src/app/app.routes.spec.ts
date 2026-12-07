@@ -6,9 +6,12 @@ import { of } from 'rxjs';
 import { TRole } from './core/interfaces/user/role';
 import { CAuthFacade } from './core/services/auth-facade';
 import { CEventFacade } from './core/services/event-facade';
+import { CTicketFacade } from './core/services/ticket-facade';
 import { CUserFacade } from './core/services/user-facade';
+import { CVenueFacade } from './core/services/venue-facade';
 import { VAppRoutes } from './app.routes';
 import { CCreateEvent } from './views/create-event/create-event';
+import { CEventDetail } from './views/event-detail/event-detail';
 import { CEvents } from './views/events/events';
 import { CHome } from './views/home/home';
 import { CLogin } from './views/login/login';
@@ -31,6 +34,51 @@ describe('VAppRoutes', () => {
             VCurrentUser: signal(null),
           },
         },
+        {
+          provide: CEventFacade,
+          useValue: {
+            MList: () => of({ items: [], page: 1, pageSize: 12, total: 0 }),
+            MGet: () =>
+              of({
+                id: 'event-1',
+                name: 'Show',
+                description: null,
+                category: 'Concert',
+                startsAt: '2027-03-22T20:00:00Z',
+                endsAt: null,
+                status: 'published',
+                organizerId: 'org-1',
+                venue: { id: 'v1', name: 'Hall', city: 'London', state: 'LDN', country: 'UK' },
+                flyerKey: null,
+                flyerUrl: null,
+                createdAt: '2026-12-01T00:00:00Z',
+                updatedAt: '2026-12-01T00:00:00Z',
+              }),
+          },
+        },
+        {
+          provide: CTicketFacade,
+          useValue: { MGetAvailability: () => of({ eventId: 'event-1', sections: [] }) },
+        },
+        {
+          provide: CVenueFacade,
+          useValue: {
+            MGet: () =>
+              of({
+                id: 'v1',
+                name: 'Hall',
+                address: 'Main St',
+                city: 'London',
+                state: 'LDN',
+                country: 'UK',
+                capacity: 100,
+                createdById: 'org-1',
+                createdAt: '2026-12-01T00:00:00Z',
+                updatedAt: '2026-12-01T00:00:00Z',
+                sections: [],
+              }),
+          },
+        },
       ],
     });
     return RouterTestingHarness.create();
@@ -39,6 +87,11 @@ describe('VAppRoutes', () => {
   it('opens the consumer events page at /', async () => {
     const VHarness = await FSetup();
     expect(await VHarness.navigateByUrl('/')).toBeInstanceOf(CEvents);
+  });
+
+  it('opens the public event detail page at /events/:id', async () => {
+    const VHarness = await FSetup();
+    expect(await VHarness.navigateByUrl('/events/event-1')).toBeInstanceOf(CEventDetail);
   });
 
   it('opens the login page at /login for a visitor', async () => {

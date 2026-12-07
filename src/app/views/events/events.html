@@ -1,22 +1,33 @@
 <div class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
-  <app-featured-banner [events]="VFeaturedEvents">
-    <app-search-bar />
+  <app-featured-banner
+    [events]="VFeaturedEvents()"
+    [loading]="VFeatured.isLoading() && !VFeatured.hasValue()"
+    (getTickets)="MOpenEvent($event.id)"
+  >
+    <app-search-bar
+      [search]="VFilters().search"
+      [city]="VFilters().city"
+      [date]="VFilters().date"
+      (searchSubmit)="MApplySearch($event)"
+    />
   </app-featured-banner>
 
-  <section class="flex flex-col gap-8" aria-labelledby="upcoming-title">
+  <section #VUpcomingRef class="flex flex-col gap-8" aria-labelledby="upcoming-title">
     <header class="flex flex-col gap-1">
-      <h2 id="upcoming-title" class="text-[28px] font-semibold text-ink">Upcoming Events</h2>
-      <p class="text-[15px] text-muted-foreground">Concerts, theater, festivals and more near you.</p>
+      <h1 id="upcoming-title" class="text-[28px] font-semibold text-ink">Upcoming Events</h1>
+      <p class="text-[15px] text-muted-foreground">
+        Concerts, theater, festivals and more near you.
+      </p>
     </header>
 
-    <div class="flex items-center justify-between">
-      <div class="flex gap-2" role="group" aria-label="Filter by category">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
         @for (VChip of VCategoryChips; track VChip.label) {
           <button
             app-button
             rounded="full"
-            [variant]="VChip.category === VSelectedCategory() ? 'primary' : 'secondary'"
-            [attr.aria-pressed]="VChip.category === VSelectedCategory()"
+            [variant]="VChip.category === VFilters().category ? 'primary' : 'secondary'"
+            [attr.aria-pressed]="VChip.category === VFilters().category"
             (click)="MSelectCategory(VChip.category)"
           >
             {{ VChip.label }}
@@ -25,32 +36,100 @@
       </div>
 
       <div class="flex items-center gap-4">
-        <p class="text-sm font-medium text-ink" aria-live="polite">{{ VTotal() }} events found</p>
-        <app-select
-          prefix="Sort:"
-          ariaLabel="Sort events by"
-          [options]="VSortOptions"
-          [(value)]="VSort"
-        />
+        @if (VHasFilters()) {
+          <button
+            type="button"
+            class="cursor-pointer text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            (click)="MClearFilters()"
+          >
+            Clear filters
+          </button>
+        }
+        @if (VTotalLabel()) {
+          <p class="text-sm font-medium text-ink" aria-live="polite">{{ VTotalLabel() }}</p>
+        }
       </div>
     </div>
 
-    <ul class="grid grid-cols-4 gap-x-6 gap-y-8">
-      @for (VEvent of VEvents(); track VEvent.id) {
-        <li>
-          <app-event-card
-            [name]="VEvent.name"
-            [category]="VEvent.category"
-            [startsAt]="VEvent.startsAt"
-            [venue]="VEvent.venue.name"
-            [city]="VEvent.venue.city"
-            [price]="VEvent.price"
-            [imageUrl]="VEvent.flyerUrl"
-          />
-        </li>
-      }
-    </ul>
+    @if (VError()) {
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
+        role="alert"
+      >
+        <p class="text-sm text-danger">{{ VError() }}</p>
+        <button app-button variant="outline" size="sm" (click)="MReload()">Try again</button>
+      </div>
+    } @else if (VEvents.isLoading() && !VEventsData()) {
+      <div class="flex flex-col gap-4" aria-live="polite" aria-busy="true">
+        <p class="sr-only">Loading events…</p>
+        <ul class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          @for (VItem of VSkeletonItems; track VItem) {
+            <li
+              class="flex h-[360px] flex-col overflow-hidden rounded-2xl border border-line bg-surface"
+              data-testid="event-card-skeleton"
+            >
+              <div class="h-[190px] w-full animate-pulse bg-muted"></div>
+              <div class="flex flex-1 flex-col gap-3 p-4">
+                <div class="h-5 w-20 animate-pulse rounded-full bg-muted"></div>
+                <div class="h-5 w-3/4 animate-pulse rounded bg-muted"></div>
+                <div class="h-4 w-2/3 animate-pulse rounded bg-muted"></div>
+                <div class="h-4 w-1/2 animate-pulse rounded bg-muted"></div>
+              </div>
+            </li>
+          }
+        </ul>
+      </div>
+    } @else if (VEventsData(); as VResult) {
+      @if (VResult.items.length === 0) {
+        <div
+          class="flex flex-col items-center gap-4 rounded-2xl border border-line px-6 py-16 text-center"
+          aria-live="polite"
+        >
+          @if (VHasFilters()) {
+            <p class="text-base font-medium text-ink">No events match your filters.</p>
+            <p class="max-w-md text-sm text-muted-foreground">
+              Try a different search term, city, date or category.
+            </p>
+            <button app-button variant="outline" size="sm" (click)="MClearFilters()">
+              Clear filters
+            </button>
+          } @else {
+            <p class="text-base font-medium text-ink">No upcoming events right now.</p>
+            <p class="max-w-md text-sm text-muted-foreground">
+              Check back soon for new concerts, theater, festivals and more.
+            </p>
+          }
+        </div>
+      } @else {
+        <ul
+          class="grid grid-cols-1 gap-x-6 gap-y-8 transition-opacity duration-150 sm:grid-cols-2 lg:grid-cols-4"
+          [class.opacity-60]="VEvents.isLoading()"
+          [attr.aria-busy]="VEvents.isLoading()"
+        >
+          @for (VEvent of VResult.items; track VEvent.id) {
+            <li>
+              <app-event-card
+                [name]="VEvent.name"
+                [category]="VEvent.category"
+                [startsAt]="VEvent.startsAt"
+                [venue]="VEvent.venue.name"
+                [city]="VEvent.venue.city"
+                [imageUrl]="VEvent.flyerUrl"
+                (open)="MOpenEvent(VEvent.id)"
+              />
+            </li>
+          }
+        </ul>
 
-    <app-pagination [(page)]="VPage" [pageSize]="VPageSize" [total]="VTotal()" />
+        @if (VResult.total > VPageSize) {
+          <app-pagination
+            [page]="VFilters().page"
+            [pageSize]="VPageSize"
+            [total]="VResult.total"
+            (pageChange)="MGoToPage($event)"
+          />
+        }
+      }
+    }
   </section>
 </div>

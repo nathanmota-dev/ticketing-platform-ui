@@ -8,6 +8,12 @@ const VConsumerRoutes: Routes = [
     loadComponent: () => import('./events/events').then((VModule) => VModule.CEvents),
   },
   {
+    path: 'events/:id',
+    title: 'Event Details · Ticketer',
+    loadComponent: () =>
+      import('./event-detail/event-detail').then((VModule) => VModule.CEventDetail),
+  },
+  {
     path: 'create-event',
     title: 'Create Event · Ticketer',
     canMatch: [FCreateEventGuard],

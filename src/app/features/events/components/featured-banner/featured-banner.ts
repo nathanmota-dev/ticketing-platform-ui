@@ -1,9 +1,9 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
+  effect,
   ElementRef,
   input,
   output,
@@ -15,33 +15,52 @@ import { register, type SwiperContainer } from 'swiper/element';
 import { Autoplay } from 'swiper/modules';
 import { CBadge } from '../../../../core/components/badge/badge';
 import { CButton } from '../../../../core/components/button/button';
-import { IEventSummary } from '../../models/event-summary';
+import { IEventSummary } from '../../../../core/interfaces/event/event-summary';
 
 register();
 
 @Component({
   selector: 'app-featured-banner',
-  imports: [CBadge, CButton, DatePipe, DecimalPipe],
+  imports: [CBadge, CButton, DatePipe],
   templateUrl: './featured-banner.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CFeaturedBanner {
   readonly VEvents = input.required<IEventSummary[]>({ alias: 'events' });
+  readonly VLoading = input(false, { alias: 'loading' });
   readonly VAutoplayDelay = input(5000, { alias: 'autoplayDelay' });
   readonly VGetTickets = output<IEventSummary>({ alias: 'getTickets' });
 
+  private readonly VSwiperRef = viewChild<ElementRef<SwiperContainer>>('VSwiperRef');
+
   protected readonly VActiveIndex = signal(0);
 
-  private readonly VSwiperRef = viewChild.required<ElementRef<SwiperContainer>>('VSwiperRef');
+  private VSwiperReady = false;
 
   constructor() {
-    afterNextRender(() => this.MInitSwiper());
+    effect(() => {
+      const VEvents = this.VEvents();
+      const VRef = this.VSwiperRef();
+      if (!VRef || VEvents.length === 0) {
+        this.VActiveIndex.set(0);
+        this.VSwiperReady = false;
+        return;
+      }
+
+      if (this.VSwiperReady) {
+        VRef.nativeElement.swiper?.update();
+        return;
+      }
+
+      this.MInitSwiper(VRef.nativeElement, VEvents.length);
+      this.VSwiperReady = true;
+    });
   }
 
   MGoTo(VIndex: number): void {
     this.VActiveIndex.set(VIndex);
-    this.VSwiperRef().nativeElement.swiper?.slideToLoop(VIndex);
+    this.VSwiperRef()?.nativeElement.swiper?.slideToLoop(VIndex);
   }
 
   MOnSlideChange(VEvent: Event): void {
@@ -49,10 +68,9 @@ export class CFeaturedBanner {
     this.VActiveIndex.set(VSwiper.realIndex);
   }
 
-  private MInitSwiper(): void {
-    const VElement = this.VSwiperRef().nativeElement;
+  private MInitSwiper(VElement: SwiperContainer, VCount: number): void {
     const VReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const VHasManySlides = this.VEvents().length > 1;
+    const VHasManySlides = VCount > 1;
 
     Object.assign(VElement, {
       modules: [Autoplay],

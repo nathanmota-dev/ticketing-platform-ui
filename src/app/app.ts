@@ -1,6 +1,7 @@
+import { ViewportScroller } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { CFooter } from './core/components/footer/footer';
 import { CNavbar, TNavbarVariant } from './core/components/navbar/navbar';
@@ -26,6 +27,7 @@ const VAdminPrefix = '/admin';
 export class CApp {
   private readonly VRouter = inject(Router);
   private readonly VAuth = inject(CAuthFacade);
+  private readonly VScroller = inject(ViewportScroller);
 
   protected readonly VIsAuthenticated = this.VAuth.VIsAuthenticated;
   protected readonly VAdminNavigation = VAdminNavigation;
@@ -68,6 +70,32 @@ export class CApp {
     return VIsOrganizerPage ? 'organizer' : 'consumer';
   });
 
+  constructor() {
+    let VLastPath = FUrlPath(this.VRouter.url);
+    let VLastNavId = 0;
+    let VRestoredId: number | null = null;
+    const VScrollPositions = new Map<number, [number, number]>();
+
+    this.VRouter.events.pipe(takeUntilDestroyed()).subscribe((VEvent) => {
+      if (VEvent instanceof NavigationStart) {
+        VScrollPositions.set(VLastNavId, this.VScroller.getScrollPosition());
+        VRestoredId = VEvent.restoredState?.navigationId ?? null;
+        return;
+      }
+      if (VEvent instanceof NavigationEnd) {
+        VLastNavId = VEvent.id;
+        const VNextPath = FUrlPath(VEvent.urlAfterRedirects);
+        if (VNextPath === VLastPath) {
+          return;
+        }
+        VLastPath = VNextPath;
+        const VPosition: [number, number] =
+          VRestoredId !== null ? (VScrollPositions.get(VRestoredId) ?? [0, 0]) : [0, 0];
+        this.VScroller.scrollToPosition(VPosition);
+      }
+    });
+  }
+
   MOpenLogin(): void {
     void this.VRouter.navigateByUrl(VLoginPath);
   }
@@ -75,4 +103,8 @@ export class CApp {
   MOpenAccount(): void {
     void this.VRouter.navigateByUrl(VAccountPath);
   }
+}
+
+function FUrlPath(VUrl: string): string {
+  return VUrl.split(/[?#]/, 1)[0] || '/';
 }
