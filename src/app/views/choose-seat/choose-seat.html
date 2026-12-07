@@ -1,0 +1,167 @@
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
+  <div class="flex flex-col gap-6">
+    <app-back-link [link]="'/events/' + VEventId()" ariaLabel="Back to Event" />
+    <app-booking-steps current="seat" />
+  </div>
+
+  @if (VLoadError()) {
+    <div
+      class="flex flex-col items-center gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-12 text-center"
+      role="alert"
+    >
+      <p class="text-base font-medium text-danger">{{ VLoadError() }}</p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a
+          routerLink="/"
+          class="inline-flex h-9 items-center justify-center rounded-xl border border-primary px-4 text-sm font-medium text-primary transition-colors hover:bg-primary-100"
+        >
+          Back to Events
+        </a>
+        <button app-button variant="outline" size="sm" (click)="MReloadPage()">Try again</button>
+      </div>
+    </div>
+  } @else if (VLoading()) {
+    <div class="flex flex-col gap-6" aria-live="polite" aria-busy="true">
+      <p class="sr-only">Loading seat map…</p>
+      <div class="h-8 w-2/5 animate-pulse rounded-lg bg-muted"></div>
+      <div class="h-[220px] w-full animate-pulse rounded-3xl bg-muted sm:h-[320px]"></div>
+      <div class="h-96 w-full animate-pulse rounded-2xl bg-muted"></div>
+    </div>
+  } @else {
+    @let VEventValue = VEventData()!;
+
+    <header class="flex flex-col gap-5">
+      <h1 class="text-2xl font-medium text-ink sm:text-[28px]">{{ VEventValue.name }}</h1>
+
+      @if (VEventValue.flyerUrl) {
+        <img
+          class="h-[200px] w-full rounded-3xl object-cover sm:h-[320px] lg:h-[380px]"
+          [src]="VEventValue.flyerUrl"
+          [alt]="VEventValue.name"
+        />
+      } @else {
+        <div
+          class="flex h-[200px] w-full items-center justify-center rounded-3xl bg-linear-to-br from-primary-600 to-ink sm:h-[320px] lg:h-[380px]"
+        >
+          <span class="text-lg font-medium text-primary-200">{{ VEventValue.category }}</span>
+        </div>
+      }
+
+      <div class="flex flex-col gap-1">
+        <p class="text-lg font-medium text-ink">{{ VEventValue.name }}</p>
+        <p class="text-sm text-muted-foreground sm:text-base">
+          {{ VEventValue.startsAt | date: 'EEE, MMMM d · hh:mm a' }} · {{ VEventValue.venue.name }},
+          {{ VEventValue.venue.city }}
+        </p>
+      </div>
+    </header>
+
+    @if (VEventUnavailableReason()) {
+      <div
+        class="flex flex-col items-start gap-3 rounded-2xl border border-line bg-muted px-5 py-4"
+        role="status"
+      >
+        <p class="text-sm font-medium text-ink">{{ VEventUnavailableReason() }}</p>
+        <a
+          [routerLink]="['/events', VEventId()]"
+          class="text-sm font-medium text-primary hover:underline"
+        >
+          Back to Event
+        </a>
+      </div>
+    } @else if (VSections().length === 0) {
+      <div class="rounded-2xl border border-line px-6 py-12 text-center">
+        <p class="text-base font-medium text-ink">No tickets are on sale for this event yet.</p>
+      </div>
+    } @else {
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+        <span class="shrink-0 text-base font-medium text-ink sm:text-lg">Ticket Price:</span>
+        <div class="flex flex-wrap gap-3" role="tablist" aria-label="Event sections">
+          @for (VSection of VSections(); track VSection.sectionId) {
+            @let VIsActive = VActiveSection()?.sectionId === VSection.sectionId;
+            @let VCount = VSelectedCountBySection()[VSection.sectionId] ?? 0;
+            <button
+              type="button"
+              role="tab"
+              class="flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              [class]="
+                VIsActive
+                  ? 'border-primary bg-primary-100 text-primary-600'
+                  : 'border-divider bg-surface text-ink hover:border-primary-300 hover:bg-primary-100/40'
+              "
+              [attr.aria-selected]="VIsActive"
+              [attr.data-section-tab]="VSection.sectionId"
+              (click)="MSelectSectionTab(VSection.sectionId)"
+            >
+              @if (VSection.currentBatch; as VBatch) {
+                <span class="font-semibold tabular-nums">
+                  {{ VBatch.price | currency: 'BRL' }}
+                </span>
+              } @else {
+                <span class="font-medium text-muted-foreground">Sold out</span>
+              }
+              <span class="text-muted-foreground">·</span>
+              <span class="font-medium">{{ VSection.name }}</span>
+              @if (VCount > 0) {
+                <span
+                  class="inline-flex size-5 items-center justify-center rounded-full bg-primary text-xs font-semibold text-surface"
+                >
+                  {{ VCount }}
+                </span>
+              }
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (VActiveSection(); as VCurrentSection) {
+        @if (VCurrentSection.type === 'seated') {
+          @if (VSectionMapError()) {
+            <div
+              class="flex flex-col items-center gap-3 rounded-2xl border border-danger bg-danger-100 px-6 py-10 text-center"
+              role="alert"
+            >
+              <p class="text-sm font-medium text-danger">{{ VSectionMapError() }}</p>
+              <button app-button variant="outline" size="sm" (click)="MRetrySectionMap()">
+                Try again
+              </button>
+            </div>
+          } @else if (VSectionMapLoading() && !VActiveSectionMap()) {
+            <div
+              class="flex h-80 items-center justify-center rounded-2xl border border-line bg-muted/40"
+              aria-live="polite"
+              aria-busy="true"
+            >
+              <p class="text-sm text-muted-foreground">Loading seat map…</p>
+            </div>
+          } @else if (VActiveSectionMap(); as VMap) {
+            <app-seat-map
+              [sectionSeats]="VMap"
+              [selectedTicketIds]="VSelectedTicketIds()"
+              [liveStatus]="VLiveStatus()"
+              [limitReached]="VLimitReached()"
+              (toggleSeat)="MToggleSeat($event)"
+            />
+          }
+        } @else {
+          <app-general-admission-picker
+            [section]="VCurrentSection"
+            [quantity]="VSelectedGaQuantities()[VCurrentSection.sectionId] ?? 0"
+            [remainingCap]="VRemainingCap()"
+            (quantityChange)="MSetGaQuantity(VCurrentSection.sectionId, $event)"
+          />
+        }
+      }
+
+      <app-selection-summary
+        [event]="VEventValue"
+        [selectedSeats]="VSelectedSeats()"
+        [selectedGa]="VSelectedGaItems()"
+        [reserving]="VReserving()"
+        (removeSeat)="MRemoveSeat($event)"
+        (removeGa)="MRemoveGa($event)"
+        (reserve)="MReserve()"
+      />
+    }
+  }
+</section>
