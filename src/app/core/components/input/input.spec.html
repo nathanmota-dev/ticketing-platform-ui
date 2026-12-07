@@ -13,3 +13,11 @@
 />
 <app-input label="Venue name" variant="field" inputId="venue-name" [error]="VError()" />
 <app-input placeholder="Newsletter" variant="outlined" inputId="newsletter-email" [error]="VError()" />
+<app-input
+  label="Event"
+  placeholder="Search by event"
+  variant="plain"
+  type="search"
+  inputId="search-event"
+  [(value)]="VSearch"
+/>

@@ -8,6 +8,7 @@ import { CInput } from './input';
 })
 class CInputHost {
   readonly VValue = signal('');
+  readonly VSearch = signal('');
   readonly VError = signal('');
   VBlurCount = 0;
 
@@ -84,5 +85,26 @@ describe('CInput', () => {
     VFormInput.dispatchEvent(new Event('blur'));
     await VFixture.whenStable();
     expect(VFixture.componentInstance.VBlurCount).toBe(1);
+  });
+
+  it('shows a custom clear button only when a search input has text and clears it on click', async () => {
+    const { VFixture, VElement } = await FSetup();
+    const VSearchInput = VElement.querySelector('#search-event') as HTMLInputElement;
+    expect(VElement.querySelector('[aria-label="Clear search"]')).toBeNull();
+
+    VSearchInput.value = 'Coldplay';
+    VSearchInput.dispatchEvent(new Event('input'));
+    await VFixture.whenStable();
+
+    const VClear = VElement.querySelector('[aria-label="Clear search"]') as HTMLButtonElement;
+    expect(VClear).not.toBeNull();
+    expect(VClear.closest('label')).toBeNull();
+
+    VClear.click();
+    await VFixture.whenStable();
+
+    expect(VFixture.componentInstance.VSearch()).toBe('');
+    expect(VSearchInput.value).toBe('');
+    expect(VElement.querySelector('[aria-label="Clear search"]')).toBeNull();
   });
 });

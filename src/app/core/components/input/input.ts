@@ -3,10 +3,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   input,
   model,
   output,
+  viewChild,
 } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideX } from '@ng-icons/lucide';
+import { HlmInputGroupButton } from '@spartan-ng/helm/input-group';
 
 /**
  * `plain` and `outlined` keep the label inside the box. `form` (auth pages) and `field` (the smaller box of
@@ -18,6 +23,8 @@ let VNextInputId = 0;
 
 @Component({
   selector: 'app-input',
+  imports: [HlmInputGroupButton, NgIcon],
+  viewProviders: [provideIcons({ lucideX })],
   templateUrl: './input.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -35,14 +42,34 @@ export class CInput {
   readonly VError = input('', { alias: 'error' });
   readonly VBlurred = output<void>({ alias: 'blurred' });
 
+  private readonly VInputElement = viewChild<ElementRef<HTMLInputElement>>('VInputRef');
+
   protected readonly VErrorId = computed(() => `${this.VInputId()}-error`);
   protected readonly VLabelAbove = computed(
     () => this.VVariant() === 'form' || this.VVariant() === 'field',
   );
   protected readonly VShowError = computed(() => this.VVariant() !== 'plain' && Boolean(this.VError()));
+  protected readonly VShowClear = computed(
+    () => this.VType() === 'search' && this.VValue().length > 0,
+  );
 
   MOnInput(VEvent: Event): void {
     this.VValue.set((VEvent.target as HTMLInputElement).value);
+  }
+
+  MFocusInput(VEvent: MouseEvent): void {
+    const VTarget = VEvent.target as HTMLElement | null;
+    if (VTarget?.closest('button, a')) {
+      return;
+    }
+    this.VInputElement()?.nativeElement.focus();
+  }
+
+  MClear(VEvent: MouseEvent): void {
+    VEvent.preventDefault();
+    VEvent.stopPropagation();
+    this.VValue.set('');
+    this.VInputElement()?.nativeElement.focus();
   }
 
   MOnBlur(): void {

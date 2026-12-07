@@ -10,8 +10,8 @@
       }
     </label>
   }
-  <label
-    class="flex w-full items-center gap-3 transition-colors duration-150"
+  <div
+    class="flex w-full cursor-text items-center gap-3 transition-colors duration-150"
     [class]="
       VVariant() === 'plain'
         ? 'rounded-xl px-4 py-2.5 focus-within:bg-primary-100'
@@ -30,14 +30,18 @@
                 ? 'border-danger focus-within:border-danger'
                 : 'border-subtle focus-within:border-primary')
     "
+    (click)="MFocusInput($event)"
   >
     <ng-content select="[inputIcon]" />
     <span class="flex min-w-0 flex-1 flex-col gap-0.5">
       @if (!VLabelAbove() && VLabel()) {
-        <span class="text-xs font-semibold text-ink">{{ VLabel() }}</span>
+        <label class="cursor-text text-xs font-semibold text-ink" [for]="VInputId()">
+          {{ VLabel() }}
+        </label>
       }
       <input
-        class="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted-foreground"
+        #VInputRef
+        class="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
         [id]="VInputId()"
         [type]="VType()"
         [attr.name]="VName()"
@@ -52,8 +56,20 @@
         (blur)="MOnBlur()"
       />
     </span>
+    @if (VShowClear()) {
+      <button
+        hlmInputGroupButton
+        size="icon-xs"
+        variant="ghost"
+        class="shrink-0 cursor-pointer rounded-full text-muted-foreground hover:bg-muted hover:text-ink"
+        aria-label="Clear search"
+        (click)="MClear($event)"
+      >
+        <ng-icon name="lucideX" class="text-sm" aria-hidden="true" />
+      </button>
+    }
     <ng-content select="[inputSuffix]" />
-  </label>
+  </div>
   @if (VShowError()) {
     <p class="text-sm text-danger" [id]="VErrorId()">{{ VError() }}</p>
   }
