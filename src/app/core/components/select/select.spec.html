@@ -1,10 +1,12 @@
-<app-select prefix="Sort:" [options]="VOptions" [(value)]="VValue" />
+<app-select prefix="Sort:" selectId="sort-select" [options]="VOptions" [(value)]="VValue" />
 <app-select
   variant="field"
   label="Venue"
   selectId="event-venue"
-  [options]="VOptions"
+  [options]="VFieldOptions"
   [required]="VRequired()"
+  [disabled]="VDisabled()"
   [error]="VError()"
-  [(value)]="VValue"
+  [(value)]="VFieldValue"
+  (blurred)="MOnBlur()"
 />

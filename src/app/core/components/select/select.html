@@ -8,73 +8,75 @@
         }
       </label>
     }
-    <div
-      class="relative flex h-12 w-full items-center rounded-xl border bg-surface transition-colors duration-150"
-      [class]="VError() ? 'border-danger' : 'border-line focus-within:border-primary'"
+    <hlm-select
+      class="w-full"
+      [value]="VValue() || null"
+      [disabled]="VDisabled()"
+      [itemToString]="VItemToString()"
+      (valueChange)="MOnValueChange($event)"
+      (stateChanged)="MOnStateChange($event)"
     >
-      <select
-        class="h-full w-full cursor-pointer appearance-none bg-transparent pr-10 pl-4 text-sm text-ink outline-none"
-        [id]="VSelectId()"
-        [required]="VRequired()"
-        [attr.aria-label]="VLabel() ? null : VAriaLabel()"
-        [attr.aria-invalid]="VError() ? true : null"
-        [attr.aria-describedby]="VError() ? VErrorId() : null"
-        (change)="MOnChange($event)"
-        (blur)="MOnBlur()"
+      <hlm-select-trigger
+        [buttonId]="VSelectId()"
+        [aria-label]="VLabel() ? null : VAriaLabel() || null"
+        [aria-invalid]="VError() ? true : undefined"
+        [aria-describedby]="VError() ? VErrorId() : null"
+        [aria-required]="VRequired()"
+        [class]="
+          'w-full cursor-pointer rounded-xl bg-surface px-4 text-sm text-ink data-[size=default]:h-12 focus-visible:ring-0 data-[matches-spartan-invalid=true]:ring-0 ' +
+          (VError()
+            ? 'border-danger focus-visible:border-danger'
+            : VOpen()
+              ? 'border-primary focus-visible:border-primary'
+              : 'border-line focus-visible:border-primary')
+        "
+        (focusout)="MOnBlur()"
       >
-        @for (VOption of VOptions(); track VOption.value) {
-          <option [value]="VOption.value" [selected]="VOption.value === VValue()">
-            {{ VOption.label }}
-          </option>
-        }
-      </select>
-      <svg
-        class="pointer-events-none absolute right-4 size-4 text-muted-foreground"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m6 9 6 6 6-6" />
-      </svg>
-    </div>
+        <hlm-select-value [placeholder]="VPlaceholderText()" />
+      </hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        <hlm-select-group>
+          @for (VOption of VSelectableOptions(); track VOption.value) {
+            <hlm-select-item [value]="VOption.value">{{ VOption.label }}</hlm-select-item>
+          }
+        </hlm-select-group>
+      </hlm-select-content>
+    </hlm-select>
     @if (VError()) {
       <p class="text-sm text-danger" [id]="VErrorId()">{{ VError() }}</p>
     }
   </div>
 } @else {
-  <label
-    class="relative inline-flex h-10 cursor-pointer items-center gap-1 rounded-xl border border-line pr-9 pl-3.5 font-sans text-sm text-muted-foreground transition-colors duration-150 focus-within:border-primary hover:bg-primary-100"
+  <hlm-select
+    class="inline-block font-sans"
+    [value]="VValue() || null"
+    [disabled]="VDisabled()"
+    [itemToString]="VItemToString()"
+    (valueChange)="MOnValueChange($event)"
+    (stateChanged)="MOnStateChange($event)"
   >
-    @if (VPrefix()) {
-      <span>{{ VPrefix() }}</span>
-    }
-    <select
-      class="cursor-pointer appearance-none bg-transparent text-sm text-muted-foreground outline-none"
-      [attr.aria-label]="VAriaLabel() || VPrefix()"
-      (change)="MOnChange($event)"
-      (blur)="MOnBlur()"
+    <hlm-select-trigger
+      [buttonId]="VSelectId()"
+      [aria-label]="VAriaLabel() || VPrefix() || null"
+      [class]="
+        'w-auto cursor-pointer gap-1.5 rounded-xl bg-transparent px-3.5 text-sm text-muted-foreground hover:bg-primary-100 focus-visible:ring-0 data-[size=default]:h-10 ' +
+        (VOpen() ? 'border-primary bg-primary-100' : 'border-line focus-visible:border-primary')
+      "
+      (focusout)="MOnBlur()"
     >
-      @for (VOption of VOptions(); track VOption.value) {
-        <option [value]="VOption.value" [selected]="VOption.value === VValue()">
-          {{ VOption.label }}
-        </option>
-      }
-    </select>
-    <svg
-      class="pointer-events-none absolute right-3.5 size-4"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  </label>
+      <span class="flex items-center gap-1">
+        @if (VPrefix()) {
+          <span>{{ VPrefix() }}</span>
+        }
+        <hlm-select-value [placeholder]="VPlaceholderText()" />
+      </span>
+    </hlm-select-trigger>
+    <hlm-select-content *hlmSelectPortal>
+      <hlm-select-group>
+        @for (VOption of VSelectableOptions(); track VOption.value) {
+          <hlm-select-item [value]="VOption.value">{{ VOption.label }}</hlm-select-item>
+        }
+      </hlm-select-group>
+    </hlm-select-content>
+  </hlm-select>
 }

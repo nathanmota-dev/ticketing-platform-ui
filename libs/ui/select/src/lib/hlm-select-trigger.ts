@@ -19,6 +19,12 @@ import type { ClassValue } from 'cn';
   imports: [NgIcon, BrnSelectTrigger, BrnFieldControlDescribedBy],
   providers: [provideIcons({ lucideChevronDown })],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[attr.aria-label]': 'null',
+    '[attr.aria-describedby]': 'null',
+    '[attr.aria-invalid]': 'null',
+    '[attr.aria-required]': 'null',
+  },
   template: `
     <button
       brnSelectTrigger
@@ -27,6 +33,9 @@ import type { ClassValue } from 'cn';
       [id]="buttonId()"
       [class]="_computedClass()"
       [aria-invalid]="ariaInvalidInput()"
+      [aria-describedby]="ariaDescribedby()"
+      [attr.aria-label]="ariaLabel()"
+      [attr.aria-required]="ariaRequired() ? 'true' : null"
       [attr.data-size]="size()"
       data-slot="select-trigger"
     >
@@ -62,5 +71,12 @@ export class HlmSelectTrigger {
   public readonly ariaInvalidInput = input<boolean | undefined, BooleanInput>(undefined, {
     transform: (v: BooleanInput) => (v === '' || v === undefined ? undefined : booleanAttribute(v)),
     alias: 'aria-invalid',
+  });
+
+  public readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+  public readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+  public readonly ariaRequired = input<boolean, BooleanInput>(false, {
+    transform: booleanAttribute,
+    alias: 'aria-required',
   });
 }
