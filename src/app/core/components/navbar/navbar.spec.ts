@@ -13,26 +13,22 @@ describe('CNavbar', () => {
     return { VFixture, VElement };
   }
 
-  it('renders the links, the logo and the actions', async () => {
+  it('renders the links, the logo and the login action without a cart button', async () => {
     const { VElement } = await FSetup();
     const VLinks = Array.from(VElement.querySelectorAll('nav a')).map((VLink) =>
       VLink.textContent?.trim(),
     );
     expect(VLinks).toEqual(['Events', 'My Bookings', 'Create Event']);
     expect(VElement.querySelector('img')?.getAttribute('alt')).toBe('Ticketer');
-    expect(VElement.querySelector('button[aria-label="Cart"]')).not.toBeNull();
+    expect(VElement.querySelector('button[aria-label="Cart"]')).toBeNull();
     expect(VElement.textContent).toContain('Login/Register');
   });
 
-  it('emits cart and login when their buttons are clicked', async () => {
+  it('emits login when its button is clicked', async () => {
     const { VFixture, VElement } = await FSetup();
-    let VCartCount = 0;
     let VLoginCount = 0;
-    VFixture.componentInstance.VCart.subscribe(() => VCartCount++);
     VFixture.componentInstance.VLogin.subscribe(() => VLoginCount++);
-    (VElement.querySelector('button[aria-label="Cart"]') as HTMLButtonElement).click();
     (VElement.querySelector('button[app-button]') as HTMLButtonElement).click();
-    expect(VCartCount).toBe(1);
     expect(VLoginCount).toBe(1);
   });
 
@@ -58,7 +54,7 @@ describe('CNavbar', () => {
   it('shows My Account in place of Login/Register for a logged-in user on the consumer variant', async () => {
     const { VFixture, VElement } = await FSetup('consumer', true);
     expect(VElement.textContent).not.toContain('Login/Register');
-    expect(VElement.querySelector('button[aria-label="Cart"]')).not.toBeNull();
+    expect(VElement.querySelector('button[aria-label="Cart"]')).toBeNull();
 
     let VAccountCount = 0;
     let VLoginCount = 0;
