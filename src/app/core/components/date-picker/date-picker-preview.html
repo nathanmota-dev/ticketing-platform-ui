@@ -1,0 +1,28 @@
+<app-date-picker
+  [label]="VLabel()"
+  [placeholder]="VPlaceholder()"
+  [variant]="VVariant()"
+  [withTime]="VWithTime()"
+  [required]="VRequired()"
+  [disabled]="VDisabled()"
+  [error]="VError()"
+  [(value)]="VValue"
+>
+  @if (VVariant() === 'plain') {
+    <svg
+      datePickerIcon
+      class="size-5 shrink-0 text-primary"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M8 2v4M16 2v4" />
+      <rect width="18" height="18" x="3" y="4" rx="2" />
+      <path d="M3 10h18" />
+    </svg>
+  }
+</app-date-picker>

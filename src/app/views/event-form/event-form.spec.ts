@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { CDatePicker } from '../../core/components/date-picker/date-picker';
+import { CSelect } from '../../core/components/select/select';
 import { IAppError } from '../../core/interfaces/common/app-error';
 import { IEvent } from '../../core/interfaces/event/event';
 import { CEventFacade } from '../../core/services/event-facade';
@@ -44,6 +47,19 @@ interface ISetupOptions {
 }
 
 describe('CEventForm', () => {
+  beforeAll(() => {
+    if (!HTMLElement.prototype.scrollIntoView) {
+      HTMLElement.prototype.scrollIntoView = vi.fn();
+    }
+    if (typeof ResizeObserver === 'undefined') {
+      globalThis.ResizeObserver = class {
+        observe(): void {}
+        unobserve(): void {}
+        disconnect(): void {}
+      };
+    }
+  });
+
   async function FSetup({ id, event = VEventMock, facade = {} }: ISetupOptions = {}) {
     const VFacade = {
       MGet: vi.fn(() => of(event)),
@@ -91,11 +107,19 @@ describe('CEventForm', () => {
   });
 
   it('creates a draft without a flyer and goes on to its tickets', async () => {
-    const { VFacade, VNavigate, FSet, FSubmit } = await FSetup();
+    const { VFixture, VFacade, VNavigate, FSet, FSubmit } = await FSetup();
+    const [VCategory, VVenue] = VFixture.debugElement
+      .queryAll(By.directive(CSelect))
+      .map((VDebug) => VDebug.componentInstance as CSelect);
+    const [VStartsAt] = VFixture.debugElement
+      .queryAll(By.directive(CDatePicker))
+      .map((VDebug) => VDebug.componentInstance as CDatePicker);
+
     FSet('#event-name', 'Rock in Rio Warm-up');
-    FSet('#event-category', 'Concert', 'change');
-    FSet('#event-venue', 'v1', 'change');
-    FSet('#event-starts-at', '2099-07-05T18:00');
+    VCategory.VValue.set('Concert');
+    VVenue.VValue.set('v1');
+    VStartsAt.VValue.set('2099-07-05T18:00');
+    await VFixture.whenStable();
     await FSubmit();
 
     expect(VFacade.MCreate).toHaveBeenCalledWith(
@@ -222,6 +246,10 @@ describe('CEventForm', () => {
   it('opens a cancelled event read only', async () => {
     const { VElement } = await FSetup({ id: 'e1', event: { ...VEventMock, status: 'cancelled' } });
     expect((VElement.querySelector('fieldset') as HTMLFieldSetElement).disabled).toBe(true);
+    expect((VElement.querySelector('#event-category') as HTMLButtonElement).disabled).toBe(true);
+    expect((VElement.querySelector('#event-venue') as HTMLButtonElement).disabled).toBe(true);
+    expect((VElement.querySelector('#event-starts-at') as HTMLButtonElement).disabled).toBe(true);
+    expect((VElement.querySelector('#event-ends-at') as HTMLButtonElement).disabled).toBe(true);
     expect(VElement.querySelector('button[type="submit"]')).toBeNull();
     expect(VElement.querySelector('app-listing-preview app-badge')?.textContent?.trim()).toBe(
       'Cancelled',
@@ -308,15 +336,19 @@ describe('CEventForm', () => {
         ),
       },
     });
-    const { VElement } = await FSetup();
-    const VLabels = Array.from(VElement.querySelectorAll('#event-venue option')).map((VOption) =>
-      VOption.textContent?.trim(),
+    const { VFixture, VElement } = await FSetup();
+    (VElement.querySelector('#event-venue') as HTMLButtonElement).click();
+    await VFixture.whenStable();
+    const VLabels = Array.from(document.querySelectorAll<HTMLElement>('hlm-select-item')).map(
+      (VOption) => VOption.textContent?.trim(),
     );
     expect(VLabels).toEqual([
-      'Choose a venue',
       'Arena · Recife · Rua A, 1',
       'Arena · Recife · Rua B, 2',
       'Arena · Natal',
     ]);
+    document.querySelectorAll('.cdk-overlay-container').forEach((VContainer) => {
+      VContainer.innerHTML = '';
+    });
   });
 });

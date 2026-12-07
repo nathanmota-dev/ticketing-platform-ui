@@ -1,0 +1,218 @@
+<div class="flex w-full flex-col gap-2 font-sans">
+  @if (VVariant() === 'field' && VLabel()) {
+    <label class="text-sm font-medium text-ink" [for]="VPickerId()">
+      {{ VLabel() }}
+      @if (VRequired()) {
+        <span class="text-danger" aria-hidden="true">*</span>
+      }
+    </label>
+  }
+
+  <hlm-date-picker
+    #VPickerRef="hlmDatePicker"
+    align="start"
+    captionLayout="dropdown"
+    [date]="VSelectedDate()"
+    [minDate]="VMinDate()"
+    [maxDate]="VMaxDate()"
+    [disabled]="VDisabled()"
+    [autoCloseOnSelect]="!VWithTime()"
+    (dateChange)="MOnDateChange($event)"
+    (stateChanged)="MOnStateChange($event)"
+  >
+    @if (VVariant() === 'plain') {
+      <div
+        hlmDatePickerAnchor
+        [hlmDatePickerAnchorFor]="VPickerRef.popover()"
+        class="flex w-full items-center gap-2 rounded-xl pr-3 transition-colors duration-150"
+        [class]="VOpen() ? 'bg-primary-100' : 'focus-within:bg-primary-100'"
+      >
+        <button
+          type="button"
+          hlmPopoverTrigger
+          [hlmPopoverTriggerFor]="VPickerRef.popover()"
+          [id]="VPickerId()"
+          [disabled]="VDisabled()"
+          [attr.aria-label]="VLabel() || VPlaceholderText()"
+          class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 bg-transparent py-2.5 pl-4 text-left outline-none disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <ng-content select="[datePickerIcon]" />
+          <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+            @if (VLabel()) {
+              <span class="text-xs font-semibold text-ink">{{ VLabel() }}</span>
+            }
+            <span
+              class="truncate text-sm"
+              [class]="VDisplayValue() ? 'text-ink' : 'text-muted-foreground'"
+            >
+              {{ VDisplayValue() || VPlaceholderText() }}
+            </span>
+          </span>
+        </button>
+
+        @if (VShowClear()) {
+          <button
+            hlmInputGroupButton
+            size="icon-xs"
+            variant="ghost"
+            class="shrink-0 cursor-pointer rounded-full text-muted-foreground hover:bg-muted hover:text-ink"
+            aria-label="Clear date"
+            (click)="MClear($event)"
+          >
+            <ng-icon name="lucideX" class="text-sm" aria-hidden="true" />
+          </button>
+        }
+      </div>
+    } @else {
+      <div
+        hlmDatePickerAnchor
+        [hlmDatePickerAnchorFor]="VPickerRef.popover()"
+        class="flex h-12 w-full items-center gap-2 rounded-xl border bg-surface pr-4 transition-colors duration-150"
+        [class]="
+          VError()
+            ? 'border-danger focus-within:border-danger'
+            : VOpen()
+              ? 'border-primary'
+              : 'border-line focus-within:border-primary'
+        "
+      >
+        <button
+          type="button"
+          hlmPopoverTrigger
+          [hlmPopoverTriggerFor]="VPickerRef.popover()"
+          [id]="VPickerId()"
+          [disabled]="VDisabled()"
+          [attr.aria-label]="VLabel() ? null : VPlaceholderText()"
+          [attr.aria-required]="VRequired() ? 'true' : null"
+          [attr.aria-invalid]="VShowError() ? 'true' : null"
+          [attr.aria-describedby]="VShowError() ? VErrorId() : null"
+          class="flex h-full min-w-0 flex-1 cursor-pointer items-center bg-transparent pl-4 text-left text-sm outline-none disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <span
+            class="truncate"
+            [class]="VDisplayValue() ? 'text-ink' : 'text-muted-foreground'"
+          >
+            {{ VDisplayValue() || VPlaceholderText() }}
+          </span>
+        </button>
+
+        @if (VShowClear()) {
+          <button
+            hlmInputGroupButton
+            size="icon-xs"
+            variant="ghost"
+            class="shrink-0 cursor-pointer rounded-full text-muted-foreground hover:bg-muted hover:text-ink"
+            aria-label="Clear date"
+            (click)="MClear($event)"
+          >
+            <ng-icon name="lucideX" class="text-sm" aria-hidden="true" />
+          </button>
+        }
+
+        <button
+          type="button"
+          tabindex="-1"
+          aria-hidden="true"
+          [disabled]="VDisabled()"
+          class="flex shrink-0 cursor-pointer items-center text-muted-foreground transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
+          (click)="MToggle()"
+        >
+          <ng-icon name="lucideCalendar" class="text-base" />
+        </button>
+      </div>
+    }
+
+    <div hlmDatePickerFooter class="flex flex-col border-t border-line bg-surface">
+      @if (VWithTime()) {
+        <div class="flex items-center justify-between gap-3 px-3 py-2.5">
+          <span class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <ng-icon name="lucideClock" class="text-sm" aria-hidden="true" />
+            Time
+          </span>
+          <div class="flex items-center gap-1.5">
+            <hlm-select [value]="VHour()" (valueChange)="MOnHourChange($event)">
+              <hlm-select-trigger
+                size="sm"
+                aria-label="Hour"
+                class="w-[68px] cursor-pointer rounded-lg border-line bg-surface px-2.5 text-sm text-ink focus-visible:border-primary focus-visible:ring-0"
+              >
+                <hlm-select-value />
+              </hlm-select-trigger>
+              <hlm-select-content *hlmSelectPortal class="max-h-56 min-w-[68px]">
+                <hlm-select-group>
+                  @for (VHourOption of VHours; track VHourOption) {
+                    <hlm-select-item [value]="VHourOption">{{ VHourOption }}</hlm-select-item>
+                  }
+                </hlm-select-group>
+              </hlm-select-content>
+            </hlm-select>
+            <span class="text-sm font-medium text-muted-foreground" aria-hidden="true">:</span>
+            <hlm-select [value]="VMinute()" (valueChange)="MOnMinuteChange($event)">
+              <hlm-select-trigger
+                size="sm"
+                aria-label="Minute"
+                class="w-[68px] cursor-pointer rounded-lg border-line bg-surface px-2.5 text-sm text-ink focus-visible:border-primary focus-visible:ring-0"
+              >
+                <hlm-select-value />
+              </hlm-select-trigger>
+              <hlm-select-content *hlmSelectPortal class="max-h-56 min-w-[68px]">
+                <hlm-select-group>
+                  @for (VMinuteOption of VMinutes(); track VMinuteOption) {
+                    <hlm-select-item [value]="VMinuteOption">{{ VMinuteOption }}</hlm-select-item>
+                  }
+                </hlm-select-group>
+              </hlm-select-content>
+            </hlm-select>
+          </div>
+        </div>
+      }
+
+      <div
+        class="flex items-center justify-between gap-2 px-3 py-2"
+        [class]="VWithTime() ? 'border-t border-line' : ''"
+      >
+        @if (VShowClear()) {
+          <button
+            type="button"
+            hlmBtn
+            variant="ghost"
+            size="sm"
+            class="h-8 cursor-pointer rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:text-ink"
+            (click)="MClear()"
+          >
+            Clear
+          </button>
+        } @else {
+          <span></span>
+        }
+
+        @if (VWithTime()) {
+          <button
+            type="button"
+            hlmBtn
+            size="sm"
+            class="h-8 cursor-pointer rounded-lg px-3 text-xs font-medium"
+            (click)="MClose()"
+          >
+            Done
+          </button>
+        } @else {
+          <button
+            type="button"
+            hlmBtn
+            variant="ghost"
+            size="sm"
+            class="h-8 cursor-pointer rounded-lg px-2.5 text-xs font-medium text-primary hover:bg-primary-100 hover:text-primary"
+            (click)="MSelectToday()"
+          >
+            Today
+          </button>
+        }
+      </div>
+    </div>
+  </hlm-date-picker>
+
+  @if (VShowError()) {
+    <p class="text-sm text-danger" [id]="VErrorId()">{{ VError() }}</p>
+  }
+</div>

@@ -1,0 +1,22 @@
+<app-date-picker
+  label="Date"
+  placeholder="Any date"
+  variant="plain"
+  pickerId="search-date"
+  [(value)]="VDate"
+>
+  <span datePickerIcon data-testid="date-icon"></span>
+</app-date-picker>
+
+<app-date-picker
+  label="Starts at"
+  placeholder="Choose start date and time"
+  variant="field"
+  pickerId="event-start"
+  withTime
+  [required]="VRequired()"
+  [disabled]="VDisabled()"
+  [error]="VError()"
+  [(value)]="VDateTime"
+  (blurred)="MOnBlur()"
+/>

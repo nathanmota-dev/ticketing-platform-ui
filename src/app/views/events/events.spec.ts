@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Observable, of, throwError } from 'rxjs';
+import { CDatePicker } from '../../core/components/date-picker/date-picker';
 import { IPagedResponse } from '../../core/interfaces/common/paged-response';
 import { IEventQuery } from '../../core/interfaces/event/event-query';
 import { IEventSummary } from '../../core/interfaces/event/event-summary';
@@ -115,16 +117,18 @@ describe('CEvents', () => {
 
   it('submits search, city and date filters to the API and URL', async () => {
     const { VHarness, VElement, VRouter, VCalls } = await FSetup();
-    const [VSearch, VCity, VDate] = Array.from(
+    const [VSearch, VCity] = Array.from(
       VElement.querySelectorAll<HTMLInputElement>('app-search-bar input'),
     );
+    const VDatePicker = VHarness.fixture.debugElement.query(By.directive(CDatePicker))
+      .componentInstance as CDatePicker;
 
     VSearch.value = 'Coldplay';
     VSearch.dispatchEvent(new Event('input'));
     VCity.value = 'London';
     VCity.dispatchEvent(new Event('input'));
-    VDate.value = '2027-03-16';
-    VDate.dispatchEvent(new Event('input'));
+    VDatePicker.VValue.set('2027-03-16');
+    await VHarness.fixture.whenStable();
     (VElement.querySelector('app-search-bar form') as HTMLFormElement).dispatchEvent(
       new Event('submit', { cancelable: true }),
     );

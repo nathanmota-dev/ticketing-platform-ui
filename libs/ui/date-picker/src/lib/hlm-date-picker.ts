@@ -53,7 +53,7 @@ export const HLM_DATE_PICKER_VALUE_ACCESSOR = {
     >
       <ng-content />
 
-      <hlm-popover-content class="w-fit p-0" *hlmPopoverPortal="let ctx">
+      <hlm-popover-content class="w-fit gap-0 overflow-hidden p-0" *hlmPopoverPortal="let ctx">
         <ng-content select="[hlmDatePickerHeader]" />
         <hlm-calendar
           class="rounded-none border-0"
@@ -127,6 +127,7 @@ export class HlmDatePicker<T> implements BrnDatePickerBase<T>, ControlValueAcces
   });
 
   public readonly dateChange = output<T | null>();
+  public readonly stateChanged = output<BrnOverlayState>();
 
   public readonly labelableId = computed(() => this._trigger()?.triggerId());
 
@@ -140,6 +141,7 @@ export class HlmDatePicker<T> implements BrnDatePickerBase<T>, ControlValueAcces
 
   protected _onStateChange(state: BrnOverlayState) {
     this._popoverState.set(state);
+    this.stateChanged.emit(state);
     if (state === 'closed') this._onTouched?.();
   }
 

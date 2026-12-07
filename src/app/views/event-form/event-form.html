@@ -65,6 +65,7 @@
                 label="Category"
                 selectId="event-category"
                 required
+                [disabled]="VReadOnly()"
                 [options]="VCategories"
                 [value]="VDraft().category"
                 [error]="VErrors().category ?? ''"
@@ -76,6 +77,7 @@
                 label="Venue"
                 selectId="event-venue"
                 required
+                [disabled]="VReadOnly()"
                 [options]="VVenueOptions()"
                 [value]="VDraft().venueId"
                 [error]="VErrors().venueId ?? ''"
@@ -84,22 +86,27 @@
               />
             </div>
             <div class="grid grid-cols-2 gap-4">
-              <app-input
+              <app-date-picker
                 label="Starts at"
-                type="datetime-local"
+                placeholder="Choose start date and time"
                 variant="field"
-                inputId="event-starts-at"
+                pickerId="event-starts-at"
+                withTime
                 required
+                [clearable]="false"
+                [disabled]="VReadOnly()"
                 [value]="VDraft().startsAt"
                 [error]="VErrors().startsAt ?? ''"
                 (valueChange)="MSet('startsAt', $event)"
                 (blurred)="MBlur('startsAt')"
               />
-              <app-input
+              <app-date-picker
                 label="Ends at (optional)"
-                type="datetime-local"
+                placeholder="Choose end date and time"
                 variant="field"
-                inputId="event-ends-at"
+                pickerId="event-ends-at"
+                withTime
+                [disabled]="VReadOnly()"
                 [value]="VDraft().endsAt"
                 [error]="VErrors().endsAt ?? ''"
                 (valueChange)="MSet('endsAt', $event)"
