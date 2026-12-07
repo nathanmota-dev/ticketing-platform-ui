@@ -1,0 +1,146 @@
+<section class="flex flex-col gap-6 font-sans" aria-labelledby="selection-summary-title">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <h2 id="selection-summary-title" class="text-xl font-medium text-ink">Selected Tickets</h2>
+    @if (VTotalCount() >= VMaxTickets) {
+      <p class="text-xs font-medium text-primary-600" role="status">
+        Maximum of {{ VMaxTickets }} tickets per reservation reached.
+      </p>
+    }
+  </div>
+
+  @if (VTotalCount() === 0) {
+    <div class="rounded-2xl border border-line bg-surface px-6 py-10 text-center">
+      <p class="text-base font-medium text-ink">No tickets selected yet</p>
+      <p class="mt-1 text-sm text-muted-foreground">
+        Click available seats on the map above or choose a quantity in a standing section to continue.
+      </p>
+    </div>
+  } @else {
+    <ul class="flex flex-col divide-y divide-line border-t border-b border-line">
+      @for (VSeat of VSelectedSeats(); track VSeat.ticketId) {
+        <li
+          class="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between"
+          data-testid="selected-seat-item"
+        >
+          <div class="flex items-center gap-4">
+            @if (VEvent().flyerUrl) {
+              <img
+                class="h-20 w-28 shrink-0 rounded-xl object-cover"
+                [src]="VEvent().flyerUrl"
+                [alt]="VEvent().name"
+              />
+            } @else {
+              <div
+                class="flex h-20 w-28 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-600 to-ink px-2 text-center text-xs font-medium text-primary-200"
+              >
+                {{ VEvent().category }}
+              </div>
+            }
+
+            <div class="flex min-w-0 flex-col gap-1">
+              <p class="truncate text-lg font-medium text-ink">{{ VEvent().name }}</p>
+              <p class="text-sm text-muted-foreground">
+                {{ VEvent().startsAt | date: 'MMMM d, EEE. hh:mm a' }} · {{ VSeat.sectionName }}
+              </p>
+              <p class="text-sm font-medium text-ink">
+                {{ VSeat.sectionName }}, Row {{ VSeat.row }}, Seat {{ VSeat.number }}
+              </p>
+              <p class="text-sm font-medium text-ink">Price {{ VSeat.price | currency: 'BRL' }}</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="self-start cursor-pointer text-sm font-medium text-primary-600 transition-colors hover:text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50 sm:self-center"
+            [disabled]="VReserving()"
+            (click)="VRemoveSeat.emit(VSeat.ticketId)"
+          >
+            Remove
+          </button>
+        </li>
+      }
+
+      @for (VGa of VSelectedGa(); track VGa.sectionId) {
+        <li
+          class="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between"
+          data-testid="selected-ga-item"
+        >
+          <div class="flex items-center gap-4">
+            @if (VEvent().flyerUrl) {
+              <img
+                class="h-20 w-28 shrink-0 rounded-xl object-cover"
+                [src]="VEvent().flyerUrl"
+                [alt]="VEvent().name"
+              />
+            } @else {
+              <div
+                class="flex h-20 w-28 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-600 to-ink px-2 text-center text-xs font-medium text-primary-200"
+              >
+                {{ VEvent().category }}
+              </div>
+            }
+
+            <div class="flex min-w-0 flex-col gap-1">
+              <p class="truncate text-lg font-medium text-ink">{{ VEvent().name }}</p>
+              <p class="text-sm text-muted-foreground">
+                {{ VEvent().startsAt | date: 'MMMM d, EEE. hh:mm a' }} · {{ VGa.sectionName }}
+              </p>
+              <p class="text-sm font-medium text-ink">
+                {{ VGa.sectionName }} · {{ VGa.quantity }} × General Admission
+              </p>
+              <p class="text-sm font-medium text-ink">
+                Price {{ VGa.quantity * VGa.unitPrice | currency: 'BRL' }}
+                <span class="font-normal text-muted-foreground">
+                  ({{ VGa.unitPrice | currency: 'BRL' }} each)
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="self-start cursor-pointer text-sm font-medium text-primary-600 transition-colors hover:text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50 sm:self-center"
+            [disabled]="VReserving()"
+            (click)="VRemoveGa.emit(VGa.sectionId)"
+          >
+            Remove
+          </button>
+        </li>
+      }
+    </ul>
+
+    <div class="flex flex-col gap-3">
+      <div class="flex items-center justify-between text-base text-ink">
+        <span>Subtotal</span>
+        <span class="font-medium tabular-nums">{{ VTotalAmount() | currency: 'BRL' }}</span>
+      </div>
+      <div class="flex items-center justify-between border-t border-line pt-3 text-lg font-semibold text-ink">
+        <span>
+          Total BRL ({{ VTotalCount() }} {{ VTotalCount() === 1 ? 'item' : 'items' }})
+        </span>
+        <span class="tabular-nums" data-testid="selection-total">
+          {{ VTotalAmount() | currency: 'BRL' }}
+        </span>
+      </div>
+    </div>
+  }
+
+  <div class="flex flex-col items-center gap-2 pt-2">
+    <button
+      app-button
+      size="xl"
+      class="w-full max-w-[396px]"
+      [disabled]="VTotalCount() === 0"
+      [loading]="VReserving()"
+      data-testid="reserve-button"
+      (click)="VReserve.emit()"
+    >
+      {{ VActionLabel() }}
+    </button>
+    @if (VTotalCount() > 0) {
+      <p class="text-xs text-muted-foreground">
+        Seats will be held for 10 minutes while you complete checkout.
+      </p>
+    }
+  </div>
+</section>

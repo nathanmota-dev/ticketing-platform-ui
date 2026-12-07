@@ -129,4 +129,97 @@ describe('CTicketFacade', () => {
     expect(VSuccessToast).toHaveBeenCalledExactlyOnceWith('Ticket batch created.');
     VHttp.verify();
   });
+
+  it('reads one section with its seat map', async () => {
+    const { VTickets, VHttp } = FSetup();
+    const VResponse = {
+      eventId: VEventId,
+      section: {
+        sectionId: VSectionId,
+        name: 'Lower Seats',
+        type: 'seated' as const,
+        capacity: 10,
+        ticketCount: 10,
+        currentBatch: { number: 1, price: 280, quantity: 10, available: 8 },
+        batches: [{ number: 1, price: 280, quantity: 10, available: 8 }],
+      },
+      seats: [],
+    };
+    const VSeats = firstValueFrom(VTickets.MGetSectionSeats(VEventId, VSectionId));
+
+    VHttp.expectOne({
+      method: 'GET',
+      url: `${VEnvironment.UrlBack}/events/${VEventId}/tickets/sections/${VSectionId}`,
+    }).flush(VResponse);
+
+    expect(await VSeats).toEqual(VResponse);
+    VHttp.verify();
+  });
+
+  it('streams SSE seat changes and closes EventSource on unsubscribe', () => {
+    const { VTickets } = FSetup();
+    const VListeners = new Map<string, EventListener>();
+    const VClose = vi.fn();
+    const VOriginalEventSource = globalThis.EventSource;
+
+    class CFakeEventSource {
+      readonly url: string;
+      readonly withCredentials: boolean;
+      constructor(VUrl: string, VInit?: EventSourceInit) {
+        this.url = VUrl;
+        this.withCredentials = Boolean(VInit?.withCredentials);
+      }
+      addEventListener(VType: string, VListener: EventListener): void {
+        VListeners.set(VType, VListener);
+      }
+      removeEventListener(VType: string): void {
+        VListeners.delete(VType);
+      }
+      close = VClose;
+    }
+
+    vi.stubGlobal('EventSource', CFakeEventSource);
+    try {
+      const VReceived: unknown[] = [];
+      const VSub = VTickets.MStreamSeatChanges(VEventId).subscribe((VEvent) =>
+        VReceived.push(VEvent),
+      );
+
+      VListeners.get('ready')?.({
+        data: JSON.stringify({ eventId: VEventId }),
+      } as MessageEvent<string>);
+      VListeners.get('seats')?.({
+        data: JSON.stringify({
+          eventId: VEventId,
+          occurredAt: '2026-12-07T10:00:00Z',
+          seats: [{ sectionId: VSectionId, seatId: 's1', ticketId: 't1', status: 'taken' }],
+        }),
+      } as MessageEvent<string>);
+      VListeners.get('resync')?.({
+        data: JSON.stringify({ reason: 'slow_client' }),
+      } as MessageEvent<string>);
+      VListeners.get('heartbeat')?.({ data: '{}' } as MessageEvent<string>);
+      VListeners.get('error')?.(new Event('error'));
+
+      expect(VReceived).toEqual([
+        { type: 'ready', eventId: VEventId },
+        {
+          type: 'seats',
+          change: {
+            eventId: VEventId,
+            occurredAt: '2026-12-07T10:00:00Z',
+            seats: [{ sectionId: VSectionId, seatId: 's1', ticketId: 't1', status: 'taken' }],
+          },
+        },
+        { type: 'resync', reason: 'slow_client' },
+        { type: 'heartbeat' },
+        { type: 'reconnecting' },
+      ]);
+
+      VSub.unsubscribe();
+      expect(VClose).toHaveBeenCalledOnce();
+    } finally {
+      vi.stubGlobal('EventSource', VOriginalEventSource);
+    }
+  });
 });

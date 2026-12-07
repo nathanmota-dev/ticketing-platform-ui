@@ -14,7 +14,7 @@ export const VBookingSteps: IBookingStepItem[] = [
   { step: 'ticket', label: 'Get Ticket' },
 ];
 
-/** The 4-step consumer booking progress bar shown at the top of the event and checkout flow. */
+/** The 4-step consumer booking progress bar shown at the top of the event, queue, seat, and checkout flow. */
 @Component({
   selector: 'app-booking-steps',
   templateUrl: './booking-steps.html',

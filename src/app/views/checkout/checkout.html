@@ -1,0 +1,188 @@
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-10 font-sans">
+  <app-booking-steps current="checkout" />
+
+  @if (VLoadError()) {
+    <div
+      class="mx-auto flex w-full max-w-[616px] flex-col items-center gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-12 text-center"
+      role="alert"
+    >
+      <p class="text-base font-medium text-danger">{{ VLoadError() }}</p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a
+          routerLink="/"
+          class="inline-flex h-9 items-center justify-center rounded-xl border border-primary px-4 text-sm font-medium text-primary transition-colors hover:bg-primary-100"
+        >
+          Back to Events
+        </a>
+        <button app-button variant="outline" size="sm" (click)="MReload()">Try again</button>
+      </div>
+    </div>
+  } @else if (VLoading()) {
+    <div class="flex flex-col gap-8" aria-live="polite" aria-busy="true">
+      <p class="sr-only">Loading your reservation…</p>
+      <div class="mx-auto h-20 w-72 animate-pulse rounded-xl bg-muted"></div>
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-2">
+        <div class="h-80 animate-pulse rounded-2xl bg-muted"></div>
+        <div class="h-96 animate-pulse rounded-2xl bg-muted"></div>
+      </div>
+    </div>
+  } @else {
+    @let VBookingValue = VBooking()!;
+
+    <header class="flex flex-col items-center gap-3 text-center">
+      <h1 class="text-2xl font-medium text-ink">Checkout</h1>
+      <p class="text-sm text-subtle">
+        Your seats are held for 10 minutes. Pay before the timer ends.
+      </p>
+
+      <div
+        class="mt-1 inline-flex items-center gap-2.5 rounded-lg border border-line bg-surface px-4 py-2.5 text-lg font-medium text-danger tabular-nums"
+        data-testid="hold-timer"
+        aria-live="off"
+      >
+        <svg
+          class="size-5 shrink-0 text-ink"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="10" x2="14" y1="2" y2="2" />
+          <line x1="12" x2="15" y1="14" y2="11" />
+          <circle cx="12" cy="14" r="8" />
+        </svg>
+        <span>{{ VFormattedTimer() }}</span>
+      </div>
+    </header>
+
+    @if (VIsExpired()) {
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-5 py-4"
+        role="alert"
+        data-testid="booking-expired-banner"
+      >
+        <p class="text-sm font-medium text-danger">
+          This reservation has expired and its seats were released.
+        </p>
+        <a
+          [routerLink]="['/events', VBookingValue.eventId]"
+          class="text-sm font-medium text-danger underline"
+        >
+          Choose seats again
+        </a>
+      </div>
+    } @else if (VBookingValue.status === 'cancelled') {
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-muted px-5 py-4"
+        role="status"
+      >
+        <p class="text-sm font-medium text-ink">This reservation was cancelled.</p>
+        <a
+          [routerLink]="['/events', VBookingValue.eventId]"
+          class="text-sm font-medium text-primary hover:underline"
+        >
+          Back to Event
+        </a>
+      </div>
+    } @else if (VBookingValue.status === 'confirmed') {
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-success bg-success-100 px-5 py-4"
+        role="status"
+      >
+        <p class="text-sm font-medium text-success">This booking is already confirmed.</p>
+        <a routerLink="/" class="text-sm font-medium text-success underline">Browse Events</a>
+      </div>
+    }
+
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:items-start">
+      <section class="flex flex-col gap-6" aria-labelledby="ticket-list-title">
+        <h2 id="ticket-list-title" class="text-2xl font-medium text-ink">Your Ticket List</h2>
+
+        <ul class="flex flex-col divide-y divide-line border-t border-b border-line">
+          @for (VItem of VBookingValue.items; track VItem.ticketId) {
+            <li
+              class="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between"
+              data-testid="checkout-ticket-item"
+            >
+              <div class="flex items-center gap-4">
+                @if (VEventData()?.flyerUrl; as VFlyer) {
+                  <img
+                    class="h-24 w-[120px] shrink-0 rounded-xl object-cover"
+                    [src]="VFlyer"
+                    [alt]="VBookingValue.eventName"
+                  />
+                } @else {
+                  <div
+                    class="flex h-24 w-[120px] shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-600 to-ink px-2 text-center text-xs font-medium text-primary-200"
+                  >
+                    {{ VEventData()?.category ?? 'Ticket' }}
+                  </div>
+                }
+
+                <div class="flex min-w-0 flex-col gap-1">
+                  <p class="truncate text-lg font-medium text-ink">{{ VBookingValue.eventName }}</p>
+                  <p class="text-sm text-muted-foreground">
+                    {{ VBookingValue.eventStartsAt | date: 'MMMM d, EEE. hh:mm a' }}
+                  </p>
+                  <p class="text-sm font-medium text-ink">
+                    @if (VItem.row !== null && VItem.seatNumber !== null) {
+                      {{ VItem.sectionName }}, Row {{ VItem.row }}, Seat {{ VItem.seatNumber }}
+                    } @else {
+                      {{ VItem.sectionName }} · General Admission
+                    }
+                  </p>
+                </div>
+              </div>
+
+              <p class="shrink-0 text-base font-medium text-ink tabular-nums">
+                {{ VItem.price | currency: 'BRL' }}
+              </p>
+            </li>
+          }
+        </ul>
+
+        <div class="flex items-center justify-between text-lg text-ink">
+          <span>
+            Total BRL ({{ VBookingValue.items.length }}
+            {{ VBookingValue.items.length === 1 ? 'item' : 'items' }})
+          </span>
+          <span class="font-semibold tabular-nums" data-testid="checkout-total">
+            {{ VBookingValue.totalAmount | currency: 'BRL' }}
+          </span>
+        </div>
+
+        @if (VIsPendingActive()) {
+          <button
+            type="button"
+            class="inline-flex w-fit cursor-pointer items-center gap-2 text-sm font-medium text-danger transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+            data-testid="cancel-reservation-button"
+            (click)="MOnCancelClick()"
+          >
+            <svg
+              class="size-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+            <span>Cancel reservation and release seats</span>
+          </button>
+        }
+      </section>
+
+      <app-payment-details-card
+        [totalAmount]="VBookingValue.totalAmount"
+        [disabled]="!VIsPendingActive()"
+        (payAttempt)="MOnPayAttempt()"
+      />
+    </div>
+  }
+</section>

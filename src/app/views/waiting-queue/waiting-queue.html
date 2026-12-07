@@ -1,0 +1,122 @@
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-10 font-sans">
+  <app-booking-steps current="seat" />
+
+  @if (VEventLoadError()) {
+    <div
+      class="mx-auto flex w-full max-w-[616px] flex-col items-center gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-12 text-center"
+      role="alert"
+    >
+      <p class="text-base font-medium text-danger">{{ VEventLoadError() }}</p>
+      <a
+        routerLink="/"
+        class="inline-flex h-10 items-center justify-center rounded-2xl border border-primary px-6 text-sm font-medium text-primary transition-colors hover:bg-primary-100"
+      >
+        Back to Events
+      </a>
+    </div>
+  } @else if (VEventUnavailableReason()) {
+    <div
+      class="mx-auto flex w-full max-w-[616px] flex-col items-center gap-4 rounded-2xl border border-line bg-muted px-6 py-12 text-center"
+      role="status"
+    >
+      <p class="text-base font-medium text-ink">{{ VEventUnavailableReason() }}</p>
+      <a
+        [routerLink]="['/events', VEventId()]"
+        class="inline-flex h-10 items-center justify-center rounded-2xl border border-primary px-6 text-sm font-medium text-primary transition-colors hover:bg-primary-100"
+      >
+        Back to Event
+      </a>
+    </div>
+  } @else {
+    <header class="flex flex-col items-center gap-2 text-center">
+      <h1 class="text-2xl font-medium text-ink">You’re in the Waiting Line</h1>
+      <p class="text-sm text-muted-foreground">
+        Lots of people are buying right now. We save your place.
+      </p>
+    </header>
+
+    @if (VLoading()) {
+      <div
+        class="mx-auto flex w-full max-w-[616px] flex-col items-center gap-6 rounded-2xl border border-line bg-surface px-6 py-12 sm:px-14"
+        aria-live="polite"
+        aria-busy="true"
+      >
+        <p class="sr-only">Checking your place in the waiting line…</p>
+        <div class="h-4 w-56 animate-pulse rounded bg-muted"></div>
+        <div class="h-24 w-36 animate-pulse rounded-xl bg-muted"></div>
+        <div class="h-2 w-full animate-pulse rounded-full bg-muted"></div>
+        <div class="h-4 w-64 animate-pulse rounded bg-muted"></div>
+      </div>
+    } @else if (VQueueError()) {
+      <div
+        class="mx-auto flex w-full max-w-[616px] flex-col items-center gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-10 text-center"
+        role="alert"
+      >
+        <p class="text-base font-medium text-danger">{{ VQueueError() }}</p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button app-button variant="outline" rounded="full" (click)="MRetry()">Try again</button>
+          <a
+            [routerLink]="['/events', VEventId()]"
+            class="inline-flex h-10 items-center justify-center rounded-full border border-line bg-surface px-6 text-sm font-medium text-ink transition-colors hover:bg-muted"
+          >
+            Back to Event
+          </a>
+        </div>
+      </div>
+    } @else {
+      <div
+        class="mx-auto flex w-full max-w-[616px] flex-col items-center gap-5 rounded-2xl border border-line bg-surface px-6 py-10 text-center sm:px-14 sm:py-12"
+        aria-live="polite"
+      >
+        @if (VEventData(); as VEventValue) {
+          <p class="text-sm font-medium text-ink">
+            {{ VEventValue.name }} · {{ VEventValue.startsAt | date: 'EEE, MMMM d' }}
+          </p>
+        }
+
+        <p
+          class="text-7xl font-semibold leading-none text-primary tabular-nums sm:text-[96px]"
+          data-testid="queue-position"
+        >
+          {{ VPosition() }}
+        </p>
+
+        <p class="text-base text-ink">Your place in line</p>
+
+        <div
+          class="h-2 w-full overflow-hidden rounded-full bg-primary-100"
+          role="progressbar"
+          aria-label="Waiting line progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="VProgressPercent()"
+        >
+          <div
+            class="h-full rounded-full bg-primary transition-all duration-300"
+            [style.width.%]="VProgressPercent()"
+          ></div>
+        </div>
+
+        <p class="text-sm text-muted-foreground" data-testid="queue-counts">
+          {{ VAheadLabel() }} · {{ VWaitingCountLabel() }}
+        </p>
+
+        <div class="flex w-full flex-col gap-2.5 border-t border-line pt-4 text-[13px] text-muted-foreground">
+          <p>This page updates by itself. No need to refresh.</p>
+          <p>When it’s your turn, you’ll have a few minutes to choose your seats.</p>
+          <p>Only a few people buy at the same time, so nobody loses a seat while paying.</p>
+        </div>
+
+        <button
+          app-button
+          variant="outline"
+          rounded="full"
+          [loading]="VLeaving()"
+          (click)="MLeaveLine()"
+        >
+          Leave the line
+        </button>
+      </div>
+    }
+  }
+</section>

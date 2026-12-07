@@ -30,7 +30,7 @@ export const FAuthErrorInterceptor: HttpInterceptorFn = (VRequest, VNext) => {
           VAuth.MClearSession();
           VToast.MWarning(VSessionExpiredMessage, { id: 'auth-session-expired' });
           void VRouter.navigateByUrl(FLoginPathFor(VRouter.url));
-        } else if (VError.status === 403) {
+        } else if (VError.status === 403 && !FIsWaitingQueuePassRequired(VError)) {
           VToast.MError(VErrorMessages.Forbidden, { id: 'auth-forbidden' });
           void VRouter.navigateByUrl(VHomePath);
         }
@@ -44,5 +44,16 @@ function FIsSessionProbe(VRequest: HttpRequest<unknown>): boolean {
   const VEndpoint = VEnvironment.ApiEndpoint.AuthEndpoint;
   return (
     VRequest.url === VEndpoint.Login || (VRequest.method === 'GET' && VRequest.url === VEndpoint.Me)
+  );
+}
+
+/** A 403 because the waiting-queue pass expired is handled by the booking page, not as a missing role. */
+function FIsWaitingQueuePassRequired(VError: HttpErrorResponse): boolean {
+  const VBody = VError.error;
+  return (
+    typeof VBody === 'object' &&
+    VBody !== null &&
+    !Array.isArray(VBody) &&
+    (VBody as Record<string, unknown>)['code'] === 'WaitingQueuePassRequired'
   );
 }

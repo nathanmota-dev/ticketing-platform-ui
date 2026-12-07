@@ -2,6 +2,8 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable, tap } from 'rxjs';
 import { IEventTickets } from '../interfaces/ticket/event-tickets';
 import { IGenerateTicketsRequest } from '../interfaces/ticket/generate-tickets-request';
+import { TSeatStreamEvent } from '../interfaces/ticket/seat-change';
+import { ISectionSeats } from '../interfaces/ticket/section-seats';
 import { ITicketBatch } from '../interfaces/ticket/ticket-batch';
 import { ITicketBatchRequest } from '../interfaces/ticket/ticket-batch-request';
 import { CTicketHttpService } from './ticket-http-service';
@@ -16,6 +18,16 @@ export class CTicketFacade {
   /** Batches, tickets and the batch on sale of every section of the event's venue. */
   MGetAvailability(VEventId: string): Observable<IEventTickets> {
     return this.VTicketHttp.MGetAvailability(VEventId);
+  }
+
+  /** One section of the event with its full seat map (`seats` is empty for `general_admission`). */
+  MGetSectionSeats(VEventId: string, VSectionId: string): Observable<ISectionSeats> {
+    return this.VTicketHttp.MGetSectionSeats(VEventId, VSectionId);
+  }
+
+  /** Real-time SSE stream of seat changes (`ready`, `seats`, `resync`, `heartbeat`) for a published event. */
+  MStreamSeatChanges(VEventId: string): Observable<TSeatStreamEvent> {
+    return this.VTicketHttp.MStreamSeatChanges(VEventId);
   }
 
   /** Labels of the rows of a seated section that still have a seat without a ticket, in the venue's order. */
