@@ -1,4 +1,9 @@
-import { FLandingPathFor, FOrganizerReturnUrl, FSafeReturnUrl } from './auth-redirect';
+import {
+  FLandingPathFor,
+  FLogoutPathFor,
+  FOrganizerReturnUrl,
+  FSafeReturnUrl,
+} from './auth-redirect';
 
 describe('FSafeReturnUrl', () => {
   it('keeps a path inside the app', () => {
@@ -51,5 +56,15 @@ describe('FOrganizerReturnUrl', () => {
 
   it('ignores the return url of a customer', () => {
     expect(FOrganizerReturnUrl('/organizer/venues', ['customer'])).toBe('/create-event');
+  });
+});
+
+describe('FLogoutPathFor', () => {
+  it.each([
+    [['customer'], '/login'],
+    [['organizer', 'customer'], '/organizer/login'],
+    [['organizer', 'admin'], '/login'],
+  ] as const)('sends %j to %s', (VRoles, VPath) => {
+    expect(FLogoutPathFor(VRoles)).toBe(VPath);
   });
 });

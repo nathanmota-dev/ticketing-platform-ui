@@ -4,7 +4,7 @@ import { FGuestGuard } from '../core/guards/guest-guard';
 import { FOrganizerGuestGuard } from '../core/guards/organizer-guest-guard';
 
 /**
- * Login and register of the consumer and of the organizer, only for visitors, and the logged-in home.
+ * Login and register of the consumer and of the organizer, only for visitors, and the home and account of any logged-in user.
  * Spread into `app.routes.ts`, not loaded under an empty path: an empty-path parent with no matching child
  * would still match `/` and hide the consumer routes after it.
  */
@@ -36,6 +36,12 @@ const VAuthRoutes: Routes = [
       import('./organizer-register/organizer-register').then(
         (VModule) => VModule.COrganizerRegister,
       ),
+  },
+  {
+    path: 'account',
+    title: 'My Account · Ticketer',
+    canMatch: [FAuthGuard],
+    loadComponent: () => import('./account/account').then((VModule) => VModule.CAccount),
   },
   {
     path: 'home',

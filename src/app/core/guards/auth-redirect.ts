@@ -14,6 +14,9 @@ export const VOrganizerHomePath = '/organizer/events';
 /** Where an admin goes after login. */
 export const VAdminHomePath = '/admin';
 
+/** The account of the logged-in user, for every role. */
+export const VAccountPath = '/account';
+
 /** The invitation to become an organizer. It also tells a customer that they need an organizer account. */
 export const VCreateEventPath = '/create-event';
 
@@ -26,6 +29,13 @@ export const VOrganizerRegisterPath = '/organizer/register';
 /** The login page for who was at `VUrl`: the organizer pages have their own. */
 export function FLoginPathFor(VUrl: string): string {
   return FIsUnder(VUrl, VOrganizerPrefix) ? VOrganizerLoginPath : VLoginPath;
+}
+
+/** The login page a user sees after logging out: an organizer gets their own. */
+export function FLogoutPathFor(VRoles: readonly TRole[]): string {
+  return VRoles.includes('organizer') && !VRoles.includes('admin')
+    ? VOrganizerLoginPath
+    : VLoginPath;
 }
 
 /** The login page of the area, remembering the page the visitor tried to open. */

@@ -1,0 +1,55 @@
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
+  <header class="flex flex-col gap-1">
+    <h1 class="text-2xl font-medium text-ink">My Account</h1>
+    <p class="text-sm text-muted-foreground">Your details and what your account can do.</p>
+  </header>
+
+  @if (VUser(); as VAccount) {
+    <div class="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-6">
+      <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex min-w-0 items-center gap-4">
+          <span
+            class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-100 text-2xl font-semibold text-primary"
+            aria-hidden="true"
+          >
+            {{ VInitial() }}
+          </span>
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <h2 class="text-lg font-medium wrap-anywhere text-ink">{{ VAccount.name }}</h2>
+            <p class="text-sm wrap-anywhere text-muted-foreground">{{ VAccount.email }}</p>
+          </div>
+        </div>
+        <button
+          app-button
+          type="button"
+          variant="outline"
+          class="shrink-0"
+          [loading]="VLoggingOut()"
+          (click)="MLogout()"
+        >
+          Log out
+        </button>
+      </div>
+
+      <dl class="grid gap-6 border-t border-line pt-6 text-sm sm:grid-cols-2">
+        <div class="flex flex-col gap-2">
+          <dt class="text-muted-foreground">Access</dt>
+          @for (VRole of VRoles(); track VRole.role) {
+            <dd class="flex flex-wrap items-center gap-2 text-ink">
+              <app-badge [label]="VRole.label" [variant]="VRole.badge" />
+              {{ VRole.description }}
+            </dd>
+          }
+        </div>
+        <div class="flex flex-col gap-2">
+          <dt class="text-muted-foreground">Member since</dt>
+          <dd class="text-ink">
+            <time [attr.datetime]="VAccount.createdAt">
+              {{ VAccount.createdAt | date: 'MMMM d, y' }}
+            </time>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  }
+</section>

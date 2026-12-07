@@ -6,7 +6,7 @@ import { CFooter } from './core/components/footer/footer';
 import { CNavbar, TNavbarVariant } from './core/components/navbar/navbar';
 import { CSidebar } from './core/components/sidebar/sidebar';
 import {
-  FLandingPathFor,
+  VAccountPath,
   VLoginPath,
   VOrganizerLoginPath,
   VOrganizerPrefix,
@@ -44,30 +44,35 @@ export class CApp {
       FIsUnder(this.VUrl(), VOrganizerLoginPath) || FIsUnder(this.VUrl(), VOrganizerRegisterPath),
   );
 
-  /** An admin keeps the admin sidebar on the admin pages and on the organizer pages they also use. */
+  /** My Account has no area of its own: an admin or organizer keeps their navigation there, to find the way back. */
+  private readonly VIsAccount = computed(() => FIsUnder(this.VUrl(), VAccountPath));
+
+  /** An admin keeps the admin sidebar on the admin pages, on the organizer pages they also use and on My Account. */
   protected readonly VShowSidebar = computed(
     () =>
       !this.VIsOrganizerAuth() &&
       this.VAuth.VRoles().includes('admin') &&
-      (FIsUnder(this.VUrl(), VAdminPrefix) || FIsUnder(this.VUrl(), VOrganizerPrefix)),
+      (FIsUnder(this.VUrl(), VAdminPrefix) ||
+        FIsUnder(this.VUrl(), VOrganizerPrefix) ||
+        this.VIsAccount()),
   );
 
-  /** The sidebar pages get the admin navbar, the other organizer pages the organizer one. */
+  /** The sidebar pages get the admin navbar; the other organizer pages, and an organizer's account, the organizer one. */
   protected readonly VNavbarVariant = computed<TNavbarVariant>(() => {
     if (this.VShowSidebar()) {
       return 'admin';
     }
-    return FIsUnder(this.VUrl(), VOrganizerPrefix) && !this.VIsOrganizerAuth()
-      ? 'organizer'
-      : 'consumer';
+    const VIsOrganizerPage = this.VIsAccount()
+      ? this.VAuth.VRoles().includes('organizer')
+      : FIsUnder(this.VUrl(), VOrganizerPrefix) && !this.VIsOrganizerAuth();
+    return VIsOrganizerPage ? 'organizer' : 'consumer';
   });
 
   MOpenLogin(): void {
     void this.VRouter.navigateByUrl(VLoginPath);
   }
 
-  /** The first page of the user's role: the admin area, the organizer events or home. */
   MOpenAccount(): void {
-    void this.VRouter.navigateByUrl(FLandingPathFor(this.VAuth.VRoles()));
+    void this.VRouter.navigateByUrl(VAccountPath);
   }
 }

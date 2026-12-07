@@ -124,19 +124,24 @@ describe('CApp', () => {
     expect((VFixture.nativeElement as HTMLElement).querySelector('app-sidebar')).toBeNull();
   });
 
-  it.each([
-    [['admin'], '/admin'],
-    [['organizer'], '/organizer/events'],
-    [['customer'], '/home'],
-  ] as const)('opens the landing page of %j from My Account', async (VRoleList, VPath) => {
-    FSetup(VAreaRoutes, true, [...VRoleList]);
+  it.each<[TRole, string[], boolean]>([
+    ['admin', [], true],
+    ['organizer', ['My Events', 'Venues'], false],
+    ['customer', ['Events', 'My Bookings', 'Create Event'], false],
+  ])('opens My Account and keeps the navigation of an %s', async (VRole, VLinks, VSidebar) => {
+    FSetup(VAreaRoutes, true, [VRole]);
     const VFixture = TestBed.createComponent(CApp);
-    const VNavigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const VElement = VFixture.nativeElement as HTMLElement;
     await VFixture.whenStable();
-    const VButtons = (VFixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
-      'app-navbar button[app-button]',
-    );
+    const VButtons = VElement.querySelectorAll<HTMLButtonElement>('app-navbar button[app-button]');
     VButtons[VButtons.length - 1].click();
-    expect(VNavigate).toHaveBeenCalledWith(VPath);
+    await VFixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/account');
+    const VShown = Array.from(VElement.querySelectorAll('app-navbar nav a')).map((VLink) =>
+      VLink.textContent?.trim(),
+    );
+    expect(VShown).toEqual(VLinks);
+    expect(VElement.querySelector('app-sidebar') !== null).toBe(VSidebar);
   });
 });

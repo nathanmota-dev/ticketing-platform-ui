@@ -59,6 +59,12 @@ describe('VAppRoutes', () => {
     expect(TestBed.inject(Router).url).toBe('/organizer/login?returnUrl=%2Forganizer%2Fevents');
   });
 
+  it('sends a visitor from My Account to login, remembering it', async () => {
+    const VHarness = await FSetup();
+    expect(await VHarness.navigateByUrl('/account')).toBeInstanceOf(CLogin);
+    expect(TestBed.inject(Router).url).toBe('/login?returnUrl=%2Faccount');
+  });
+
   describe('the admin pages', () => {
     async function FSetupAs(VRoles: TRole[] | null) {
       TestBed.configureTestingModule({
