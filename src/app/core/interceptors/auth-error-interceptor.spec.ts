@@ -84,6 +84,21 @@ describe('FAuthErrorInterceptor', () => {
     expect(VNavigate).toHaveBeenCalledWith('/home');
   });
 
+  it('leaves a 403 WaitingQueuePassRequired for the caller to redirect to the queue', () => {
+    const { VHttpClient, VHttp, VClear, VNavigate, VErrorToast } = FSetup();
+    const VError = vi.fn();
+    VHttpClient.post(VEndpoint.BookingEndpoint.Create, {}).subscribe({ error: VError });
+    VHttp.expectOne(VEndpoint.BookingEndpoint.Create).flush(
+      { code: 'WaitingQueuePassRequired', message: '' },
+      { status: 403, statusText: 'Forbidden' },
+    );
+
+    expect(VClear).not.toHaveBeenCalled();
+    expect(VErrorToast).not.toHaveBeenCalled();
+    expect(VNavigate).not.toHaveBeenCalled();
+    expect(VError).toHaveBeenCalled();
+  });
+
   it('ignores errors from other hosts', () => {
     const { VHttpClient, VHttp, VNavigate, VWarnToast, VErrorToast } = FSetup();
     VHttpClient.get('https://bucket.example.com/file').subscribe({ error: () => undefined });
