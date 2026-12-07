@@ -117,6 +117,16 @@ describe('CAuthFacade', () => {
     expect(VNavigate).toHaveBeenCalledWith('/login');
   });
 
+  it('opens the given page after logout', async () => {
+    const { VAuth, VHttp, VRouter } = FSetup();
+    const VNavigate = vi.spyOn(VRouter, 'navigateByUrl').mockResolvedValue(true);
+    const VLogout = firstValueFrom(VAuth.MLogout('/organizer/register'));
+    VHttp.expectOne(VEndpoint.Logout).flush(null);
+    await VLogout;
+
+    expect(VNavigate).toHaveBeenCalledWith('/organizer/register');
+  });
+
   it('checks roles', async () => {
     const { VAuth, VHttp } = FSetup();
     expect(VAuth.MHasRole('customer')).toBe(false);

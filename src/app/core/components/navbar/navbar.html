@@ -1,5 +1,11 @@
-<header class="mx-auto grid h-10 w-full max-w-[1232px] grid-cols-3 items-center font-sans">
-  <nav aria-label="Main" class="flex items-center gap-8">
+<header
+  class="mx-auto grid w-full max-w-[1232px] grid-cols-[auto_1fr] items-center gap-y-6 font-sans lg:h-10 lg:grid-cols-3"
+>
+  <nav
+    aria-label="Main"
+    class="order-last col-span-2 flex items-center gap-6 lg:order-none lg:col-span-1 lg:gap-8"
+    [class.max-lg:hidden]="VVariant() === 'admin'"
+  >
     @if (VVariant() === 'organizer') {
       <a
         routerLink="/organizer/events"
@@ -35,18 +41,26 @@
       >
         My Bookings
       </a>
+      <a
+        routerLink="/create-event"
+        routerLinkActive="underline decoration-ink decoration-1 underline-offset-8"
+        ariaCurrentWhenActive="page"
+        class="text-base font-medium text-ink hover:text-primary"
+      >
+        Create Event
+      </a>
     }
   </nav>
 
-  <a routerLink="/" class="justify-self-center" aria-label="Ticketer home">
-    <img src="images/logo.svg" alt="Ticketer" width="208" height="40" />
+  <a routerLink="/" class="lg:justify-self-center" aria-label="Ticketer home">
+    <img class="w-28 sm:w-52" src="images/logo.svg" alt="Ticketer" width="208" height="40" />
   </a>
 
-  <div class="flex items-center gap-6 justify-self-end">
+  <div class="flex items-center gap-2 justify-self-end sm:gap-6">
     @if (VVariant() !== 'consumer') {
       <button app-button variant="outline" (click)="VAccount.emit()">
         <svg
-          class="size-4"
+          class="size-4 max-sm:hidden"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -78,7 +92,7 @@
       @if (VAuthenticated()) {
         <button app-button variant="outline" (click)="VAccount.emit()">
           <svg
-            class="size-4"
+            class="size-4 max-sm:hidden"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -95,7 +109,7 @@
       } @else {
         <button app-button (click)="VLogin.emit()">
           <svg
-            class="size-4"
+            class="size-4 max-sm:hidden"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"

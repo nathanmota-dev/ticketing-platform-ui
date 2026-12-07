@@ -60,7 +60,7 @@ describe('CApp', () => {
 
     await VRouter.navigateByUrl('/');
     await VFixture.whenStable();
-    expect(FLinks()).toEqual(['Events', 'My Bookings']);
+    expect(FLinks()).toEqual(['Events', 'My Bookings', 'Create Event']);
   });
 
   it('shows My Account in the navbar once the user is logged in', async () => {
@@ -94,8 +94,27 @@ describe('CApp', () => {
     await VRouter.navigateByUrl('/');
     await VFixture.whenStable();
     expect(VElement.querySelector('app-sidebar')).toBeNull();
-    expect(FNavbarLinks()).toBe(2);
+    expect(FNavbarLinks()).toBe(3);
   });
+
+  it.each(['/organizer/login?returnUrl=%2Forganizer', '/organizer/register'])(
+    'shows the consumer navbar and no footer at %s',
+    async (VUrl) => {
+      FSetup(VAreaRoutes, false);
+      const VFixture = TestBed.createComponent(CApp);
+      const VRouter = TestBed.inject(Router);
+      const VElement = VFixture.nativeElement as HTMLElement;
+
+      await VRouter.navigateByUrl(VUrl);
+      await VFixture.whenStable();
+      expect(VElement.querySelector('app-navbar')?.textContent).toContain('Login/Register');
+      expect(VElement.querySelector('app-footer')).toBeNull();
+
+      await VRouter.navigateByUrl('/login');
+      await VFixture.whenStable();
+      expect(VElement.querySelector('app-footer')).not.toBeNull();
+    },
+  );
 
   it('shows no sidebar to an organizer', async () => {
     FSetup(VAreaRoutes, true, ['organizer']);

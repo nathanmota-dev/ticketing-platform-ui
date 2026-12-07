@@ -1,0 +1,11 @@
+<app-organizer-auth-card
+  title="Organizer Sign Up"
+  subtitle="Create an organizer account to put your events on sale."
+>
+  <app-register-form
+    role="organizer"
+    [loginPath]="VLoginPath"
+    [returnUrl]="VReturnUrl"
+    (registered)="MContinue($event)"
+  />
+</app-organizer-auth-card>

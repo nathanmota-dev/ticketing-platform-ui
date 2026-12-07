@@ -1,0 +1,29 @@
+<section
+  class="mx-auto grid w-full max-w-[1040px] overflow-hidden rounded-3xl border border-line bg-surface font-sans md:min-h-[600px] md:grid-cols-2"
+>
+  <div class="relative isolate hidden overflow-hidden bg-primary md:block">
+    <img
+      class="absolute inset-0 size-full object-cover grayscale"
+      src="images/organizer-auth.jpg"
+      alt=""
+    />
+    <div class="absolute inset-0 bg-primary mix-blend-multiply"></div>
+    <div class="absolute inset-0 bg-primary/25"></div>
+    <div class="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-10 text-white">
+      <p class="text-3xl font-semibold text-balance">Put your event on sale.</p>
+      <p class="text-base text-pretty">
+        Create it, add your tickets, and publish when you are ready.
+      </p>
+    </div>
+  </div>
+
+  <div class="flex flex-col justify-center gap-8 px-6 py-10 md:px-10">
+    <header class="mx-auto flex w-full max-w-[400px] flex-col gap-1">
+      <h1 class="text-2xl font-medium text-ink">{{ VTitle() }}</h1>
+      <p class="text-sm text-muted-foreground">{{ VSubtitle() }}</p>
+    </header>
+    <div class="mx-auto w-full max-w-[400px]">
+      <ng-content />
+    </div>
+  </div>
+</section>

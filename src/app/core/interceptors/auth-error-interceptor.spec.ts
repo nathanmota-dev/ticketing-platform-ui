@@ -44,6 +44,15 @@ describe('FAuthErrorInterceptor', () => {
     expect(VError).toHaveBeenCalled();
   });
 
+  it('goes to the organizer login on a 401 in the organizer pages', () => {
+    const { VHttpClient, VHttp, VNavigate } = FSetup();
+    vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/organizer/events?page=2');
+    VHttpClient.get(VEndpoint.BookingEndpoint.Mine).subscribe({ error: () => undefined });
+    FFail(VHttp, VEndpoint.BookingEndpoint.Mine, 401);
+
+    expect(VNavigate).toHaveBeenCalledWith('/organizer/login');
+  });
+
   it('leaves a 401 from login or GET /auth/me alone', () => {
     const { VHttpClient, VHttp, VClear, VNavigate } = FSetup();
     VHttpClient.post(VEndpoint.AuthEndpoint.Login, {}).subscribe({ error: () => undefined });

@@ -8,9 +8,12 @@ import { CAuthFacade } from './core/services/auth-facade';
 import { CEventFacade } from './core/services/event-facade';
 import { CUserFacade } from './core/services/user-facade';
 import { VAppRoutes } from './app.routes';
+import { CCreateEvent } from './views/create-event/create-event';
 import { CEvents } from './views/events/events';
 import { CHome } from './views/home/home';
 import { CLogin } from './views/login/login';
+import { COrganizerLogin } from './views/organizer-login/organizer-login';
+import { COrganizerRegister } from './views/organizer-register/organizer-register';
 import { CUsers } from './views/users/users';
 
 describe('VAppRoutes', () => {
@@ -24,6 +27,8 @@ describe('VAppRoutes', () => {
             MRestoreSession: () => Promise.resolve(),
             VIsAuthenticated: () => false,
             MLogin: () => of({}),
+            MHasRole: () => false,
+            VCurrentUser: signal(null),
           },
         },
       ],
@@ -39,6 +44,19 @@ describe('VAppRoutes', () => {
   it('opens the login page at /login for a visitor', async () => {
     const VHarness = await FSetup();
     expect(await VHarness.navigateByUrl('/login')).toBeInstanceOf(CLogin);
+  });
+
+  it('opens the organizer entry pages for a visitor', async () => {
+    const VHarness = await FSetup();
+    expect(await VHarness.navigateByUrl('/create-event')).toBeInstanceOf(CCreateEvent);
+    expect(await VHarness.navigateByUrl('/organizer/login')).toBeInstanceOf(COrganizerLogin);
+    expect(await VHarness.navigateByUrl('/organizer/register')).toBeInstanceOf(COrganizerRegister);
+  });
+
+  it('sends a visitor from an organizer page to the organizer login', async () => {
+    const VHarness = await FSetup();
+    expect(await VHarness.navigateByUrl('/organizer/events')).toBeInstanceOf(COrganizerLogin);
+    expect(TestBed.inject(Router).url).toBe('/organizer/login?returnUrl=%2Forganizer%2Fevents');
   });
 
   describe('the admin pages', () => {
