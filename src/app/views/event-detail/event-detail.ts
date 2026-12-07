@@ -1,12 +1,5 @@
 import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  linkedSignal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -21,7 +14,7 @@ import { CAuthFacade } from '../../core/services/auth-facade';
 import { CEventFacade } from '../../core/services/event-facade';
 import { CTicketFacade } from '../../core/services/ticket-facade';
 import { CVenueFacade } from '../../core/services/venue-facade';
-import { CBookingSteps } from '../../features/event-detail/components/booking-steps/booking-steps';
+import { CBookingSteps } from '../../shared/components/booking-steps/booking-steps';
 import { CSectionCard } from '../../features/event-detail/components/section-card/section-card';
 import {
   FBuildDirectionsUrl,
@@ -77,11 +70,6 @@ export class CEventDetail {
     this.VVenue.hasValue() ? this.VVenue.value() : undefined,
   );
 
-  protected readonly VSelectedOffer = linkedSignal<string, ISectionOffer | null>({
-    source: this.VEventId,
-    computation: () => null,
-  });
-
   protected readonly VLoadError = computed(() => {
     const VError = this.VEvent.error() ?? this.VTickets.error();
     return VError ? FLoadErrorMessage(VError, VErrorMessages.EventNotFound) : '';
@@ -129,13 +117,18 @@ export class CEventDetail {
     if (VOffer.disabled) {
       return;
     }
+    const VSeatsPath = `/events/${this.VEventId()}/seats`;
     if (!this.VAuth.VIsAuthenticated()) {
       void this.VRouter.navigate([VLoginPath], {
-        queryParams: { returnUrl: `/events/${this.VEventId()}` },
+        queryParams: {
+          returnUrl: `${VSeatsPath}?section=${encodeURIComponent(VOffer.sectionId)}`,
+        },
       });
       return;
     }
-    this.VSelectedOffer.set(VOffer);
+    void this.VRouter.navigate([VSeatsPath], {
+      queryParams: { section: VOffer.sectionId },
+    });
   }
 
   MReload(): void {

@@ -154,27 +154,26 @@ describe('CEventDetail', () => {
     expect(VDirectionsLink?.getAttribute('href')).toContain('google.com/maps/search');
   });
 
-  it('redirects a visitor to login with returnUrl when selecting a section', async () => {
+  it('redirects a visitor to login with returnUrl pointing to seat selection', async () => {
     const { VElement, VNavigate } = await FSetup({ authenticated: false });
     const VButton = VElement.querySelector('app-section-card button') as HTMLButtonElement;
 
     VButton.click();
 
     expect(VNavigate).toHaveBeenCalledWith(['/login'], {
-      queryParams: { returnUrl: '/events/event-1' },
+      queryParams: { returnUrl: '/events/event-1/seats?section=sec-floor' },
     });
   });
 
-  it('shows a selection notice for a logged-in user clicking an available section', async () => {
-    const { VFixture, VElement } = await FSetup({ authenticated: true });
+  it('navigates a logged-in user directly to seat selection for the chosen section', async () => {
+    const { VElement, VNavigate } = await FSetup({ authenticated: true });
     const VButton = VElement.querySelector('app-section-card button') as HTMLButtonElement;
 
     VButton.click();
-    await VFixture.whenStable();
 
-    const VNotice = VElement.querySelector('[data-testid="section-selection-notice"]');
-    expect(VNotice).not.toBeNull();
-    expect(VNotice?.textContent).toContain('Floor');
+    expect(VNavigate).toHaveBeenCalledWith(['/events/event-1/seats'], {
+      queryParams: { section: 'sec-floor' },
+    });
   });
 
   it('disables section actions and displays status banner for a cancelled event', async () => {

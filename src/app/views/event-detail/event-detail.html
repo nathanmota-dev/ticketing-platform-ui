@@ -193,26 +193,6 @@
         </p>
       </header>
 
-      @if (VSelectedOffer(); as VChosen) {
-        <div
-          class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary-300 bg-primary-100 px-5 py-4"
-          role="status"
-          data-testid="section-selection-notice"
-        >
-          <p class="text-sm text-primary-600">
-            <span class="font-semibold">{{ VChosen.name }}</span> (Batch {{ VChosen.batchCode }})
-            selected. Seat selection and checkout will be available in the next step of the platform.
-          </p>
-          <button
-            type="button"
-            class="cursor-pointer text-sm font-medium text-primary hover:underline"
-            (click)="VSelectedOffer.set(null)"
-          >
-            Dismiss
-          </button>
-        </div>
-      }
-
       @if (VOffers().length === 0) {
         <div
           class="flex flex-col items-center gap-2 rounded-2xl border border-line px-6 py-12 text-center"
