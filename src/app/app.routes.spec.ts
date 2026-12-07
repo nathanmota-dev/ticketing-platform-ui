@@ -15,6 +15,7 @@ import { CEventDetail } from './views/event-detail/event-detail';
 import { CEvents } from './views/events/events';
 import { CHome } from './views/home/home';
 import { CLogin } from './views/login/login';
+import { CNotFound } from './views/not-found/not-found';
 import { COrganizerLogin } from './views/organizer-login/organizer-login';
 import { COrganizerRegister } from './views/organizer-register/organizer-register';
 import { CUsers } from './views/users/users';
@@ -29,6 +30,7 @@ describe('VAppRoutes', () => {
           useValue: {
             MRestoreSession: () => Promise.resolve(),
             VIsAuthenticated: () => false,
+            VRoles: signal<TRole[]>([]),
             MLogin: () => of({}),
             MHasRole: () => false,
             VCurrentUser: signal(null),
@@ -89,10 +91,10 @@ describe('VAppRoutes', () => {
     expect(await VHarness.navigateByUrl('/')).toBeInstanceOf(CEvents);
   });
 
-  it('redirects unknown paths to the consumer events page at /', async () => {
+  it('shows the not-found page for unknown paths and keeps the URL', async () => {
     const VHarness = await FSetup();
-    expect(await VHarness.navigateByUrl('/dasda')).toBeInstanceOf(CEvents);
-    expect(TestBed.inject(Router).url).toBe('/');
+    expect(await VHarness.navigateByUrl('/dasda')).toBeInstanceOf(CNotFound);
+    expect(TestBed.inject(Router).url).toBe('/dasda');
   });
 
   it('opens the public event detail page at /events/:id', async () => {
@@ -165,6 +167,12 @@ describe('VAppRoutes', () => {
     it('opens the users page for an admin', async () => {
       const VHarness = await FSetupAs(['admin']);
       expect(await VHarness.navigateByUrl('/admin/users')).toBeInstanceOf(CUsers);
+    });
+
+    it('shows the not-found page for an admin opening an unknown admin path', async () => {
+      const VHarness = await FSetupAs(['admin']);
+      expect(await VHarness.navigateByUrl('/admin/does-not-exist')).toBeInstanceOf(CNotFound);
+      expect(TestBed.inject(Router).url).toBe('/admin/does-not-exist');
     });
 
     it('sends a customer home from the users page', async () => {

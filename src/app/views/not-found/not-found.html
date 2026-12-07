@@ -1,0 +1,38 @@
+<section
+  class="mx-auto flex w-full max-w-[640px] flex-col items-center gap-6 py-16 text-center font-sans sm:py-24"
+  aria-labelledby="not-found-title"
+>
+  <p
+    class="text-7xl leading-none font-bold tracking-tight text-primary sm:text-8xl"
+    aria-hidden="true"
+    data-testid="not-found-code"
+  >
+    404
+  </p>
+
+  <div class="flex w-full min-w-0 flex-col items-center gap-3">
+    <h1 id="not-found-title" class="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+      Page not found
+    </h1>
+    <p class="max-w-md text-sm text-pretty text-muted-foreground sm:text-base">
+      We couldn't find the page you're looking for. It may have been moved, deleted, or the address
+      might have a typo.
+    </p>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+    @let VPrimary = VPrimaryAction();
+    <button app-button type="button" size="lg" (click)="MNavigate(VPrimary.link)">
+      {{ VPrimary.label }}
+    </button>
+
+    @if (VSecondaryAction(); as VSecondary) {
+      <a
+        [routerLink]="VSecondary.link"
+        class="inline-flex h-12 items-center justify-center rounded-2xl border border-primary bg-transparent px-6 text-base font-medium text-primary transition-colors duration-150 hover:bg-primary-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        {{ VSecondary.label }}
+      </a>
+    }
+  </div>
+</section>

@@ -21,6 +21,7 @@ export const VAppRoutes: Routes = [
   },
   {
     path: '**',
-    redirectTo: '',
+    title: 'Page Not Found · Ticketer',
+    loadComponent: () => import('./views/not-found/not-found').then((VModule) => VModule.CNotFound),
   },
 ];
