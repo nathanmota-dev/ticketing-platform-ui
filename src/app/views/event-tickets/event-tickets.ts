@@ -21,6 +21,7 @@ import { ITicketBatchRequest } from '../../core/interfaces/ticket/ticket-batch-r
 import { CAuthFacade } from '../../core/services/auth-facade';
 import { CEventFacade } from '../../core/services/event-facade';
 import { CTicketFacade } from '../../core/services/ticket-facade';
+import { CEventTicketsSkeleton } from '../../features/event-tickets/components/event-tickets-skeleton/event-tickets-skeleton';
 import { CSectionBatches } from '../../features/event-tickets/components/section-batches/section-batches';
 import { FPlacesLeft } from '../../features/event-tickets/models/batch-draft';
 import { CEventSteps } from '../../shared/components/event-steps/event-steps';
@@ -38,7 +39,16 @@ interface IFreeRows {
  */
 @Component({
   selector: 'app-event-tickets',
-  imports: [CBackLink, CButton, CCard, CEventSteps, CSectionBatches, CurrencyPipe, DecimalPipe],
+  imports: [
+    CBackLink,
+    CButton,
+    CCard,
+    CEventSteps,
+    CEventTicketsSkeleton,
+    CSectionBatches,
+    CurrencyPipe,
+    DecimalPipe,
+  ],
   templateUrl: './event-tickets.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

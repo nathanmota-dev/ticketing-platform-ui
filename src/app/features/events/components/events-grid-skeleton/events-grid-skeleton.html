@@ -1,0 +1,19 @@
+<div class="flex flex-col gap-4" aria-live="polite" aria-busy="true">
+  <p class="sr-only">Loading events…</p>
+  <ul class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4" aria-hidden="true">
+    @for (VItem of VItems(); track VItem) {
+      <li
+        class="flex h-[360px] flex-col overflow-hidden rounded-2xl border border-line bg-surface"
+        data-testid="event-card-skeleton"
+      >
+        <hlm-skeleton class="h-[190px] w-full rounded-none" />
+        <div class="flex flex-1 flex-col gap-3 p-4">
+          <hlm-skeleton class="h-5 w-20 rounded-full" />
+          <hlm-skeleton class="h-5 w-3/4 rounded" />
+          <hlm-skeleton class="h-4 w-2/3 rounded" />
+          <hlm-skeleton class="h-4 w-1/2 rounded" />
+        </div>
+      </li>
+    }
+  </ul>
+</div>

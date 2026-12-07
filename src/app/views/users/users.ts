@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { switchMap, timer } from 'rxjs';
 import { CButton } from '../../core/components/button/button';
 import { CInput } from '../../core/components/input/input';
+import { CListSkeleton } from '../../core/components/list-skeleton/list-skeleton';
 import { CPagination } from '../../core/components/pagination/pagination';
 import { FResourceError } from '../../core/erros/error-message-resolver';
 import { IAppError } from '../../core/interfaces/common/app-error';
@@ -23,7 +24,7 @@ const VSearchDelayMs = 300;
  */
 @Component({
   selector: 'app-users',
-  imports: [CButton, CConfirmDialog, CInput, CPagination, CUserRow],
+  imports: [CButton, CConfirmDialog, CInput, CListSkeleton, CPagination, CUserRow],
   templateUrl: './users.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -13,6 +13,7 @@ import {
 import type { Swiper } from 'swiper';
 import { register, type SwiperContainer } from 'swiper/element';
 import { Autoplay } from 'swiper/modules';
+import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 import { CBadge } from '../../../../core/components/badge/badge';
 import { CButton } from '../../../../core/components/button/button';
 import { IEventSummary } from '../../../../core/interfaces/event/event-summary';
@@ -21,7 +22,7 @@ register();
 
 @Component({
   selector: 'app-featured-banner',
-  imports: [CBadge, CButton, DatePipe],
+  imports: [CBadge, CButton, DatePipe, HlmSkeleton],
   templateUrl: './featured-banner.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

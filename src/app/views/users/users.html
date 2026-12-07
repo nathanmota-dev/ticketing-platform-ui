@@ -59,7 +59,7 @@
       <button app-button variant="outline" size="sm" (click)="VUsers.reload()">Try again</button>
     </div>
   } @else if (VUsers.isLoading() && !VUsers.hasValue()) {
-    <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">Loading users…</p>
+    <app-list-skeleton label="Loading users…" [rows]="5" media="avatar" />
   } @else if (VUsers.value(); as VResult) {
     @if (VResult.items.length === 0) {
       <div

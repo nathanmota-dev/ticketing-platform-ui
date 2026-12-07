@@ -11,6 +11,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CBackLink } from '../../core/components/back-link/back-link';
 import { CButton } from '../../core/components/button/button';
 import { CCard } from '../../core/components/card/card';
+import { CFormSkeleton } from '../../core/components/form-skeleton/form-skeleton';
 import { CInput } from '../../core/components/input/input';
 import { CSelect, ISelectOption } from '../../core/components/select/select';
 import { CTextarea } from '../../core/components/textarea/textarea';
@@ -63,6 +64,7 @@ const VVenuePageSize = 100;
     CButton,
     CCard,
     CConfirmDialog,
+    CFormSkeleton,
     CEventSteps,
     CFlyerPicker,
     CInput,

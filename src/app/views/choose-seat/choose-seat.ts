@@ -12,6 +12,7 @@ import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-int
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map, Subscription } from 'rxjs';
+import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 import { CBackLink } from '../../core/components/back-link/back-link';
 import { CButton } from '../../core/components/button/button';
 import { FActionErrorMessage, FLoadErrorMessage } from '../../core/erros/error-message-resolver';
@@ -26,6 +27,7 @@ import { CEventFacade } from '../../core/services/event-facade';
 import { CTicketFacade } from '../../core/services/ticket-facade';
 import { CToastService } from '../../core/services/toast-service';
 import { CWaitingQueueFacade } from '../../core/services/waiting-queue-facade';
+import { CChooseSeatSkeleton } from '../../features/choose-seat/components/choose-seat-skeleton/choose-seat-skeleton';
 import { CGeneralAdmissionPicker } from '../../features/choose-seat/components/general-admission-picker/general-admission-picker';
 import {
   CSeatMap,
@@ -51,11 +53,13 @@ import { CBookingSteps } from '../../shared/components/booking-steps/booking-ste
     CBackLink,
     CBookingSteps,
     CButton,
+    CChooseSeatSkeleton,
     CGeneralAdmissionPicker,
     CSeatMap,
     CSelectionSummary,
     CurrencyPipe,
     DatePipe,
+    HlmSkeleton,
     RouterLink,
   ],
   templateUrl: './choose-seat.html',

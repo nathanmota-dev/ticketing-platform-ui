@@ -11,6 +11,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CBackLink } from '../../core/components/back-link/back-link';
 import { CButton } from '../../core/components/button/button';
 import { CCard } from '../../core/components/card/card';
+import { CFormSkeleton } from '../../core/components/form-skeleton/form-skeleton';
 import { CInput } from '../../core/components/input/input';
 import { FFieldError } from '../../core/erros/error-message-resolver';
 import { VErrorMessages } from '../../core/erros/error-messages';
@@ -51,7 +52,7 @@ const VApiFields: TUserDraftField[] = ['name', 'email', 'password', 'roles'];
  */
 @Component({
   selector: 'app-user-form',
-  imports: [CBackLink, CButton, CCard, CInput, CRolePicker],
+  imports: [CBackLink, CButton, CCard, CFormSkeleton, CInput, CRolePicker],
   templateUrl: './user-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:beforeunload)': 'MWarnBeforeUnload($event)' },

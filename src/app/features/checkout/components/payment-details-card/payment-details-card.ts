@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Appearance, Stripe, StripeElements, StripePaymentElement } from '@stripe/stripe-js';
+import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 import { CButton } from '../../../../core/components/button/button';
 import { ICheckoutResponse } from '../../../../core/interfaces/booking/checkout-response';
 import { CAuthFacade } from '../../../../core/services/auth-facade';
@@ -57,7 +58,7 @@ const VStripeAppearance: Appearance = {
  */
 @Component({
   selector: 'app-payment-details-card',
-  imports: [CButton, CurrencyPipe],
+  imports: [CButton, CurrencyPipe, HlmSkeleton],
   templateUrl: './payment-details-card.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

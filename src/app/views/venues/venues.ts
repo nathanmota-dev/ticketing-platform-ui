@@ -11,6 +11,7 @@ import { CAuthFacade } from '../../core/services/auth-facade';
 import { CVenueFacade } from '../../core/services/venue-facade';
 import { CAddVenueCard } from '../../features/venues/components/add-venue-card/add-venue-card';
 import { CVenueCard } from '../../features/venues/components/venue-card/venue-card';
+import { CVenuesGridSkeleton } from '../../features/venues/components/venues-grid-skeleton/venues-grid-skeleton';
 
 const VPageSize = 20;
 /** Waits for the user to stop typing before searching. */
@@ -19,7 +20,7 @@ const VSearchDelayMs = 300;
 /** Every venue, searchable by name and city. Organizers edit only the venues they created; admins, any. */
 @Component({
   selector: 'app-venues',
-  imports: [CAddVenueCard, CButton, CInput, CPagination, CVenueCard],
+  imports: [CAddVenueCard, CButton, CInput, CPagination, CVenueCard, CVenuesGridSkeleton],
   templateUrl: './venues.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

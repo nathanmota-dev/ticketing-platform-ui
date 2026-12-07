@@ -18,14 +18,7 @@
       </div>
     </div>
   } @else if (VLoading()) {
-    <div class="flex flex-col gap-8" aria-live="polite" aria-busy="true">
-      <p class="sr-only">Loading your reservation…</p>
-      <div class="mx-auto h-20 w-72 animate-pulse rounded-xl bg-muted"></div>
-      <div class="grid grid-cols-1 gap-12 lg:grid-cols-2">
-        <div class="h-80 animate-pulse rounded-2xl bg-muted"></div>
-        <div class="h-96 animate-pulse rounded-2xl bg-muted"></div>
-      </div>
-    </div>
+    <app-checkout-skeleton />
   } @else {
     @let VBookingValue = VBooking()!;
 

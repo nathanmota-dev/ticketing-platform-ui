@@ -11,6 +11,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CBackLink } from '../../core/components/back-link/back-link';
 import { CButton } from '../../core/components/button/button';
 import { CCard } from '../../core/components/card/card';
+import { CFormSkeleton } from '../../core/components/form-skeleton/form-skeleton';
 import { CInput } from '../../core/components/input/input';
 import { FFieldError } from '../../core/erros/error-message-resolver';
 import { VErrorMessages } from '../../core/erros/error-messages';
@@ -55,7 +56,16 @@ const VVenuesPath = '/organizer/venues';
  */
 @Component({
   selector: 'app-venue-form',
-  imports: [CBackLink, CButton, CCard, CConfirmDialog, CInput, CSectionEditor, CVenueSummary],
+  imports: [
+    CBackLink,
+    CButton,
+    CCard,
+    CConfirmDialog,
+    CFormSkeleton,
+    CInput,
+    CSectionEditor,
+    CVenueSummary,
+  ],
   templateUrl: './venue-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:beforeunload)': 'MWarnBeforeUnload($event)' },

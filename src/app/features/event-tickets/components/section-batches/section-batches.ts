@@ -9,6 +9,7 @@ import {
   output,
   untracked,
 } from '@angular/core';
+import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 import { CBadge } from '../../../../core/components/badge/badge';
 import { CButton } from '../../../../core/components/button/button';
 import { CCard } from '../../../../core/components/card/card';
@@ -31,7 +32,7 @@ import {
  */
 @Component({
   selector: 'app-section-batches',
-  imports: [CBadge, CButton, CCard, CInput, CurrencyPipe, DecimalPipe],
+  imports: [CBadge, CButton, CCard, CInput, CurrencyPipe, DecimalPipe, HlmSkeleton],
   templateUrl: './section-batches.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

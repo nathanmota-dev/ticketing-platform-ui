@@ -20,6 +20,7 @@ import { IBooking } from '../../core/interfaces/booking/booking';
 import { CAuthFacade } from '../../core/services/auth-facade';
 import { CBookingFacade } from '../../core/services/booking-facade';
 import { CEventFacade } from '../../core/services/event-facade';
+import { CBookingDetailSkeleton } from '../../features/booking-detail/components/booking-detail-skeleton/booking-detail-skeleton';
 import { CTicketPassCard } from '../../features/booking-detail/components/ticket-pass-card/ticket-pass-card';
 import { CBookingSteps } from '../../shared/components/booking-steps/booking-steps';
 
@@ -35,7 +36,15 @@ export const VMaxPollAttempts = 40;
  */
 @Component({
   selector: 'app-booking-detail',
-  imports: [CBackLink, CBookingSteps, CButton, CTicketPassCard, CurrencyPipe, RouterLink],
+  imports: [
+    CBackLink,
+    CBookingDetailSkeleton,
+    CBookingSteps,
+    CButton,
+    CTicketPassCard,
+    CurrencyPipe,
+    RouterLink,
+  ],
   templateUrl: './booking-detail.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

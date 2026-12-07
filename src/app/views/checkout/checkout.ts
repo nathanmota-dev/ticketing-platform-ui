@@ -21,6 +21,7 @@ import { IAppError } from '../../core/interfaces/common/app-error';
 import { CBookingFacade } from '../../core/services/booking-facade';
 import { CEventFacade } from '../../core/services/event-facade';
 import { CCancelBookingDialog } from '../../features/checkout/components/cancel-booking-dialog/cancel-booking-dialog';
+import { CCheckoutSkeleton } from '../../features/checkout/components/checkout-skeleton/checkout-skeleton';
 import { CPaymentDetailsCard } from '../../features/checkout/components/payment-details-card/payment-details-card';
 import { CBookingSteps } from '../../shared/components/booking-steps/booking-steps';
 
@@ -35,6 +36,7 @@ import { CBookingSteps } from '../../shared/components/booking-steps/booking-ste
     CBookingSteps,
     CButton,
     CCancelBookingDialog,
+    CCheckoutSkeleton,
     CPaymentDetailsCard,
     CurrencyPipe,
     DatePipe,

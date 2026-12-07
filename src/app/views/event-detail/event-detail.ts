@@ -15,6 +15,7 @@ import { CEventFacade } from '../../core/services/event-facade';
 import { CTicketFacade } from '../../core/services/ticket-facade';
 import { CVenueFacade } from '../../core/services/venue-facade';
 import { CBookingSteps } from '../../shared/components/booking-steps/booking-steps';
+import { CEventDetailSkeleton } from '../../features/event-detail/components/event-detail-skeleton/event-detail-skeleton';
 import { CSectionCard } from '../../features/event-detail/components/section-card/section-card';
 import {
   FBuildDirectionsUrl,
@@ -28,7 +29,16 @@ import {
  */
 @Component({
   selector: 'app-event-detail',
-  imports: [CBackLink, CBadge, CBookingSteps, CButton, CSectionCard, DatePipe, RouterLink],
+  imports: [
+    CBackLink,
+    CBadge,
+    CBookingSteps,
+    CButton,
+    CEventDetailSkeleton,
+    CSectionCard,
+    DatePipe,
+    RouterLink,
+  ],
   templateUrl: './event-detail.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

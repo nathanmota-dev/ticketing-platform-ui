@@ -12,6 +12,7 @@ import { IAppError } from '../../core/interfaces/common/app-error';
 import { CAuthFacade } from '../../core/services/auth-facade';
 import { CEventFacade } from '../../core/services/event-facade';
 import { CTicketFacade } from '../../core/services/ticket-facade';
+import { CEventOverviewSkeleton } from '../../features/event-overview/components/event-overview-skeleton/event-overview-skeleton';
 import {
   FBatchChips,
   FSectionSales,
@@ -32,6 +33,7 @@ import { CConfirmDialog } from '../../shared/components/confirm-dialog/confirm-d
     CButton,
     CCard,
     CConfirmDialog,
+    CEventOverviewSkeleton,
     CurrencyPipe,
     DatePipe,
     DecimalPipe,

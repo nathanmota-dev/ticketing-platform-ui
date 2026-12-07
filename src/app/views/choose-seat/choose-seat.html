@@ -21,12 +21,7 @@
       </div>
     </div>
   } @else if (VLoading()) {
-    <div class="flex flex-col gap-6" aria-live="polite" aria-busy="true">
-      <p class="sr-only">Loading seat map…</p>
-      <div class="h-8 w-2/5 animate-pulse rounded-lg bg-muted"></div>
-      <div class="h-[220px] w-full animate-pulse rounded-3xl bg-muted sm:h-[320px]"></div>
-      <div class="h-96 w-full animate-pulse rounded-2xl bg-muted"></div>
-    </div>
+    <app-choose-seat-skeleton />
   } @else {
     @let VEventValue = VEventData()!;
 
@@ -128,11 +123,24 @@
             </div>
           } @else if (VSectionMapLoading() && !VActiveSectionMap()) {
             <div
-              class="flex h-80 items-center justify-center rounded-2xl border border-line bg-muted/40"
+              class="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-6"
               aria-live="polite"
               aria-busy="true"
+              data-testid="section-map-skeleton"
             >
-              <p class="text-sm text-muted-foreground">Loading seat map…</p>
+              <p class="sr-only">Loading seat map…</p>
+              <hlm-skeleton class="mx-auto h-8 w-3/5 rounded-full" aria-hidden="true" />
+              <div class="flex flex-col gap-3 py-4" aria-hidden="true">
+                <hlm-skeleton class="h-9 w-full rounded-lg" />
+                <hlm-skeleton class="h-9 w-full rounded-lg" />
+                <hlm-skeleton class="h-9 w-full rounded-lg" />
+                <hlm-skeleton class="h-9 w-5/6 rounded-lg" />
+              </div>
+              <div class="flex justify-center gap-4" aria-hidden="true">
+                <hlm-skeleton class="h-4 w-20 rounded" />
+                <hlm-skeleton class="h-4 w-20 rounded" />
+                <hlm-skeleton class="h-4 w-20 rounded" />
+              </div>
             </div>
           } @else if (VActiveSectionMap(); as VMap) {
             <app-seat-map

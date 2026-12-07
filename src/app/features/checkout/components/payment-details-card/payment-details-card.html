@@ -32,14 +32,14 @@
         data-testid="payment-element-skeleton"
       >
         <p class="sr-only">Loading payment options…</p>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="h-12 animate-pulse rounded-xl bg-muted"></div>
-          <div class="h-12 animate-pulse rounded-xl bg-muted"></div>
+        <div class="grid grid-cols-2 gap-3" aria-hidden="true">
+          <hlm-skeleton class="h-12 w-full rounded-xl" />
+          <hlm-skeleton class="h-12 w-full rounded-xl" />
         </div>
-        <div class="h-12 animate-pulse rounded-xl bg-muted"></div>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="h-12 animate-pulse rounded-xl bg-muted"></div>
-          <div class="h-12 animate-pulse rounded-xl bg-muted"></div>
+        <hlm-skeleton class="h-12 w-full rounded-xl" aria-hidden="true" />
+        <div class="grid grid-cols-2 gap-3" aria-hidden="true">
+          <hlm-skeleton class="h-12 w-full rounded-xl" />
+          <hlm-skeleton class="h-12 w-full rounded-xl" />
         </div>
       </div>
     }

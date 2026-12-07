@@ -35,7 +35,10 @@
               </span>
             </p>
           } @else {
-            <p class="text-sm text-muted-foreground" aria-live="polite">Counting users…</p>
+            <div aria-live="polite" aria-busy="true" data-testid="users-total-skeleton">
+              <p class="sr-only">Counting users…</p>
+              <hlm-skeleton class="h-9 w-28 rounded-lg" aria-hidden="true" />
+            </div>
           }
           <p class="text-sm text-muted-foreground">Create accounts, change roles, and remove access.</p>
           <a

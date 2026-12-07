@@ -85,4 +85,16 @@ describe('CFeaturedBanner', () => {
     expect(VElement.querySelector('[data-testid="featured-banner-fallback"]')).not.toBeNull();
     expect(VElement.textContent).toContain('Find your next live experience');
   });
+
+  it('shows a skeleton placeholder while featured events are loading', async () => {
+    const VFixture = TestBed.createComponent(CFeaturedBanner);
+    VFixture.componentRef.setInput('events', []);
+    VFixture.componentRef.setInput('loading', true);
+    await VFixture.whenStable();
+    const VElement = VFixture.nativeElement as HTMLElement;
+
+    expect(VElement.querySelector('[data-testid="featured-banner-skeleton"]')).not.toBeNull();
+    expect(VElement.querySelector('[data-testid="featured-banner-fallback"]')).toBeNull();
+    expect(VElement.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
+  });
 });

@@ -23,9 +23,7 @@
       <button app-button variant="outline" size="sm" (click)="MReload()">Try again</button>
     </div>
   } @else if (VLoading()) {
-    <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">
-      Loading the event…
-    </p>
+    <app-event-publish-skeleton />
   } @else {
     @let VEventValue = VEventData()!;
     <div class="flex flex-col items-start gap-8 lg:flex-row">

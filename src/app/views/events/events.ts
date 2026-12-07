@@ -14,6 +14,7 @@ import { CEventCard } from '../../core/components/event-card/event-card';
 import { CPagination } from '../../core/components/pagination/pagination';
 import { FResourceError } from '../../core/erros/error-message-resolver';
 import { CEventFacade } from '../../core/services/event-facade';
+import { CEventsGridSkeleton } from '../../features/events/components/events-grid-skeleton/events-grid-skeleton';
 import { CFeaturedBanner } from '../../features/events/components/featured-banner/featured-banner';
 import {
   CSearchBar,
@@ -30,12 +31,11 @@ import {
 
 const VPageSize = 12;
 const VFeaturedPageSize = 3;
-const VSkeletonItems = Array.from({ length: 8 }, (_, VIndex) => VIndex);
 
 /** Public listing of upcoming published events (`/`), filtered and paginated by the API with state kept in the URL. */
 @Component({
   selector: 'app-events',
-  imports: [CButton, CEventCard, CFeaturedBanner, CPagination, CSearchBar],
+  imports: [CButton, CEventCard, CEventsGridSkeleton, CFeaturedBanner, CPagination, CSearchBar],
   templateUrl: './events.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -47,7 +47,6 @@ export class CEvents {
 
   protected readonly VPageSize = VPageSize;
   protected readonly VCategoryChips = VEventCategoryChips;
-  protected readonly VSkeletonItems = VSkeletonItems;
 
   private readonly VQueryParams = toSignal(this.VRoute.queryParamMap, {
     initialValue: this.VRoute.snapshot.queryParamMap,

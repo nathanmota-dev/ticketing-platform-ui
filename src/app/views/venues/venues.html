@@ -71,7 +71,7 @@
       <button app-button variant="outline" size="sm" (click)="VVenues.reload()">Try again</button>
     </div>
   } @else if (VVenues.isLoading() && !VVenues.hasValue()) {
-    <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">Loading venues…</p>
+    <app-venues-grid-skeleton />
   } @else if (VVenues.value(); as VResult) {
     @if (VResult.items.length === 0 && VFiltered()) {
       <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">

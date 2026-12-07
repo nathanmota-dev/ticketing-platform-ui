@@ -31,12 +31,7 @@
       <button app-button variant="outline" size="sm" (click)="VBookings.reload()">Try again</button>
     </div>
   } @else if (VBookings.isLoading() && !VBookings.hasValue()) {
-    <div class="flex flex-col gap-4" aria-live="polite" aria-busy="true">
-      <p class="sr-only">Loading your bookings…</p>
-      <div class="h-24 animate-pulse rounded-2xl bg-muted"></div>
-      <div class="h-24 animate-pulse rounded-2xl bg-muted"></div>
-      <div class="h-24 animate-pulse rounded-2xl bg-muted"></div>
-    </div>
+    <app-list-skeleton label="Loading your bookings…" [rows]="3" />
   } @else if (VBookings.value(); as VResult) {
     @if (VResult.items.length === 0) {
       <div

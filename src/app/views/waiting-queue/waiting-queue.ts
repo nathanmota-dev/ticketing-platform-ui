@@ -12,6 +12,7 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
+import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 import { CButton } from '../../core/components/button/button';
 import { FActionErrorMessage, FLoadErrorMessage } from '../../core/erros/error-message-resolver';
 import { VErrorMessages } from '../../core/erros/error-messages';
@@ -31,7 +32,7 @@ const VMinProgressPercent = 6;
  */
 @Component({
   selector: 'app-waiting-queue',
-  imports: [CBookingSteps, CButton, DatePipe, RouterLink],
+  imports: [CBookingSteps, CButton, DatePipe, HlmSkeleton, RouterLink],
   templateUrl: './waiting-queue.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

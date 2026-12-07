@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 import { CCard } from '../../core/components/card/card';
 import { FResourceError } from '../../core/erros/error-message-resolver';
 import { CAuthFacade } from '../../core/services/auth-facade';
@@ -12,7 +13,7 @@ import { CUserFacade } from '../../core/services/user-facade';
  */
 @Component({
   selector: 'app-admin-overview',
-  imports: [CCard, RouterLink],
+  imports: [CCard, HlmSkeleton, RouterLink],
   templateUrl: './admin-overview.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

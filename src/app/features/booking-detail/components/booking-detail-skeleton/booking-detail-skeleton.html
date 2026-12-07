@@ -1,0 +1,24 @@
+<div class="flex flex-col gap-8" aria-live="polite" aria-busy="true" data-testid="booking-detail-skeleton">
+  <p class="sr-only">Loading booking details…</p>
+
+  <div class="flex flex-col items-center gap-2" aria-hidden="true">
+    <hlm-skeleton class="h-7 w-64 max-w-full rounded-lg" />
+    <hlm-skeleton class="h-4 w-80 max-w-full rounded" />
+  </div>
+
+  <div class="grid grid-cols-1 gap-8 lg:grid-cols-2" aria-hidden="true">
+    <div class="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-6">
+      <hlm-skeleton class="h-6 w-48 max-w-full rounded" />
+      <hlm-skeleton class="h-4 w-3/4 rounded" />
+      <hlm-skeleton class="h-4 w-1/2 rounded" />
+      <hlm-skeleton class="h-28 w-full rounded-xl" />
+      <hlm-skeleton class="h-10 w-full rounded-xl" />
+    </div>
+    <div class="flex flex-col items-center gap-5 rounded-3xl border border-line bg-surface p-6">
+      <hlm-skeleton class="h-6 w-40 rounded" />
+      <hlm-skeleton class="size-52 rounded-2xl" />
+      <hlm-skeleton class="h-4 w-48 rounded" />
+      <hlm-skeleton class="h-10 w-full rounded-xl" />
+    </div>
+  </div>
+</div>

@@ -47,7 +47,7 @@
       <button app-button variant="outline" size="sm" (click)="VEvents.reload()">Try again</button>
     </div>
   } @else if (VEvents.isLoading() && !VEvents.hasValue()) {
-    <p class="py-16 text-center text-sm text-muted-foreground" aria-live="polite">Loading your events…</p>
+    <app-list-skeleton label="Loading your events…" [rows]="4" media="thumbnail" />
   } @else if (VEvents.value(); as VResult) {
     @if (VResult.items.length === 0) {
       <div

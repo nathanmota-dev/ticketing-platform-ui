@@ -60,25 +60,7 @@
         <button app-button variant="outline" size="sm" (click)="MReload()">Try again</button>
       </div>
     } @else if (VEvents.isLoading() && !VEventsData()) {
-      <div class="flex flex-col gap-4" aria-live="polite" aria-busy="true">
-        <p class="sr-only">Loading events…</p>
-        <ul class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-          @for (VItem of VSkeletonItems; track VItem) {
-            <li
-              class="flex h-[360px] flex-col overflow-hidden rounded-2xl border border-line bg-surface"
-              data-testid="event-card-skeleton"
-            >
-              <div class="h-[190px] w-full animate-pulse bg-muted"></div>
-              <div class="flex flex-1 flex-col gap-3 p-4">
-                <div class="h-5 w-20 animate-pulse rounded-full bg-muted"></div>
-                <div class="h-5 w-3/4 animate-pulse rounded bg-muted"></div>
-                <div class="h-4 w-2/3 animate-pulse rounded bg-muted"></div>
-                <div class="h-4 w-1/2 animate-pulse rounded bg-muted"></div>
-              </div>
-            </li>
-          }
-        </ul>
-      </div>
+      <app-events-grid-skeleton />
     } @else if (VEventsData(); as VResult) {
       @if (VResult.items.length === 0) {
         <div

@@ -18,6 +18,7 @@ import { VErrorMessages } from '../../core/erros/error-messages';
 import { IAppError } from '../../core/interfaces/common/app-error';
 import { CEventFacade } from '../../core/services/event-facade';
 import { CTicketFacade } from '../../core/services/ticket-facade';
+import { CEventPublishSkeleton } from '../../features/event-publish/components/event-publish-skeleton/event-publish-skeleton';
 import { CPublishChecklist } from '../../features/event-publish/components/publish-checklist/publish-checklist';
 import { FCanPublish, FPublishChecks } from '../../features/event-publish/models/publish-check';
 import { VEventStatusDisplay } from '../../features/my-events/models/event-status-display';
@@ -34,6 +35,7 @@ import { CEventSteps, TEventStep } from '../../shared/components/event-steps/eve
     CBadge,
     CButton,
     CCard,
+    CEventPublishSkeleton,
     CEventSteps,
     CPublishChecklist,
     CurrencyPipe,
