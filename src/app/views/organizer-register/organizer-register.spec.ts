@@ -33,6 +33,7 @@ describe('COrganizerRegister', () => {
       ['register-name', 'Maria Silva'],
       ['register-email', 'maria@example.com'],
       ['register-password', 's3nha-forte'],
+      ['register-confirm-password', 's3nha-forte'],
     ]) {
       const VInput = VElement.querySelector(`#${VId}`) as HTMLInputElement;
       VInput.value = VValue;

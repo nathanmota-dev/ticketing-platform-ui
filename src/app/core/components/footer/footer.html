@@ -53,13 +53,17 @@
       <p class="flex-1 text-2xl font-medium text-muted-foreground">
         Join our mailing list to stay in the loop with our newest events and concerts.
       </p>
-      <form class="flex-1" (submit)="MOnSubscribe($event)">
+      <form class="flex-1" novalidate (submit)="MOnSubscribe($event)">
         <app-input
           type="email"
           name="email"
+          inputId="footer-newsletter-email"
           placeholder="Enter your email"
           variant="outlined"
-          [(value)]="VEmail"
+          [value]="VEmail()"
+          [error]="VEmailError()"
+          (valueChange)="MSetEmail($event)"
+          (blurred)="MBlur()"
         >
           <svg
             inputIcon

@@ -28,6 +28,7 @@
                 [value]="VDraft().name"
                 [error]="VErrors().name ?? ''"
                 (valueChange)="MSetField('name', $event)"
+                (blurred)="MBlur('name')"
               />
               <app-input
                 variant="field"
@@ -38,6 +39,7 @@
                 [value]="VDraft().email"
                 [error]="VErrors().email ?? ''"
                 (valueChange)="MSetField('email', $event)"
+                (blurred)="MBlur('email')"
               />
             </div>
           </app-card>
@@ -56,6 +58,7 @@
                 [value]="VDraft().currentPassword"
                 [error]="VErrors().currentPassword ?? ''"
                 (valueChange)="MSetField('currentPassword', $event)"
+                (blurred)="MBlur('currentPassword')"
               />
               <div class="flex flex-col gap-1">
                 <app-input
@@ -67,6 +70,7 @@
                   [value]="VDraft().password"
                   [error]="VErrors().password ?? ''"
                   (valueChange)="MSetField('password', $event)"
+                  (blurred)="MBlur('password')"
                 />
                 @if (!VErrors().password) {
                   <p class="text-[13px] text-muted-foreground">
@@ -83,6 +87,7 @@
                 [value]="VDraft().confirmPassword"
                 [error]="VErrors().confirmPassword ?? ''"
                 (valueChange)="MSetField('confirmPassword', $event)"
+                (blurred)="MBlur('confirmPassword')"
               />
             </div>
           </app-card>

@@ -72,6 +72,7 @@
             [value]="VDraft().price"
             [error]="VErrors().price ?? ''"
             (valueChange)="MSetPrice($event)"
+            (blurred)="MBlur('price')"
           />
           @if (!VIsSeated()) {
             <app-input
@@ -82,6 +83,7 @@
               [value]="VDraft().quantity"
               [error]="VErrors().quantity ?? ''"
               (valueChange)="MSetQuantity($event)"
+              (blurred)="MBlur('quantity')"
             />
           }
         </div>

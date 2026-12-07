@@ -40,6 +40,7 @@
               [value]="VDraft().name"
               [error]="VErrors().name ?? ''"
               (valueChange)="MSetField('name', $event)"
+              (blurred)="MBlur('name')"
             />
             <app-input
               variant="field"
@@ -50,6 +51,7 @@
               [value]="VDraft().email"
               [error]="VErrors().email ?? ''"
               (valueChange)="MSetField('email', $event)"
+              (blurred)="MBlur('email')"
             />
             <div class="flex flex-col gap-1">
               <app-input
@@ -62,6 +64,7 @@
                 [value]="VDraft().password"
                 [error]="VErrors().password ?? ''"
                 (valueChange)="MSetField('password', $event)"
+                (blurred)="MBlur('password')"
               />
               @if (!VErrors().password) {
                 <p class="text-[13px] text-muted-foreground">

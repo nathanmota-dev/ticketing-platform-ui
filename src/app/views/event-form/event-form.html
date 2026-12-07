@@ -58,6 +58,7 @@
               [value]="VDraft().name"
               [error]="VErrors().name ?? ''"
               (valueChange)="MSet('name', $event)"
+              (blurred)="MBlur('name')"
             />
             <div class="grid grid-cols-2 gap-4">
               <app-select
@@ -68,6 +69,7 @@
                 [value]="VDraft().category"
                 [error]="VErrors().category ?? ''"
                 (valueChange)="MSet('category', $event)"
+                (blurred)="MBlur('category')"
               />
               <app-select
                 variant="field"
@@ -77,6 +79,7 @@
                 [value]="VDraft().venueId"
                 [error]="VErrors().venueId ?? ''"
                 (valueChange)="MSet('venueId', $event)"
+                (blurred)="MBlur('venueId')"
               />
             </div>
             <div class="grid grid-cols-2 gap-4">
@@ -88,6 +91,7 @@
                 [value]="VDraft().startsAt"
                 [error]="VErrors().startsAt ?? ''"
                 (valueChange)="MSet('startsAt', $event)"
+                (blurred)="MBlur('startsAt')"
               />
               <app-input
                 label="Ends at (optional)"
@@ -97,6 +101,7 @@
                 [value]="VDraft().endsAt"
                 [error]="VErrors().endsAt ?? ''"
                 (valueChange)="MSet('endsAt', $event)"
+                (blurred)="MBlur('endsAt')"
               />
             </div>
             <app-textarea
@@ -107,6 +112,7 @@
               [value]="VDraft().description"
               [error]="VErrors().description ?? ''"
               (valueChange)="MSet('description', $event)"
+              (blurred)="MBlur('description')"
             />
           </div>
         </app-card>

@@ -33,11 +33,28 @@ describe('CFooter', () => {
     expect(VInput.value).toBe('');
   });
 
-  it('does not emit when the email is empty', async () => {
-    const { VFixture, VForm } = await FSetup();
+  it('does not emit and shows an error when the email is empty or invalid', async () => {
+    const { VFixture, VElement, VInput, VForm } = await FSetup();
     const VEmails: string[] = [];
     VFixture.componentInstance.VSubscribe.subscribe((VEmail) => VEmails.push(VEmail));
+
     VForm.dispatchEvent(new Event('submit', { cancelable: true }));
+    await VFixture.whenStable();
     expect(VEmails).toEqual([]);
+    expect(VElement.querySelector('#footer-newsletter-email-error')?.textContent?.trim()).toBe(
+      'Enter your email.',
+    );
+
+    VInput.value = 'not-an-email';
+    VInput.dispatchEvent(new Event('input'));
+    await VFixture.whenStable();
+    expect(VElement.querySelector('#footer-newsletter-email-error')?.textContent?.trim()).toBe(
+      'Enter a valid email.',
+    );
+
+    VInput.value = 'fan@example.com';
+    VInput.dispatchEvent(new Event('input'));
+    await VFixture.whenStable();
+    expect(VElement.querySelector('#footer-newsletter-email-error')).toBeNull();
   });
 });

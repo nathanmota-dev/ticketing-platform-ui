@@ -28,22 +28,51 @@ describe('CRegister', () => {
       FType('register-name', 'Maria Silva');
       FType('register-email', 'maria@example.com');
       FType('register-password', 's3nha-forte');
+      FType('register-confirm-password', 's3nha-forte');
+    };
+    const FBlur = async (VId: string) => {
+      (VElement.querySelector(`#${VId}`) as HTMLInputElement).dispatchEvent(new Event('blur'));
+      await VFixture.whenStable();
     };
     const FSubmit = async () => {
       VElement.querySelector('form')!.dispatchEvent(new Event('submit'));
       await VFixture.whenStable();
     };
     const FText = (VSelector: string) => VElement.querySelector(VSelector)?.textContent?.trim();
-    return { VElement, VRegister, VLogin, VNavigate, FType, FFill, FSubmit, FText };
+    return { VFixture, VElement, VRegister, VLogin, VNavigate, FType, FFill, FBlur, FSubmit, FText };
   }
 
-  it('renders name, email and password, and the log in link', async () => {
+  it('renders name, email, password and confirm password, and the log in link', async () => {
     const { VElement, FText } = await FSetup();
     expect(FText('h1')).toBe('Sign Up');
     expect(FText('label[for="register-name"]')).toBe('Name');
     expect(FText('label[for="register-email"]')).toBe('Email');
     expect(FText('label[for="register-password"]')).toBe('Password');
+    expect(FText('label[for="register-confirm-password"]')).toBe('Confirm password');
     expect(VElement.querySelector('a[href="/login"]')?.textContent).toContain('Log In');
+  });
+
+  it('validates email on blur and password confirmation live while typing', async () => {
+    const { VFixture, FType, FBlur, FText } = await FSetup();
+    FType('register-email', 'bad-email');
+    await VFixture.whenStable();
+    expect(FText('#register-email-error')).toBeUndefined();
+
+    await FBlur('register-email');
+    expect(FText('#register-email-error')).toBe('Enter a valid email.');
+
+    FType('register-email', 'maria@example.com');
+    await VFixture.whenStable();
+    expect(FText('#register-email-error')).toBeUndefined();
+
+    FType('register-password', 's3nha-forte');
+    FType('register-confirm-password', 'outra');
+    await VFixture.whenStable();
+    expect(FText('#register-confirm-password-error')).toBe('Passwords do not match.');
+
+    FType('register-confirm-password', 's3nha-forte');
+    await VFixture.whenStable();
+    expect(FText('#register-confirm-password-error')).toBeUndefined();
   });
 
   it('checks the fields before calling the API', async () => {
@@ -54,6 +83,7 @@ describe('CRegister', () => {
     expect(FText('#register-name-error')).toBe('Enter your name.');
     expect(FText('#register-email-error')).toBe('Enter your email.');
     expect(FText('#register-password-error')).toBe('Use at least 8 characters.');
+    expect(FText('#register-confirm-password-error')).toBe('Confirm your password.');
     expect(VRegister).not.toHaveBeenCalled();
   });
 

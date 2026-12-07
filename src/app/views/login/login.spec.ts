@@ -44,6 +44,20 @@ describe('CLogin', () => {
     expect(FText('#login-email-error')).toBe('Enter a valid email.');
     expect(FText('#login-password-error')).toBe('Enter your password.');
     expect(VLogin).not.toHaveBeenCalled();
+
+    FType('login-email', 'maria@example.com');
+    await FSubmit();
+    expect(FText('#login-email-error')).toBeUndefined();
+  });
+
+  it('validates email on blur and clears once corrected', async () => {
+    const { VElement, FType, FText } = await FSetup();
+    FType('login-email', 'bad');
+    expect(FText('#login-email-error')).toBeUndefined();
+
+    (VElement.querySelector('#login-email') as HTMLInputElement).dispatchEvent(new Event('blur'));
+    await new Promise((VResolve) => setTimeout(VResolve, 0));
+    expect(FText('#login-email-error')).toBe('Enter a valid email.');
   });
 
   it('logs a customer in and goes home', async () => {

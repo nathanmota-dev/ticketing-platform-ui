@@ -192,6 +192,47 @@ describe('CAccount', () => {
     expect(VElement.textContent).toContain('Confirm your new password.');
   });
 
+  it('shows password mismatch live while typing and clears once passwords match', async () => {
+    const { VFixture, VElement, FFindButton, FType } = await FSetup(['customer']);
+
+    FFindButton('Edit profile')!.click();
+    await VFixture.whenStable();
+
+    FType('account-new-password', 'new-secret-2');
+    FType('account-confirm-password', 'new-secret');
+    await VFixture.whenStable();
+
+    expect(VElement.querySelector('#account-confirm-password-error')?.textContent?.trim()).toBe(
+      'Passwords do not match.',
+    );
+
+    FType('account-confirm-password', 'new-secret-2');
+    await VFixture.whenStable();
+
+    expect(VElement.querySelector('#account-confirm-password-error')).toBeNull();
+  });
+
+  it('validates email on blur and clears once corrected', async () => {
+    const { VFixture, VElement, FFindButton, FType } = await FSetup(['customer']);
+
+    FFindButton('Edit profile')!.click();
+    await VFixture.whenStable();
+
+    FType('account-email', 'not-an-email');
+    await VFixture.whenStable();
+    expect(VElement.querySelector('#account-email-error')).toBeNull();
+
+    (VElement.querySelector('#account-email') as HTMLInputElement).dispatchEvent(new Event('blur'));
+    await VFixture.whenStable();
+    expect(VElement.querySelector('#account-email-error')?.textContent?.trim()).toBe(
+      'Enter a valid email.',
+    );
+
+    FType('account-email', 'maria@example.com');
+    await VFixture.whenStable();
+    expect(VElement.querySelector('#account-email-error')).toBeNull();
+  });
+
   it('ignores repeated submits while saving', async () => {
     const VPending = new Subject<IUser>();
     const VUpdate = vi.fn(() => VPending.asObservable());
