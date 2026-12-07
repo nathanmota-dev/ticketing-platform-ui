@@ -118,6 +118,15 @@ describe('VAppRoutes', () => {
     expect(TestBed.inject(Router).url).toBe('/login?returnUrl=%2Faccount');
   });
 
+  it('sends a visitor from My Bookings and Booking Details to login, remembering them', async () => {
+    const VHarness = await FSetup();
+    expect(await VHarness.navigateByUrl('/my-bookings')).toBeInstanceOf(CLogin);
+    expect(TestBed.inject(Router).url).toBe('/login?returnUrl=%2Fmy-bookings');
+
+    expect(await VHarness.navigateByUrl('/bookings/b-1')).toBeInstanceOf(CLogin);
+    expect(TestBed.inject(Router).url).toBe('/login?returnUrl=%2Fbookings%2Fb-1');
+  });
+
   describe('the admin pages', () => {
     async function FSetupAs(VRoles: TRole[] | null) {
       TestBed.configureTestingModule({

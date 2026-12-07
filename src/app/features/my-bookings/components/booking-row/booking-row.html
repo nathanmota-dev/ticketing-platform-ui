@@ -1,0 +1,47 @@
+<article
+  class="flex flex-col gap-4 border-b border-line py-5 font-sans sm:flex-row sm:items-center sm:gap-6"
+  data-testid="booking-row"
+>
+  <div class="flex min-w-0 flex-1 flex-col gap-1.5" [class.opacity-60]="VDisplay().muted">
+    <h3 class="truncate text-lg font-medium text-ink">{{ VBooking().eventName }}</h3>
+    <p class="text-sm text-muted-foreground">
+      <time [attr.datetime]="VBooking().eventStartsAt">
+        {{ VBooking().eventStartsAt | date: 'MMMM d, EEE. hh:mm a' }}
+      </time>
+    </p>
+    <p class="text-sm font-medium text-ink">
+      {{ VBooking().ticketCount }} {{ VBooking().ticketCount === 1 ? 'ticket' : 'tickets' }}
+    </p>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-4 sm:justify-end sm:gap-6">
+    <div class="flex w-28 shrink-0 sm:justify-center">
+      <app-badge [label]="VDisplay().label" [variant]="VDisplay().badge" />
+    </div>
+
+    <div
+      class="flex w-36 shrink-0 flex-col sm:items-end"
+      [class.opacity-60]="VDisplay().muted"
+    >
+      <span class="text-base font-semibold text-ink tabular-nums">
+        {{ VBooking().totalAmount | currency: 'BRL' }}
+      </span>
+      @if (VBooking().status === 'pending') {
+        <span class="text-xs font-medium text-warning" data-testid="booking-pay-before">
+          Pay before {{ VBooking().expiresAt | date: 'hh:mm a' }}
+        </span>
+      }
+    </div>
+
+    <button
+      app-button
+      class="w-28 shrink-0"
+      [variant]="VDisplay().actionVariant"
+      [attr.aria-label]="VDisplay().action + ' ' + VBooking().eventName"
+      data-testid="booking-row-action"
+      (click)="VOpen.emit()"
+    >
+      {{ VDisplay().action }}
+    </button>
+  </div>
+</article>

@@ -37,6 +37,20 @@ const VConsumerRoutes: Routes = [
     loadComponent: () => import('./checkout/checkout').then((VModule) => VModule.CCheckout),
   },
   {
+    path: 'bookings/:id',
+    title: 'Booking Details · Ticketer',
+    canMatch: [FAuthGuard],
+    loadComponent: () =>
+      import('./booking-detail/booking-detail').then((VModule) => VModule.CBookingDetail),
+  },
+  {
+    path: 'my-bookings',
+    title: 'My Bookings · Ticketer',
+    canMatch: [FAuthGuard],
+    loadComponent: () =>
+      import('./my-bookings/my-bookings').then((VModule) => VModule.CMyBookings),
+  },
+  {
     path: 'create-event',
     title: 'Create Event · Ticketer',
     canMatch: [FCreateEventGuard],

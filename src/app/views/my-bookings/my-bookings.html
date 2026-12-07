@@ -1,0 +1,73 @@
+<section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
+  <header class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-2xl font-medium text-ink">My Bookings</h1>
+      <p class="text-sm text-muted-foreground">All your reservations and purchases.</p>
+    </div>
+
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Filter bookings by status">
+      @for (VFilter of VFilters; track VFilter.label) {
+        <button
+          app-button
+          size="sm"
+          rounded="full"
+          [variant]="VFilter.status === VStatus() ? 'primary' : 'outline'"
+          [attr.aria-pressed]="VFilter.status === VStatus()"
+          [attr.data-testid]="'filter-' + (VFilter.status ?? 'all')"
+          (click)="MSelectStatus(VFilter.status)"
+        >
+          {{ VFilter.label }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (VError()) {
+    <div
+      class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-danger bg-danger-100 px-6 py-4"
+      role="alert"
+    >
+      <p class="text-sm text-danger">{{ VError() }}</p>
+      <button app-button variant="outline" size="sm" (click)="VBookings.reload()">Try again</button>
+    </div>
+  } @else if (VBookings.isLoading() && !VBookings.hasValue()) {
+    <div class="flex flex-col gap-4" aria-live="polite" aria-busy="true">
+      <p class="sr-only">Loading your bookings…</p>
+      <div class="h-24 animate-pulse rounded-2xl bg-muted"></div>
+      <div class="h-24 animate-pulse rounded-2xl bg-muted"></div>
+      <div class="h-24 animate-pulse rounded-2xl bg-muted"></div>
+    </div>
+  } @else if (VBookings.value(); as VResult) {
+    @if (VResult.items.length === 0) {
+      <div
+        class="flex flex-col items-center gap-4 rounded-2xl border border-line py-16 text-center"
+        data-testid="my-bookings-empty"
+      >
+        @if (VStatus()) {
+          <p class="text-base font-medium text-ink">No bookings with this status.</p>
+          <button app-button variant="outline" size="sm" (click)="MSelectStatus(null)">
+            Show all bookings
+          </button>
+        } @else {
+          <p class="text-base font-medium text-ink">You don’t have any bookings yet.</p>
+          <p class="max-w-md text-sm text-muted-foreground">
+            Explore upcoming events and reserve your tickets to see them listed here.
+          </p>
+          <button app-button (click)="MExploreEvents()">Explore Events</button>
+        }
+      </div>
+    } @else {
+      <ul class="border-t border-line" [attr.aria-busy]="VBookings.isLoading()">
+        @for (VBooking of VResult.items; track VBooking.id) {
+          <li>
+            <app-booking-row [booking]="VBooking" (open)="MOpen(VBooking)" />
+          </li>
+        }
+      </ul>
+
+      @if (VResult.total > VPageSize) {
+        <app-pagination [(page)]="VPage" [pageSize]="VPageSize" [total]="VResult.total" />
+      }
+    }
+  }
+</section>
