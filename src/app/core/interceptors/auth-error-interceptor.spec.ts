@@ -3,7 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { VEnvironment } from '../enviroments/environment';
+import { VErrorMessages, VSessionExpiredMessage } from '../erros/error-messages';
 import { CAuthFacade } from '../services/auth-facade';
+import { CToastService } from '../services/toast-service';
 import { FAuthErrorInterceptor } from './auth-error-interceptor';
 
 const VEndpoint = VEnvironment.ApiEndpoint;
@@ -18,11 +20,14 @@ describe('FAuthErrorInterceptor', () => {
       ],
     });
     const VAuth = TestBed.inject(CAuthFacade);
+    const VToast = TestBed.inject(CToastService);
     return {
       VHttpClient: TestBed.inject(HttpClient),
       VHttp: TestBed.inject(HttpTestingController),
       VClear: vi.spyOn(VAuth, 'MClearSession'),
       VNavigate: vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true),
+      VWarnToast: vi.spyOn(VToast, 'MWarning').mockReturnValue('warn'),
+      VErrorToast: vi.spyOn(VToast, 'MError').mockReturnValue('err'),
     };
   }
 
@@ -33,13 +38,16 @@ describe('FAuthErrorInterceptor', () => {
     );
   }
 
-  it('clears the session and goes to login on a 401, and still passes the error on', () => {
-    const { VHttpClient, VHttp, VClear, VNavigate } = FSetup();
+  it('clears the session, warns the user and goes to login on a 401, and still passes the error on', () => {
+    const { VHttpClient, VHttp, VClear, VNavigate, VWarnToast } = FSetup();
     const VError = vi.fn();
     VHttpClient.get(VEndpoint.BookingEndpoint.Mine).subscribe({ error: VError });
     FFail(VHttp, VEndpoint.BookingEndpoint.Mine, 401);
 
     expect(VClear).toHaveBeenCalled();
+    expect(VWarnToast).toHaveBeenCalledWith(VSessionExpiredMessage, {
+      id: 'auth-session-expired',
+    });
     expect(VNavigate).toHaveBeenCalledWith('/login');
     expect(VError).toHaveBeenCalled();
   });
@@ -53,8 +61,8 @@ describe('FAuthErrorInterceptor', () => {
     expect(VNavigate).toHaveBeenCalledWith('/organizer/login');
   });
 
-  it('leaves a 401 from login or GET /auth/me alone', () => {
-    const { VHttpClient, VHttp, VClear, VNavigate } = FSetup();
+  it('leaves a 401 from login or GET /auth/me alone without showing a toast', () => {
+    const { VHttpClient, VHttp, VClear, VNavigate, VWarnToast, VErrorToast } = FSetup();
     VHttpClient.post(VEndpoint.AuthEndpoint.Login, {}).subscribe({ error: () => undefined });
     FFail(VHttp, VEndpoint.AuthEndpoint.Login, 401);
     VHttpClient.get(VEndpoint.AuthEndpoint.Me).subscribe({ error: () => undefined });
@@ -62,22 +70,27 @@ describe('FAuthErrorInterceptor', () => {
 
     expect(VClear).not.toHaveBeenCalled();
     expect(VNavigate).not.toHaveBeenCalled();
+    expect(VWarnToast).not.toHaveBeenCalled();
+    expect(VErrorToast).not.toHaveBeenCalled();
   });
 
-  it('goes home without clearing the session on a 403', () => {
-    const { VHttpClient, VHttp, VClear, VNavigate } = FSetup();
+  it('notifies and goes home without clearing the session on a 403', () => {
+    const { VHttpClient, VHttp, VClear, VNavigate, VErrorToast } = FSetup();
     VHttpClient.get(VEndpoint.UserEndpoint.List).subscribe({ error: () => undefined });
     FFail(VHttp, VEndpoint.UserEndpoint.List, 403);
 
     expect(VClear).not.toHaveBeenCalled();
+    expect(VErrorToast).toHaveBeenCalledWith(VErrorMessages.Forbidden, { id: 'auth-forbidden' });
     expect(VNavigate).toHaveBeenCalledWith('/home');
   });
 
   it('ignores errors from other hosts', () => {
-    const { VHttpClient, VHttp, VNavigate } = FSetup();
+    const { VHttpClient, VHttp, VNavigate, VWarnToast, VErrorToast } = FSetup();
     VHttpClient.get('https://bucket.example.com/file').subscribe({ error: () => undefined });
     FFail(VHttp, 'https://bucket.example.com/file', 401);
 
     expect(VNavigate).not.toHaveBeenCalled();
+    expect(VWarnToast).not.toHaveBeenCalled();
+    expect(VErrorToast).not.toHaveBeenCalled();
   });
 });

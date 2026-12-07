@@ -3,6 +3,9 @@ import { TApiErrorCode } from '../interfaces/common/api-error';
 /** Shown for anything the API didn't answer with a known error code. */
 export const VDefaultErrorMessage = 'Something went wrong. Please try again.';
 
+/** Shown when the API rejects a request with 401 outside login and session restore. */
+export const VSessionExpiredMessage = 'Your session expired. Please log in again.';
+
 /** One message per API error code, mirroring `Common/ErrorCatalog.cs` in the API. */
 export const VErrorMessages: Record<TApiErrorCode, string> = {
   InvalidParameters: 'One or more fields are invalid.',
