@@ -89,6 +89,12 @@ describe('VAppRoutes', () => {
     expect(await VHarness.navigateByUrl('/')).toBeInstanceOf(CEvents);
   });
 
+  it('redirects unknown paths to the consumer events page at /', async () => {
+    const VHarness = await FSetup();
+    expect(await VHarness.navigateByUrl('/dasda')).toBeInstanceOf(CEvents);
+    expect(TestBed.inject(Router).url).toBe('/');
+  });
+
   it('opens the public event detail page at /events/:id', async () => {
     const VHarness = await FSetup();
     expect(await VHarness.navigateByUrl('/events/event-1')).toBeInstanceOf(CEventDetail);
