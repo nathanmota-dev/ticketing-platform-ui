@@ -31,8 +31,8 @@ describe('CLogin', () => {
   it('renders the email and password fields and the sign up link', async () => {
     const { VElement, FText } = await FSetup();
     expect(FText('h1')).toBe('Log In');
-    expect(FText('label[for="login-email"]')).toBe('Email');
-    expect(FText('label[for="login-password"]')).toBe('Password');
+    expect(FText('label[for="login-email"]')).toBe('Email *');
+    expect(FText('label[for="login-password"]')).toBe('Password *');
     expect(VElement.querySelector('a[href="/register"]')?.textContent).toContain('Sign Up');
   });
 
@@ -44,6 +44,20 @@ describe('CLogin', () => {
     expect(FText('#login-email-error')).toBe('Enter a valid email.');
     expect(FText('#login-password-error')).toBe('Enter your password.');
     expect(VLogin).not.toHaveBeenCalled();
+
+    FType('login-email', 'maria@example.com');
+    await FSubmit();
+    expect(FText('#login-email-error')).toBeUndefined();
+  });
+
+  it('validates email on blur and clears once corrected', async () => {
+    const { VElement, FType, FText } = await FSetup();
+    FType('login-email', 'bad');
+    expect(FText('#login-email-error')).toBeUndefined();
+
+    (VElement.querySelector('#login-email') as HTMLInputElement).dispatchEvent(new Event('blur'));
+    await new Promise((VResolve) => setTimeout(VResolve, 0));
+    expect(FText('#login-email-error')).toBe('Enter a valid email.');
   });
 
   it('logs a customer in and goes home', async () => {

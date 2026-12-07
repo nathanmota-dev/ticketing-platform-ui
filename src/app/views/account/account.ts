@@ -16,6 +16,11 @@ import { FFieldError } from '../../core/erros/error-message-resolver';
 import { FLogoutPathFor } from '../../core/guards/auth-redirect';
 import { IHasUnsavedChanges } from '../../core/guards/unsaved-changes-guard';
 import { IAppError } from '../../core/interfaces/common/app-error';
+import {
+  FAddTouched,
+  FClearFieldError,
+  FVisibleFieldErrors,
+} from '../../core/schemas/zod-validation';
 import { CAuthFacade } from '../../core/services/auth-facade';
 import {
   FEmptyProfileDraft,
@@ -30,6 +35,7 @@ import {
 import { FRoleDisplaysOf } from '../../features/users/models/role-display';
 
 const VApiFields: TProfileDraftField[] = ['name', 'email', 'password', 'currentPassword'];
+const VPasswordFields: TProfileDraftField[] = ['currentPassword', 'password', 'confirmPassword'];
 
 /**
  * The account of the logged-in user, whatever their role, with inline profile editing (`PUT /api/auth/me`)
@@ -56,10 +62,26 @@ export class CAccount implements IHasUnsavedChanges {
 
   protected readonly VEditing = signal(false);
   protected readonly VDraft = signal<IProfileDraft>(FEmptyProfileDraft());
-  protected readonly VErrors = signal<TProfileFormErrors>({});
+  private readonly VTouched = signal<ReadonlySet<TProfileDraftField>>(new Set());
+  private readonly VSubmitted = signal(false);
+  private readonly VServerErrors = signal<TProfileFormErrors>({});
   protected readonly VFormError = signal('');
   protected readonly VSubmitting = signal(false);
   private readonly VInitialState = signal(JSON.stringify(FEmptyProfileDraft()));
+
+  private readonly VClientErrors = computed(() => FValidateProfile(this.VDraft()));
+  protected readonly VChangingPassword = computed(() => {
+    const VDraft = this.VDraft();
+    return Boolean(VDraft.currentPassword || VDraft.password || VDraft.confirmPassword);
+  });
+  protected readonly VErrors = computed(() =>
+    FVisibleFieldErrors(
+      this.VClientErrors(),
+      this.VServerErrors(),
+      this.VTouched(),
+      this.VSubmitted(),
+    ),
+  );
 
   MStartEdit(): void {
     const VAccount = this.VUser();
@@ -69,8 +91,7 @@ export class CAccount implements IHasUnsavedChanges {
     const VDraft = FProfileDraftFrom(VAccount);
     this.VDraft.set(VDraft);
     this.VInitialState.set(JSON.stringify(VDraft));
-    this.VErrors.set({});
-    this.VFormError.set('');
+    this.MResetValidation();
     this.VEditing.set(true);
   }
 
@@ -79,26 +100,48 @@ export class CAccount implements IHasUnsavedChanges {
       return;
     }
     this.VEditing.set(false);
-    this.VErrors.set({});
-    this.VFormError.set('');
+    this.MResetValidation();
   }
 
   MSetField(VField: TProfileDraftField, VValue: string): void {
-    this.VDraft.update((VDraft) => ({ ...VDraft, [VField]: VValue }));
-    this.VErrors.update((VErrors) => {
-      if (!VErrors[VField] && !(VField === 'password' && VErrors.confirmPassword)) {
-        return VErrors;
-      }
-      const VNext = { ...VErrors };
-      delete VNext[VField];
-      if (VField === 'password') {
-        delete VNext.confirmPassword;
-      }
-      return VNext;
-    });
+    const VNextDraft = { ...this.VDraft(), [VField]: VValue };
+    this.VDraft.set(VNextDraft);
+
+    this.VServerErrors.update((VErrors) =>
+      VField === 'password'
+        ? FClearFieldError(VErrors, 'password', 'confirmPassword')
+        : FClearFieldError(VErrors, VField),
+    );
     if (this.VFormError()) {
       this.VFormError.set('');
     }
+
+    if (
+      (VField === 'confirmPassword' && VValue.length > 0) ||
+      (VField === 'password' && VNextDraft.confirmPassword.length > 0)
+    ) {
+      this.VTouched.update((VTouched) => FAddTouched(VTouched, 'confirmPassword'));
+    } else if (
+      VPasswordFields.includes(VField) &&
+      !VNextDraft.currentPassword &&
+      !VNextDraft.password &&
+      !VNextDraft.confirmPassword
+    ) {
+      this.VTouched.update((VTouched) => {
+        if (VPasswordFields.every((VKey) => !VTouched.has(VKey))) {
+          return VTouched;
+        }
+        const VNext = new Set(VTouched);
+        for (const VKey of VPasswordFields) {
+          VNext.delete(VKey);
+        }
+        return VNext;
+      });
+    }
+  }
+
+  MBlur(VField: TProfileDraftField): void {
+    this.VTouched.update((VTouched) => FAddTouched(VTouched, VField));
   }
 
   MSubmit(VEvent: Event): void {
@@ -107,14 +150,14 @@ export class CAccount implements IHasUnsavedChanges {
       return;
     }
 
-    const VDraft = this.VDraft();
-    const VErrors = FValidateProfile(VDraft);
-    this.VErrors.set(VErrors);
+    this.VSubmitted.set(true);
     this.VFormError.set('');
-    if (Object.keys(VErrors).length > 0) {
+    if (Object.keys(this.VClientErrors()).length > 0) {
       return;
     }
 
+    const VDraft = this.VDraft();
+    this.VServerErrors.set({});
     this.VSubmitting.set(true);
     this.VAuth.MUpdateProfile(FToUpdateProfileRequest(VDraft))
       .pipe(takeUntilDestroyed(this.VDestroyRef))
@@ -122,8 +165,7 @@ export class CAccount implements IHasUnsavedChanges {
         next: () => {
           this.VSubmitting.set(false);
           this.VEditing.set(false);
-          this.VErrors.set({});
-          this.VFormError.set('');
+          this.MResetValidation();
         },
         error: (VError: IAppError) => {
           this.VSubmitting.set(false);
@@ -152,13 +194,20 @@ export class CAccount implements IHasUnsavedChanges {
     }
   }
 
+  private MResetValidation(): void {
+    this.VTouched.set(new Set());
+    this.VSubmitted.set(false);
+    this.VServerErrors.set({});
+    this.VFormError.set('');
+  }
+
   private MShowError(VError: IAppError): void {
     if (VError.code === 'EmailAlreadyInUse') {
-      this.VErrors.set({ email: VError.message });
+      this.VServerErrors.set({ email: VError.message });
       return;
     }
     if (VError.code === 'InvalidCurrentPassword') {
-      this.VErrors.set({ currentPassword: VError.message });
+      this.VServerErrors.set({ currentPassword: VError.message });
       return;
     }
     if (VError.code !== 'InvalidParameters' || !VError.errors) {
@@ -172,7 +221,7 @@ export class CAccount implements IHasUnsavedChanges {
         VErrors[VField] = VMessage;
       }
     }
-    this.VErrors.set(VErrors);
+    this.VServerErrors.set(VErrors);
     if (Object.keys(VErrors).length === 0) {
       this.VFormError.set(Object.values(VError.errors)[0]?.[0] ?? VError.message);
     }

@@ -37,9 +37,11 @@
               label="Name"
               inputId="user-name"
               autocomplete="off"
+              required
               [value]="VDraft().name"
               [error]="VErrors().name ?? ''"
               (valueChange)="MSetField('name', $event)"
+              (blurred)="MBlur('name')"
             />
             <app-input
               variant="field"
@@ -47,9 +49,11 @@
               type="email"
               inputId="user-email"
               autocomplete="off"
+              required
               [value]="VDraft().email"
               [error]="VErrors().email ?? ''"
               (valueChange)="MSetField('email', $event)"
+              (blurred)="MBlur('email')"
             />
             <div class="flex flex-col gap-1">
               <app-input
@@ -57,11 +61,13 @@
                 type="password"
                 inputId="user-password"
                 autocomplete="new-password"
+                [required]="!VUserId"
                 [label]="VUserId ? 'New password' : 'Password'"
                 [placeholder]="VUserId ? 'Leave empty to keep the current one' : ''"
                 [value]="VDraft().password"
                 [error]="VErrors().password ?? ''"
                 (valueChange)="MSetField('password', $event)"
+                (blurred)="MBlur('password')"
               />
               @if (!VErrors().password) {
                 <p class="text-[13px] text-muted-foreground">
@@ -76,6 +82,10 @@
           @if (VIsSelf()) {
             <p class="text-sm text-muted-foreground">
               You can't change your own roles. Ask another admin to do it.
+            </p>
+          } @else {
+            <p class="text-sm text-muted-foreground">
+              Choose at least one role <span class="text-danger" aria-hidden="true">*</span>
             </p>
           }
           <app-role-picker

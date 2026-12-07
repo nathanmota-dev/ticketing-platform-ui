@@ -1,5 +1,8 @@
 import { IUpdateProfileRequest } from '../../../core/interfaces/auth/update-profile-request';
 import { IUser } from '../../../core/interfaces/user/user';
+import { VAccountLimits } from '../../../core/schemas/common-schemas';
+import { FValidateSchema, TFieldErrors } from '../../../core/schemas/zod-validation';
+import { VProfileSchema } from '../schemas/profile-schema';
 
 /** The logged-in user's profile as typed in the edit form of `/account`. */
 export interface IProfileDraft {
@@ -11,17 +14,10 @@ export interface IProfileDraft {
 }
 
 export type TProfileDraftField = keyof IProfileDraft;
-export type TProfileFormErrors = Partial<Record<TProfileDraftField, string>>;
+export type TProfileFormErrors = TFieldErrors<TProfileDraftField>;
 
 /** Limits of `UpdateProfileRequest` in the API. */
-export const VProfileLimits = {
-  NameMax: 100,
-  EmailMax: 254,
-  PasswordMin: 8,
-  PasswordMax: 72,
-} as const;
-
-const VEmailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const VProfileLimits = VAccountLimits;
 
 export function FEmptyProfileDraft(): IProfileDraft {
   return { name: '', email: '', currentPassword: '', password: '', confirmPassword: '' };
@@ -39,52 +35,7 @@ export function FProfileDraftFrom(VUser: IUser): IProfileDraft {
 
 /** One message per invalid field; an empty object means the draft can be sent to `PUT /api/auth/me`. */
 export function FValidateProfile(VDraft: IProfileDraft): TProfileFormErrors {
-  const VErrors: TProfileFormErrors = {};
-  const VName = VDraft.name.trim();
-  const VEmail = VDraft.email.trim();
-
-  if (!VName) {
-    VErrors.name = 'Enter your name.';
-  } else if (VName.length > VProfileLimits.NameMax) {
-    VErrors.name = `Use at most ${VProfileLimits.NameMax} characters.`;
-  }
-
-  if (!VEmail) {
-    VErrors.email = 'Enter your email.';
-  } else if (VEmail.length > VProfileLimits.EmailMax) {
-    VErrors.email = `Use at most ${VProfileLimits.EmailMax} characters.`;
-  } else if (!VEmailPattern.test(VEmail)) {
-    VErrors.email = 'Enter a valid email.';
-  }
-
-  const VWantsPasswordChange = Boolean(
-    VDraft.password || VDraft.currentPassword || VDraft.confirmPassword,
-  );
-
-  if (VWantsPasswordChange) {
-    if (!VDraft.currentPassword) {
-      VErrors.currentPassword = 'Enter your current password to set a new one.';
-    } else if (VDraft.currentPassword.length > VProfileLimits.PasswordMax) {
-      VErrors.currentPassword = `Use at most ${VProfileLimits.PasswordMax} characters.`;
-    }
-
-    if (!VDraft.password) {
-      VErrors.password = 'Enter a new password.';
-    } else if (
-      VDraft.password.length < VProfileLimits.PasswordMin ||
-      VDraft.password.length > VProfileLimits.PasswordMax
-    ) {
-      VErrors.password = `Use ${VProfileLimits.PasswordMin} to ${VProfileLimits.PasswordMax} characters.`;
-    }
-
-    if (!VDraft.confirmPassword) {
-      VErrors.confirmPassword = 'Confirm your new password.';
-    } else if (VDraft.password && VDraft.confirmPassword !== VDraft.password) {
-      VErrors.confirmPassword = 'Passwords do not match.';
-    }
-  }
-
-  return VErrors;
+  return FValidateSchema<TProfileDraftField>(VProfileSchema, VDraft);
 }
 
 /** Leaves `password` and `currentPassword` out when no new password is set, so the API keeps the current one. */

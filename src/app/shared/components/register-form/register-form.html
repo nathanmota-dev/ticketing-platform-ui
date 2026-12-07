@@ -8,8 +8,10 @@
       name="name"
       autocomplete="name"
       required
-      [error]="VNameError()"
-      [(value)]="VName"
+      [error]="VErrors().name ?? ''"
+      [value]="VName()"
+      (valueChange)="MSetField('name', $event)"
+      (blurred)="MBlur('name')"
     >
       <svg
         inputIcon
@@ -36,8 +38,10 @@
       name="email"
       autocomplete="email"
       required
-      [error]="VEmailError()"
-      [(value)]="VEmail"
+      [error]="VErrors().email ?? ''"
+      [value]="VEmail()"
+      (valueChange)="MSetField('email', $event)"
+      (blurred)="MBlur('email')"
     >
       <svg
         inputIcon
@@ -64,8 +68,40 @@
       name="password"
       autocomplete="new-password"
       required
-      [error]="VPasswordError()"
-      [(value)]="VPassword"
+      [error]="VErrors().password ?? ''"
+      [value]="VPassword()"
+      (valueChange)="MSetField('password', $event)"
+      (blurred)="MBlur('password')"
+    >
+      <svg
+        inputIcon
+        class="size-5 shrink-0 text-ink"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect width="18" height="11" x="3" y="11" rx="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </svg>
+    </app-input>
+
+    <app-input
+      label="Confirm password"
+      placeholder="Repeat your password"
+      type="password"
+      variant="form"
+      inputId="register-confirm-password"
+      name="confirmPassword"
+      autocomplete="new-password"
+      required
+      [error]="VErrors().confirmPassword ?? ''"
+      [value]="VConfirmPassword()"
+      (valueChange)="MSetField('confirmPassword', $event)"
+      (blurred)="MBlur('confirmPassword')"
     >
       <svg
         inputIcon

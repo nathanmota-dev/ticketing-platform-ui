@@ -30,12 +30,38 @@ describe('CSectionEditor', () => {
     expect(VChanges.at(-1)).toEqual({ ...VSection, capacity: '900' });
   });
 
-  it('starts a seated section with row A', async () => {
+  it('starts a seated section with row A without submitting the parent form', async () => {
     const VSection = FNewSectionDraft('general_admission');
     const { VChanges, FButton } = await FSetup(VSection);
-    FButton('Seated').click();
+    const VSeatedButton = FButton('Seated');
+    expect(VSeatedButton.getAttribute('type')).toBe('button');
+    VSeatedButton.click();
     expect(VChanges.at(-1)?.type).toBe('seated');
     expect(VChanges.at(-1)?.rows.map((VRow) => VRow.label)).toEqual(['A']);
+  });
+
+  it('shows per-row errors and emits fieldBlur for row inputs', async () => {
+    const VRow = FNewRowDraft('A', '0');
+    const VSection = { ...FNewSectionDraft('seated'), rows: [VRow] };
+    const { VFixture, VElement } = await FSetup(VSection);
+    const VBlurred: string[] = [];
+    VFixture.componentInstance.VFieldBlur.subscribe((VField) => VBlurred.push(VField));
+
+    VFixture.componentRef.setInput('errors', {
+      rows: 'Each row needs between 1 and 1,000 seats.',
+      rowErrors: { [VRow.key]: { seatCount: '1–1,000 seats.' } },
+    });
+    await VFixture.whenStable();
+
+    const VSeatsInput = VElement.querySelector(
+      `#section-${VSection.key}-row-${VRow.key}-seats`,
+    ) as HTMLInputElement;
+    expect(
+      VElement.querySelector(`#section-${VSection.key}-row-${VRow.key}-seats-error`)?.textContent?.trim(),
+    ).toBe('1–1,000 seats.');
+
+    VSeatsInput.dispatchEvent(new Event('blur'));
+    expect(VBlurred).toEqual([`row:${VRow.key}:seatCount`]);
   });
 
   it('adds the next row with the same seats and removes rows', async () => {

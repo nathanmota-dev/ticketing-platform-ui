@@ -15,13 +15,14 @@ import { CCard } from '../../../../core/components/card/card';
 import { CInput } from '../../../../core/components/input/input';
 import { ISectionTickets } from '../../../../core/interfaces/ticket/section-tickets';
 import { ITicketBatchRequest } from '../../../../core/interfaces/ticket/ticket-batch-request';
+import { FAddTouched, FVisibleFieldErrors } from '../../../../core/schemas/zod-validation';
 import {
   FEmptyBatchDraft,
   FPlacesLeft,
   FToBatchRequest,
   FValidateBatchDraft,
   IBatchDraft,
-  TBatchDraftErrors,
+  TBatchDraftField,
 } from '../../models/batch-draft';
 
 /**
@@ -55,10 +56,21 @@ export class CSectionBatches {
     // Untracked: the rows arrive as a new array on every reload, and only the key says they changed.
     computation: () => FEmptyBatchDraft(untracked(this.VFreeRows) ?? []),
   });
-  protected readonly VErrors = linkedSignal<string, TBatchDraftErrors>({
+  private readonly VTouched = linkedSignal<string, ReadonlySet<TBatchDraftField>>({
     source: this.VFormKey,
-    computation: () => ({}),
+    computation: () => new Set(),
   });
+  private readonly VSubmitted = linkedSignal<string, boolean>({
+    source: this.VFormKey,
+    computation: () => false,
+  });
+
+  private readonly VClientErrors = computed(() =>
+    FValidateBatchDraft(this.VDraft(), this.VSection(), this.VFreeRows() ?? []),
+  );
+  protected readonly VErrors = computed(() =>
+    FVisibleFieldErrors(this.VClientErrors(), {}, this.VTouched(), this.VSubmitted()),
+  );
   protected readonly VIsSeated = computed(() => this.VSection().type === 'seated');
   protected readonly VPlacesLeft = computed(() => FPlacesLeft(this.VSection()));
   protected readonly VIdPrefix = computed(() => `batch-${this.VSection().sectionId}`);
@@ -71,6 +83,10 @@ export class CSectionBatches {
     this.VDraft.update((VDraft) => ({ ...VDraft, quantity: VValue }));
   }
 
+  MBlur(VField: TBatchDraftField): void {
+    this.VTouched.update((VTouched) => FAddTouched(VTouched, VField));
+  }
+
   MToggleRow(VRow: string): void {
     this.VDraft.update((VDraft) => ({
       ...VDraft,
@@ -78,6 +94,7 @@ export class CSectionBatches {
         ? VDraft.rows.filter((VChosen) => VChosen !== VRow)
         : [...VDraft.rows, VRow],
     }));
+    this.VTouched.update((VTouched) => FAddTouched(VTouched, 'rows'));
   }
 
   MSetAllRows(VAll: boolean): void {
@@ -85,6 +102,7 @@ export class CSectionBatches {
       ...VDraft,
       rows: VAll ? [...(this.VFreeRows() ?? [])] : [],
     }));
+    this.VTouched.update((VTouched) => FAddTouched(VTouched, 'rows'));
   }
 
   MSubmit(VEvent: Event): void {
@@ -92,12 +110,10 @@ export class CSectionBatches {
     if (this.VAdding() || this.VReadOnly()) {
       return;
     }
-    const VFreeRows = this.VFreeRows() ?? [];
-    const VErrors = FValidateBatchDraft(this.VDraft(), this.VSection(), VFreeRows);
-    this.VErrors.set(VErrors);
-    if (Object.keys(VErrors).length > 0) {
+    this.VSubmitted.set(true);
+    if (Object.keys(this.VClientErrors()).length > 0) {
       return;
     }
-    this.VAdd.emit(FToBatchRequest(this.VDraft(), this.VSection(), VFreeRows));
+    this.VAdd.emit(FToBatchRequest(this.VDraft(), this.VSection(), this.VFreeRows() ?? []));
   }
 }

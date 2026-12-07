@@ -19,4 +19,8 @@ export const VAppRoutes: Routes = [
     path: '',
     loadChildren: () => import('./views/consumer.routes'),
   },
+  {
+    path: '**',
+    redirectTo: '',
+  },
 ];

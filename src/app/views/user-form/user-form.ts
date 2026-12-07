@@ -19,6 +19,11 @@ import { IHasUnsavedChanges } from '../../core/guards/unsaved-changes-guard';
 import { IAppError } from '../../core/interfaces/common/app-error';
 import { TRole } from '../../core/interfaces/user/role';
 import { IUser } from '../../core/interfaces/user/user';
+import {
+  FAddTouched,
+  FClearFieldError,
+  FVisibleFieldErrors,
+} from '../../core/schemas/zod-validation';
 import { CAuthFacade } from '../../core/services/auth-facade';
 import { CToastService } from '../../core/services/toast-service';
 import { CUserFacade } from '../../core/services/user-facade';
@@ -67,7 +72,9 @@ export class CUserForm implements IHasUnsavedChanges {
   protected readonly VUserId = inject(ActivatedRoute).snapshot.paramMap.get('id');
 
   protected readonly VDraft = signal<IUserDraft>(FEmptyUserDraft());
-  protected readonly VErrors = signal<TUserFormErrors>({});
+  private readonly VTouched = signal<ReadonlySet<TUserDraftField>>(new Set());
+  private readonly VSubmitted = signal(false);
+  private readonly VServerErrors = signal<TUserFormErrors>({});
   protected readonly VFormError = signal('');
   protected readonly VUser = signal<IUser | null>(null);
   protected readonly VLoading = signal(this.VUserId !== null);
@@ -75,6 +82,18 @@ export class CUserForm implements IHasUnsavedChanges {
   protected readonly VSubmitting = signal(false);
   private readonly VInitialState = signal(JSON.stringify(this.VDraft()));
   private readonly VSaved = signal(false);
+
+  private readonly VClientErrors = computed(() =>
+    FValidateUser(this.VDraft(), this.VUserId ? 'edit' : 'create'),
+  );
+  protected readonly VErrors = computed(() =>
+    FVisibleFieldErrors(
+      this.VClientErrors(),
+      this.VServerErrors(),
+      this.VTouched(),
+      this.VSubmitted(),
+    ),
+  );
 
   /** The admin is editing their own account. */
   protected readonly VIsSelf = computed(
@@ -90,10 +109,23 @@ export class CUserForm implements IHasUnsavedChanges {
 
   MSetField(VField: 'name' | 'email' | 'password', VValue: string): void {
     this.VDraft.update((VDraft) => ({ ...VDraft, [VField]: VValue }));
+    this.VServerErrors.update((VErrors) => FClearFieldError(VErrors, VField));
+    if (this.VFormError()) {
+      this.VFormError.set('');
+    }
   }
 
   MSetRoles(VRoles: TRole[]): void {
     this.VDraft.update((VDraft) => ({ ...VDraft, roles: VRoles }));
+    this.VTouched.update((VTouched) => FAddTouched(VTouched, 'roles'));
+    this.VServerErrors.update((VErrors) => FClearFieldError(VErrors, 'roles'));
+    if (this.VFormError()) {
+      this.VFormError.set('');
+    }
+  }
+
+  MBlur(VField: TUserDraftField): void {
+    this.VTouched.update((VTouched) => FAddTouched(VTouched, VField));
   }
 
   MSubmit(VEvent: Event): void {
@@ -102,14 +134,13 @@ export class CUserForm implements IHasUnsavedChanges {
       return;
     }
 
-    const VDraft = this.VDraft();
-    const VErrors = FValidateUser(VDraft, this.VUserId ? 'edit' : 'create');
-    this.VErrors.set(VErrors);
+    this.VSubmitted.set(true);
     this.VFormError.set('');
-    if (Object.keys(VErrors).length > 0) {
+    if (Object.keys(this.VClientErrors()).length > 0) {
       return;
     }
 
+    const VDraft = this.VDraft();
     const VUser = this.VUser();
     const VSave =
       this.VUserId && VUser
@@ -120,6 +151,7 @@ export class CUserForm implements IHasUnsavedChanges {
           )
         : this.VUserFacade.MCreate(FToCreateRequest(VDraft));
 
+    this.VServerErrors.set({});
     this.VSubmitting.set(true);
     VSave.pipe(takeUntilDestroyed(this.VDestroyRef)).subscribe({
       next: () => {
@@ -162,6 +194,9 @@ export class CUserForm implements IHasUnsavedChanges {
           this.VUser.set(VUser);
           this.VDraft.set(FUserDraftFrom(VUser));
           this.VInitialState.set(JSON.stringify(this.VDraft()));
+          this.VTouched.set(new Set());
+          this.VSubmitted.set(false);
+          this.VServerErrors.set({});
           this.VLoading.set(false);
         },
         error: (VError: IAppError) => {
@@ -174,7 +209,7 @@ export class CUserForm implements IHasUnsavedChanges {
 
   private MShowError(VError: IAppError): void {
     if (VError.code === 'EmailAlreadyInUse') {
-      this.VErrors.set({ email: VError.message });
+      this.VServerErrors.set({ email: VError.message });
       return;
     }
     if (VError.code !== 'InvalidParameters' || !VError.errors) {
@@ -188,7 +223,7 @@ export class CUserForm implements IHasUnsavedChanges {
         VErrors[VField] = VMessage;
       }
     }
-    this.VErrors.set(VErrors);
+    this.VServerErrors.set(VErrors);
     if (Object.keys(VErrors).length === 0) {
       this.VFormError.set(Object.values(VError.errors)[0]?.[0] ?? VError.message);
     }

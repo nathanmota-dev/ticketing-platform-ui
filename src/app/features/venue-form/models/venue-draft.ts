@@ -4,6 +4,7 @@ import { IVenueSection } from '../../../core/interfaces/venue/venue-section';
 import { IVenueSectionRequest } from '../../../core/interfaces/venue/venue-section-request';
 import { IVenueSectionsChange } from '../../../core/interfaces/venue/venue-sections-change';
 import { TVenueSectionType } from '../../../core/interfaces/venue/venue-section-type';
+import { FValidateVenueSchema, VVenueLimits } from '../schemas/venue-schema';
 
 /** A row of a seated section as typed in the form. Numbers stay text until the form is sent. */
 export interface IRowDraft {
@@ -25,10 +26,17 @@ export interface ISectionDraft {
 export type TVenueDetailsDraft = IUpdateVenueRequest;
 export type TVenueDetailsField = keyof TVenueDetailsDraft;
 
+export interface IRowErrors {
+  label?: string;
+  seatCount?: string;
+}
+
 export interface ISectionErrors {
   name?: string;
   capacity?: string;
   rows?: string;
+  /** By row `key`. */
+  rowErrors?: Record<number, IRowErrors>;
 }
 
 export interface IVenueFormErrors {
@@ -44,22 +52,17 @@ export const VVenueDetailsFields: {
   label: string;
   maxLength: number;
 }[] = [
-  { field: 'name', label: 'Name', maxLength: 200 },
-  { field: 'address', label: 'Address', maxLength: 300 },
-  { field: 'city', label: 'City', maxLength: 100 },
-  { field: 'state', label: 'State', maxLength: 100 },
-  { field: 'country', label: 'Country', maxLength: 100 },
+  { field: 'name', label: 'Name', maxLength: VVenueLimits.NameMax },
+  { field: 'address', label: 'Address', maxLength: VVenueLimits.AddressMax },
+  { field: 'city', label: 'City', maxLength: VVenueLimits.CityMax },
+  { field: 'state', label: 'State', maxLength: VVenueLimits.StateMax },
+  { field: 'country', label: 'Country', maxLength: VVenueLimits.CountryMax },
 ];
 
 export const VSectionTypes: { type: TVenueSectionType; label: string }[] = [
   { type: 'seated', label: 'Seated' },
   { type: 'general_admission', label: 'General admission' },
 ];
-
-const VMaxSections = 100;
-const VMaxRows = 500;
-const VMaxSeatsPerRow = 1000;
-const VMaxCapacity = 1_000_000;
 
 let VNextKey = 0;
 
@@ -153,25 +156,7 @@ export function FValidateVenue(
   VDetails: TVenueDetailsDraft,
   VSections: ISectionDraft[],
 ): IVenueFormErrors {
-  const VErrors: IVenueFormErrors = { details: {}, sections: {}, sectionList: '' };
-
-  for (const { field, label, maxLength } of VVenueDetailsFields) {
-    const VValue = VDetails[field].trim();
-    if (!VValue) VErrors.details[field] = `Enter the ${label.toLowerCase()}.`;
-    else if (VValue.length > maxLength)
-      VErrors.details[field] = `Use up to ${maxLength} characters.`;
-  }
-
-  if (VSections.length === 0) VErrors.sectionList = 'Add at least one section.';
-  else if (VSections.length > VMaxSections)
-    VErrors.sectionList = `A venue can have up to ${VMaxSections} sections.`;
-
-  const VNames = new Set<string>();
-  for (const VSection of VSections) {
-    const VSectionErrors = FValidateSection(VSection, VNames);
-    if (Object.keys(VSectionErrors).length > 0) VErrors.sections[VSection.key] = VSectionErrors;
-  }
-  return VErrors;
+  return FValidateVenueSchema(VDetails, VSections);
 }
 
 export function FHasErrors(VErrors: IVenueFormErrors): boolean {
@@ -205,42 +190,6 @@ export function FSectionsChange(
       (VSection) => VSection.id,
     ),
   };
-}
-
-function FValidateSection(VSection: ISectionDraft, VNames: Set<string>): ISectionErrors {
-  const VErrors: ISectionErrors = {};
-  const VName = VSection.name.trim();
-  if (!VName) VErrors.name = 'Enter the section name.';
-  else if (VName.length > 100) VErrors.name = 'Use up to 100 characters.';
-  else if (VNames.has(VName.toLowerCase()))
-    VErrors.name = 'Another section already uses this name.';
-  VNames.add(VName.toLowerCase());
-
-  if (VSection.type === 'general_admission') {
-    const VCapacity = FToInt(VSection.capacity);
-    if (VCapacity === null || VCapacity < 1 || VCapacity > VMaxCapacity) {
-      VErrors.capacity = 'Enter a capacity between 1 and 1,000,000.';
-    }
-    return VErrors;
-  }
-
-  if (VSection.rows.length === 0) VErrors.rows = 'Add at least one row.';
-  else if (VSection.rows.length > VMaxRows) VErrors.rows = `Use up to ${VMaxRows} rows.`;
-  else if (VSection.rows.some((VRow) => !VRow.label.trim() || VRow.label.trim().length > 10))
-    VErrors.rows = 'Give every row a label of up to 10 characters.';
-  else if (
-    new Set(VSection.rows.map((VRow) => VRow.label.trim().toLowerCase())).size !==
-    VSection.rows.length
-  )
-    VErrors.rows = 'Row labels must be different.';
-  else if (
-    VSection.rows.some((VRow) => {
-      const VSeats = FToInt(VRow.seatCount);
-      return VSeats === null || VSeats < 1 || VSeats > VMaxSeatsPerRow;
-    })
-  )
-    VErrors.rows = 'Each row needs between 1 and 1,000 seats.';
-  return VErrors;
 }
 
 function FSameSection(VBefore: IVenueSection, VRequest: IVenueSectionRequest): boolean {

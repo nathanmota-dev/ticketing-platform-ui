@@ -1,5 +1,12 @@
 import { ISectionTickets } from '../../../core/interfaces/ticket/section-tickets';
 import { ITicketBatchRequest } from '../../../core/interfaces/ticket/ticket-batch-request';
+import { FValidateSchema, TFieldErrors } from '../../../core/schemas/zod-validation';
+import {
+  FCreateBatchSchema,
+  VMaxBatchRows,
+  VMaxTicketPrice,
+  VMinTicketPrice,
+} from '../schemas/batch-schema';
 
 /**
  * The next batch of a section as typed in its form. `quantity` is only for general admission (empty means every
@@ -12,16 +19,9 @@ export interface IBatchDraft {
 }
 
 export type TBatchDraftField = keyof IBatchDraft;
-export type TBatchDraftErrors = Partial<Record<TBatchDraftField, string>>;
+export type TBatchDraftErrors = TFieldErrors<TBatchDraftField>;
 
-/** The API's default `Tickets:MinPrice`, Stripe's smallest charge rounded up. */
-export const VMinTicketPrice = 1;
-export const VMaxTicketPrice = 1_000_000;
-/** The API takes at most this many row labels in a batch. */
-export const VMaxBatchRows = 500;
-
-const VPricePattern = /^\d+([.,]\d{1,2})?$/;
-const VQuantityPattern = /^\d+$/;
+export { VMaxBatchRows, VMaxTicketPrice, VMinTicketPrice };
 
 export function FEmptyBatchDraft(VFreeRows: string[] = []): IBatchDraft {
   return { price: '', quantity: '', rows: [...VFreeRows] };
@@ -38,39 +38,7 @@ export function FValidateBatchDraft(
   VSection: ISectionTickets,
   VFreeRows: string[] = [],
 ): TBatchDraftErrors {
-  const VErrors: TBatchDraftErrors = {};
-  const VPrice = VDraft.price.trim();
-
-  if (!VPrice) {
-    VErrors.price = 'Enter the price of each ticket.';
-  } else if (!VPricePattern.test(VPrice)) {
-    VErrors.price = 'Enter a price like 120 or 120.50.';
-  } else {
-    const VValue = FParsePrice(VPrice);
-    if (VValue < VMinTicketPrice) {
-      VErrors.price = `The price must be at least R$ ${VMinTicketPrice.toFixed(2)}.`;
-    } else if (VValue > VMaxTicketPrice) {
-      VErrors.price = 'The price can be at most R$ 1,000,000.00.';
-    }
-  }
-
-  if (VSection.type === 'general_admission') {
-    const VQuantity = VDraft.quantity.trim();
-    const VPlacesLeft = FPlacesLeft(VSection);
-    if (VQuantity && !VQuantityPattern.test(VQuantity)) {
-      VErrors.quantity = 'Enter a whole number of tickets.';
-    } else if (VQuantity && Number(VQuantity) < 1) {
-      VErrors.quantity = 'Enter at least 1 ticket.';
-    } else if (VQuantity && Number(VQuantity) > VPlacesLeft) {
-      VErrors.quantity = `Only ${VPlacesLeft.toLocaleString('en-US')} places are left.`;
-    }
-  } else if (VDraft.rows.length === 0) {
-    VErrors.rows = 'Choose at least one row.';
-  } else if (VDraft.rows.length > VMaxBatchRows && VDraft.rows.length < VFreeRows.length) {
-    VErrors.rows = `Choose at most ${VMaxBatchRows} rows, or all of them.`;
-  }
-
-  return VErrors;
+  return FValidateSchema<TBatchDraftField>(FCreateBatchSchema(VSection, VFreeRows), VDraft);
 }
 
 /**

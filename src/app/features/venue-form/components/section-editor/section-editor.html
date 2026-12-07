@@ -7,10 +7,12 @@
         label="Section name"
         placeholder="e.g. Floor"
         variant="field"
+        required
         [inputId]="'section-' + VSection().key + '-name'"
         [value]="VSection().name"
         [error]="VErrors().name ?? ''"
         (valueChange)="MPatch({ name: $event })"
+        (blurred)="VFieldBlur.emit('name')"
       />
     </div>
 
@@ -26,6 +28,7 @@
         @for (VType of VTypes; track VType.type) {
           <button
             app-button
+            type="button"
             size="sm"
             rounded="full"
             role="radio"
@@ -74,10 +77,12 @@
         placeholder="e.g. 800"
         type="number"
         variant="field"
+        required
         [inputId]="'section-' + VSection().key + '-capacity'"
         [value]="VSection().capacity"
         [error]="VErrors().capacity ?? ''"
         (valueChange)="MPatch({ capacity: $event })"
+        (blurred)="VFieldBlur.emit('capacity')"
       />
     </div>
   } @else {
@@ -90,9 +95,12 @@
               <app-input
                 label="Row"
                 variant="field"
+                required
                 [inputId]="'section-' + VSection().key + '-row-' + VRow.key + '-label'"
                 [value]="VRow.label"
+                [error]="VErrors().rowErrors?.[VRow.key]?.label ?? ''"
                 (valueChange)="MPatchRow(VRow.key, { label: $event })"
+                (blurred)="VFieldBlur.emit('row:' + VRow.key + ':label')"
               />
             </div>
             <div class="min-w-0 flex-1">
@@ -100,9 +108,12 @@
                 label="Seats"
                 type="number"
                 variant="field"
+                required
                 [inputId]="'section-' + VSection().key + '-row-' + VRow.key + '-seats'"
                 [value]="VRow.seatCount"
+                [error]="VErrors().rowErrors?.[VRow.key]?.seatCount ?? ''"
                 (valueChange)="MPatchRow(VRow.key, { seatCount: $event })"
+                (blurred)="VFieldBlur.emit('row:' + VRow.key + ':seatCount')"
               />
             </div>
             @if (VSection().rows.length > 1) {

@@ -55,28 +55,34 @@
               placeholder="e.g. Rock in Rio Warm-up"
               variant="field"
               inputId="event-name"
+              required
               [value]="VDraft().name"
               [error]="VErrors().name ?? ''"
               (valueChange)="MSet('name', $event)"
+              (blurred)="MBlur('name')"
             />
             <div class="grid grid-cols-2 gap-4">
               <app-select
                 variant="field"
                 label="Category"
                 selectId="event-category"
+                required
                 [options]="VCategories"
                 [value]="VDraft().category"
                 [error]="VErrors().category ?? ''"
                 (valueChange)="MSet('category', $event)"
+                (blurred)="MBlur('category')"
               />
               <app-select
                 variant="field"
                 label="Venue"
                 selectId="event-venue"
+                required
                 [options]="VVenueOptions()"
                 [value]="VDraft().venueId"
                 [error]="VErrors().venueId ?? ''"
                 (valueChange)="MSet('venueId', $event)"
+                (blurred)="MBlur('venueId')"
               />
             </div>
             <div class="grid grid-cols-2 gap-4">
@@ -85,9 +91,11 @@
                 type="datetime-local"
                 variant="field"
                 inputId="event-starts-at"
+                required
                 [value]="VDraft().startsAt"
                 [error]="VErrors().startsAt ?? ''"
                 (valueChange)="MSet('startsAt', $event)"
+                (blurred)="MBlur('startsAt')"
               />
               <app-input
                 label="Ends at (optional)"
@@ -97,6 +105,7 @@
                 [value]="VDraft().endsAt"
                 [error]="VErrors().endsAt ?? ''"
                 (valueChange)="MSet('endsAt', $event)"
+                (blurred)="MBlur('endsAt')"
               />
             </div>
             <app-textarea
@@ -107,6 +116,7 @@
               [value]="VDraft().description"
               [error]="VErrors().description ?? ''"
               (valueChange)="MSet('description', $event)"
+              (blurred)="MBlur('description')"
             />
           </div>
         </app-card>

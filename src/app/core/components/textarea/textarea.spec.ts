@@ -8,6 +8,7 @@ import { CTextarea } from './textarea';
 })
 class CTextareaHost {
   readonly VValue = signal('Doors open at 7 pm.');
+  readonly VRequired = signal(false);
   readonly VError = signal('');
 }
 
@@ -40,5 +41,12 @@ describe('CTextarea', () => {
       'Use up to 5000 characters.',
     );
     expect(VTextarea.getAttribute('aria-invalid')).toBe('true');
+
+    VFixture.componentInstance.VRequired.set(true);
+    await VFixture.whenStable();
+    expect(VElement.querySelector('label[for="event-description"]')?.textContent?.trim()).toBe(
+      'Description *',
+    );
+    expect(VTextarea.required).toBe(true);
   });
 });

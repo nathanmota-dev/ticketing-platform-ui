@@ -1,16 +1,23 @@
 <div class="flex w-full flex-col gap-2 font-sans">
-  <label class="text-sm font-medium text-ink" [for]="VTextareaId()">{{ VLabel() }}</label>
+  <label class="text-sm font-medium text-ink" [for]="VTextareaId()">
+    {{ VLabel() }}
+    @if (VRequired()) {
+      <span class="text-danger" aria-hidden="true">*</span>
+    }
+  </label>
   <textarea
     class="w-full resize-y rounded-xl border bg-surface px-4 py-3.5 text-sm text-ink outline-none transition-colors duration-150 placeholder:text-muted-foreground"
     [class]="VError() ? 'border-danger' : 'border-line focus:border-primary'"
     [id]="VTextareaId()"
     [rows]="VRows()"
     [attr.maxlength]="VMaxLength()"
+    [required]="VRequired()"
     [placeholder]="VPlaceholder()"
     [attr.aria-invalid]="VError() ? true : null"
     [attr.aria-describedby]="VError() ? VErrorId() : null"
     [value]="VValue()"
     (input)="MOnInput($event)"
+    (blur)="MOnBlur()"
   ></textarea>
   @if (VError()) {
     <p class="text-sm text-danger" [id]="VErrorId()">{{ VError() }}</p>

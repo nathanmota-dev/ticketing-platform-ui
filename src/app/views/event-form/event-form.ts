@@ -19,9 +19,14 @@ import { VErrorMessages } from '../../core/erros/error-messages';
 import { IHasUnsavedChanges } from '../../core/guards/unsaved-changes-guard';
 import { IAppError } from '../../core/interfaces/common/app-error';
 import { IEvent } from '../../core/interfaces/event/event';
+import { IVenueSummary } from '../../core/interfaces/venue/venue-summary';
+import {
+  FAddTouched,
+  FClearFieldError,
+  FVisibleFieldErrors,
+} from '../../core/schemas/zod-validation';
 import { CEventFacade } from '../../core/services/event-facade';
 import { FGetFileProblem, VUploadFileField } from '../../core/services/upload-facade';
-import { IVenueSummary } from '../../core/interfaces/venue/venue-summary';
 import { CVenueFacade } from '../../core/services/venue-facade';
 import { CFlyerPicker } from '../../features/event-form/components/flyer-picker/flyer-picker';
 import { CListingPreview } from '../../features/event-form/components/listing-preview/listing-preview';
@@ -79,7 +84,10 @@ export class CEventForm implements IHasUnsavedChanges {
   protected readonly VEventId = inject(ActivatedRoute).snapshot.paramMap.get('id');
 
   protected readonly VDraft = signal<IEventDraft>(FEmptyEventDraft());
-  protected readonly VErrors = signal<TEventFormErrors>({});
+  private readonly VTouched = signal<ReadonlySet<TEventDraftField>>(new Set());
+  private readonly VSubmitted = signal(false);
+  private readonly VValidationTick = signal(0);
+  private readonly VServerErrors = signal<TEventFormErrors>({});
   protected readonly VFormError = signal('');
   protected readonly VEvent = signal<IEvent | null>(null);
   protected readonly VLoading = signal(this.VEventId !== null);
@@ -94,6 +102,19 @@ export class CEventForm implements IHasUnsavedChanges {
   protected readonly VAskDelete = signal(false);
   protected readonly VDeleting = signal(false);
   protected readonly VDeleteError = signal('');
+
+  private readonly VClientErrors = computed(() => {
+    this.VValidationTick();
+    return FValidateEventDraft(this.VDraft());
+  });
+  protected readonly VErrors = computed(() =>
+    FVisibleFieldErrors(
+      this.VClientErrors(),
+      this.VServerErrors(),
+      this.VTouched(),
+      this.VSubmitted(),
+    ),
+  );
 
   protected readonly VVenues = rxResource({
     stream: () => this.VVenueFacade.MList({ pageSize: VVenuePageSize }),
@@ -153,7 +174,26 @@ export class CEventForm implements IHasUnsavedChanges {
   }
 
   MSet(VField: TEventDraftField, VValue: string): void {
-    this.VDraft.update((VDraft) => ({ ...VDraft, [VField]: VValue }));
+    const VNextDraft = { ...this.VDraft(), [VField]: VValue };
+    this.VDraft.set(VNextDraft);
+    this.VServerErrors.update((VErrors) =>
+      VField === 'startsAt'
+        ? FClearFieldError(VErrors, 'startsAt', 'endsAt')
+        : FClearFieldError(VErrors, VField),
+    );
+    if (this.VFormError()) {
+      this.VFormError.set('');
+    }
+    if (
+      (VField === 'endsAt' && VValue.length > 0) ||
+      (VField === 'startsAt' && VNextDraft.endsAt.length > 0)
+    ) {
+      this.VTouched.update((VTouched) => FAddTouched(VTouched, 'endsAt'));
+    }
+  }
+
+  MBlur(VField: TEventDraftField): void {
+    this.VTouched.update((VTouched) => FAddTouched(VTouched, VField));
   }
 
   MPickFlyer(VFile: File): void {
@@ -173,10 +213,10 @@ export class CEventForm implements IHasUnsavedChanges {
       return;
     }
 
-    const VErrors = FValidateEventDraft(this.VDraft());
-    this.VErrors.set(VErrors);
+    this.VSubmitted.set(true);
+    this.VValidationTick.update((VTick) => VTick + 1);
     this.VFormError.set('');
-    if (Object.keys(VErrors).length > 0 || this.VFlyerError()) {
+    if (Object.keys(this.VClientErrors()).length > 0 || this.VFlyerError()) {
       return;
     }
 
@@ -186,6 +226,7 @@ export class CEventForm implements IHasUnsavedChanges {
       ? this.VEventFacade.MUpdate(this.VEventId, VRequest, VFlyer)
       : this.VEventFacade.MCreate(VRequest, VFlyer);
 
+    this.VServerErrors.set({});
     this.VSubmitting.set(true);
     VSave.pipe(takeUntilDestroyed(this.VDestroyRef)).subscribe({
       next: (VSavedEvent) => {
@@ -262,6 +303,9 @@ export class CEventForm implements IHasUnsavedChanges {
           this.VEvent.set(VEvent);
           this.VDraft.set(FEventDraftFrom(VEvent));
           this.VInitialDraft.set(FEventDraftFrom(VEvent));
+          this.VTouched.set(new Set());
+          this.VSubmitted.set(false);
+          this.VServerErrors.set({});
           this.VLoading.set(false);
         },
         error: (VError: IAppError) => {
@@ -285,7 +329,7 @@ export class CEventForm implements IHasUnsavedChanges {
         ([, VMessage]) => VMessage,
       ),
     ) as TEventFormErrors;
-    this.VErrors.set(VErrors);
+    this.VServerErrors.set(VErrors);
     this.VFlyerError.set(VFlyerError);
     if (Object.keys(VErrors).length === 0 && !VFlyerError) {
       this.VFormError.set(VError.message);

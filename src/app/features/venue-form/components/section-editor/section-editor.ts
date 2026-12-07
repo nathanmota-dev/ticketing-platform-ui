@@ -23,6 +23,7 @@ export class CSectionEditor {
   readonly VErrors = input<ISectionErrors>({}, { alias: 'errors' });
   readonly VRemovable = input(true, { alias: 'removable' });
   readonly VChange = output<ISectionDraft>({ alias: 'change' });
+  readonly VFieldBlur = output<string>({ alias: 'fieldBlur' });
   readonly VRemove = output<void>({ alias: 'remove' });
 
   protected readonly VTypes = VSectionTypes;

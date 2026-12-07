@@ -5,6 +5,9 @@
       [for]="VInputId()"
     >
       {{ VLabel() }}
+      @if (VRequired()) {
+        <span class="text-danger" aria-hidden="true">*</span>
+      }
     </label>
   }
   <label
@@ -22,7 +25,10 @@
               (VError()
                 ? 'border-danger focus-within:border-danger'
                 : 'border-line focus-within:border-primary')
-            : 'h-14 rounded-2xl border border-subtle px-4 focus-within:border-primary'
+            : 'h-14 rounded-2xl border px-4 ' +
+              (VError()
+                ? 'border-danger focus-within:border-danger'
+                : 'border-subtle focus-within:border-primary')
     "
   >
     <ng-content select="[inputIcon]" />
@@ -39,15 +45,16 @@
         [required]="VRequired()"
         [placeholder]="VPlaceholder()"
         [attr.aria-label]="VLabelAbove() ? null : VLabel() || VPlaceholder()"
-        [attr.aria-invalid]="VError() ? true : null"
-        [attr.aria-describedby]="VError() ? VErrorId() : null"
+        [attr.aria-invalid]="VShowError() ? true : null"
+        [attr.aria-describedby]="VShowError() ? VErrorId() : null"
         [value]="VValue()"
         (input)="MOnInput($event)"
+        (blur)="MOnBlur()"
       />
     </span>
     <ng-content select="[inputSuffix]" />
   </label>
-  @if (VLabelAbove() && VError()) {
+  @if (VShowError()) {
     <p class="text-sm text-danger" [id]="VErrorId()">{{ VError() }}</p>
   }
 </div>

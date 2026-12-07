@@ -17,6 +17,11 @@ import { VErrorMessages } from '../../core/erros/error-messages';
 import { IHasUnsavedChanges } from '../../core/guards/unsaved-changes-guard';
 import { IAppError } from '../../core/interfaces/common/app-error';
 import { IVenue } from '../../core/interfaces/venue/venue';
+import {
+  FAddTouched,
+  FClearFieldError,
+  FVisibleFieldErrors,
+} from '../../core/schemas/zod-validation';
 import { CAuthFacade } from '../../core/services/auth-facade';
 import { CVenueFacade } from '../../core/services/venue-facade';
 import { CSectionEditor } from '../../features/venue-form/components/section-editor/section-editor';
@@ -32,7 +37,9 @@ import {
   FTrimDetails,
   FValidateVenue,
   FVenueDetailsFrom,
+  IRowErrors,
   ISectionDraft,
+  ISectionErrors,
   IVenueFormErrors,
   TVenueDetailsDraft,
   TVenueDetailsField,
@@ -45,7 +52,8 @@ const VVenuesPath = '/organizer/venues';
  * Creates a venue with its sections (`/organizer/venues/new`) or edits one (`/organizer/venues/:id/edit`).
  * A venue someone else created opens read only for an organizer.
  * Leaving with unsaved changes asks first (`FUnsavedChangesGuard` and the browser's beforeunload).
- */ @Component({
+ */
+@Component({
   selector: 'app-venue-form',
   imports: [CBackLink, CButton, CCard, CConfirmDialog, CInput, CSectionEditor, CVenueSummary],
   templateUrl: './venue-form.html',
@@ -64,7 +72,10 @@ export class CVenueForm implements IHasUnsavedChanges {
 
   protected readonly VDetails = signal<TVenueDetailsDraft>(FEmptyVenueDetails());
   protected readonly VSections = signal<ISectionDraft[]>(this.VVenueId ? [] : [FNewSectionDraft()]);
-  protected readonly VErrors = signal<IVenueFormErrors>({
+  private readonly VTouchedDetails = signal<ReadonlySet<TVenueDetailsField>>(new Set());
+  private readonly VTouchedSections = signal<ReadonlySet<string>>(new Set());
+  private readonly VSubmitted = signal(false);
+  private readonly VServerErrors = signal<IVenueFormErrors>({
     details: {},
     sections: {},
     sectionList: '',
@@ -80,6 +91,17 @@ export class CVenueForm implements IHasUnsavedChanges {
   protected readonly VAskDelete = signal(false);
   protected readonly VDeleting = signal(false);
   protected readonly VDeleteError = signal('');
+
+  private readonly VClientErrors = computed(() => FValidateVenue(this.VDetails(), this.VSections()));
+  protected readonly VErrors = computed<IVenueFormErrors>(() =>
+    FVisibleVenueErrors(
+      this.VClientErrors(),
+      this.VServerErrors(),
+      this.VTouchedDetails(),
+      this.VTouchedSections(),
+      this.VSubmitted(),
+    ),
+  );
 
   protected readonly VReadOnly = computed(() => {
     const VVenue = this.VVenue();
@@ -105,16 +127,35 @@ export class CVenueForm implements IHasUnsavedChanges {
 
   MSetDetail(VField: TVenueDetailsField, VValue: string): void {
     this.VDetails.update((VDetails) => ({ ...VDetails, [VField]: VValue }));
+    this.VServerErrors.update((VErrors) => ({
+      ...VErrors,
+      details: FClearFieldError(VErrors.details, VField),
+    }));
+    if (this.VFormError()) {
+      this.VFormError.set('');
+    }
+  }
+
+  MBlurDetail(VField: TVenueDetailsField): void {
+    this.VTouchedDetails.update((VTouched) => FAddTouched(VTouched, VField));
+  }
+
+  MBlurSectionField(VSectionKey: number, VField: string): void {
+    this.VTouchedSections.update((VTouched) => FAddTouched(VTouched, `${VSectionKey}:${VField}`));
   }
 
   MAddSection(): void {
     this.VSections.update((VSections) => [...VSections, FNewSectionDraft()]);
+    this.VServerErrors.update((VErrors) => ({ ...VErrors, sectionList: '' }));
   }
 
   MChangeSection(VSection: ISectionDraft): void {
     this.VSections.update((VSections) =>
       VSections.map((VCurrent) => (VCurrent.key === VSection.key ? VSection : VCurrent)),
     );
+    if (this.VFormError()) {
+      this.VFormError.set('');
+    }
   }
 
   MRemoveSection(VKey: number): void {
@@ -127,10 +168,9 @@ export class CVenueForm implements IHasUnsavedChanges {
       return;
     }
 
-    const VErrors = FValidateVenue(this.VDetails(), this.VSections());
-    this.VErrors.set(VErrors);
+    this.VSubmitted.set(true);
     this.VFormError.set('');
-    if (FHasErrors(VErrors)) {
+    if (FHasErrors(this.VClientErrors())) {
       return;
     }
 
@@ -148,6 +188,7 @@ export class CVenueForm implements IHasUnsavedChanges {
             sections: this.VSections().map(FToSectionRequest),
           });
 
+    this.VServerErrors.set({ details: {}, sections: {}, sectionList: '' });
     this.VSubmitting.set(true);
     VSave.pipe(takeUntilDestroyed(this.VDestroyRef)).subscribe({
       next: () => {
@@ -217,6 +258,10 @@ export class CVenueForm implements IHasUnsavedChanges {
           this.VDetails.set(FVenueDetailsFrom(VVenue));
           this.VSections.set(VVenue.sections.map(FSectionDraftFrom));
           this.VInitialState.set(FFormState(this.VDetails(), this.VSections()));
+          this.VTouchedDetails.set(new Set());
+          this.VTouchedSections.set(new Set());
+          this.VSubmitted.set(false);
+          this.VServerErrors.set({ details: {}, sections: {}, sectionList: '' });
           this.VLoading.set(false);
         },
         error: (VError: IAppError) => {
@@ -239,7 +284,7 @@ export class CVenueForm implements IHasUnsavedChanges {
         ([, VMessage]) => VMessage,
       ),
     );
-    this.VErrors.set({
+    this.VServerErrors.set({
       details: VDetails,
       sections: {},
       sectionList: FFieldError(VError, 'sections'),
@@ -253,4 +298,72 @@ export class CVenueForm implements IHasUnsavedChanges {
 /** The editable part of the form, as a string that is equal for equal forms. */
 function FFormState(VDetails: TVenueDetailsDraft, VSections: ISectionDraft[]): string {
   return JSON.stringify({ VDetails, VSections });
+}
+
+function FVisibleVenueErrors(
+  VClient: IVenueFormErrors,
+  VServer: IVenueFormErrors,
+  VTouchedDetails: ReadonlySet<TVenueDetailsField>,
+  VTouchedSections: ReadonlySet<string>,
+  VSubmitted: boolean,
+): IVenueFormErrors {
+  const VDetails = FVisibleFieldErrors(
+    VClient.details,
+    VServer.details,
+    VTouchedDetails,
+    VSubmitted,
+  );
+  const VSections: Record<number, ISectionErrors> = {};
+
+  for (const [VKeyText, VSectionError] of Object.entries(VClient.sections)) {
+    const VKey = Number(VKeyText);
+    const VVisibleSection: ISectionErrors = {};
+
+    if (VSectionError.name && (VSubmitted || VTouchedSections.has(`${VKey}:name`))) {
+      VVisibleSection.name = VSectionError.name;
+    }
+    if (VSectionError.capacity && (VSubmitted || VTouchedSections.has(`${VKey}:capacity`))) {
+      VVisibleSection.capacity = VSectionError.capacity;
+    }
+
+    let VAnyRowTouched = false;
+    if (VSectionError.rowErrors) {
+      const VVisibleRowErrors: Record<number, IRowErrors> = {};
+      for (const [VRowKeyText, VRowErr] of Object.entries(VSectionError.rowErrors)) {
+        const VRowKey = Number(VRowKeyText);
+        const VLabelTouched = VTouchedSections.has(`${VKey}:row:${VRowKey}:label`);
+        const VSeatsTouched = VTouchedSections.has(`${VKey}:row:${VRowKey}:seatCount`);
+        if (VLabelTouched || VSeatsTouched) {
+          VAnyRowTouched = true;
+        }
+        const VNextRowErr: IRowErrors = {};
+        if (VRowErr.label && (VSubmitted || VLabelTouched)) {
+          VNextRowErr.label = VRowErr.label;
+        }
+        if (VRowErr.seatCount && (VSubmitted || VSeatsTouched)) {
+          VNextRowErr.seatCount = VRowErr.seatCount;
+        }
+        if (Object.keys(VNextRowErr).length > 0) {
+          VVisibleRowErrors[VRowKey] = VNextRowErr;
+        }
+      }
+      if (Object.keys(VVisibleRowErrors).length > 0) {
+        VVisibleSection.rowErrors = VVisibleRowErrors;
+      }
+    }
+
+    if (VSectionError.rows && (VSubmitted || VAnyRowTouched)) {
+      VVisibleSection.rows = VSectionError.rows;
+    }
+
+    if (Object.keys(VVisibleSection).length > 0) {
+      VSections[VKey] = VVisibleSection;
+    }
+  }
+
+  return {
+    details: VDetails,
+    sections: VSections,
+    sectionList: VServer.sectionList || (VSubmitted ? VClient.sectionList : ''),
+  };
 }

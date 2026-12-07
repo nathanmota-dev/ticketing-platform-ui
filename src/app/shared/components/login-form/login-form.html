@@ -9,8 +9,10 @@
       name="email"
       autocomplete="email"
       required
-      [error]="VEmailError()"
-      [(value)]="VEmail"
+      [error]="VErrors().email ?? ''"
+      [value]="VEmail()"
+      (valueChange)="MSetField('email', $event)"
+      (blurred)="MBlur('email')"
     >
       <svg
         inputIcon
@@ -37,8 +39,10 @@
       name="password"
       autocomplete="current-password"
       required
-      [error]="VPasswordError()"
-      [(value)]="VPassword"
+      [error]="VErrors().password ?? ''"
+      [value]="VPassword()"
+      (valueChange)="MSetField('password', $event)"
+      (blurred)="MBlur('password')"
     >
       <svg
         inputIcon

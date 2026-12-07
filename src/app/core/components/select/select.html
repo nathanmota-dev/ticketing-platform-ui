@@ -1,7 +1,12 @@
 @if (VVariant() === 'field') {
   <div class="flex w-full flex-col gap-2 font-sans">
     @if (VLabel()) {
-      <label class="text-sm font-medium text-ink" [for]="VSelectId()">{{ VLabel() }}</label>
+      <label class="text-sm font-medium text-ink" [for]="VSelectId()">
+        {{ VLabel() }}
+        @if (VRequired()) {
+          <span class="text-danger" aria-hidden="true">*</span>
+        }
+      </label>
     }
     <div
       class="relative flex h-12 w-full items-center rounded-xl border bg-surface transition-colors duration-150"
@@ -10,10 +15,12 @@
       <select
         class="h-full w-full cursor-pointer appearance-none bg-transparent pr-10 pl-4 text-sm text-ink outline-none"
         [id]="VSelectId()"
+        [required]="VRequired()"
         [attr.aria-label]="VLabel() ? null : VAriaLabel()"
         [attr.aria-invalid]="VError() ? true : null"
         [attr.aria-describedby]="VError() ? VErrorId() : null"
         (change)="MOnChange($event)"
+        (blur)="MOnBlur()"
       >
         @for (VOption of VOptions(); track VOption.value) {
           <option [value]="VOption.value" [selected]="VOption.value === VValue()">
@@ -49,6 +56,7 @@
       class="cursor-pointer appearance-none bg-transparent text-sm text-muted-foreground outline-none"
       [attr.aria-label]="VAriaLabel() || VPrefix()"
       (change)="MOnChange($event)"
+      (blur)="MOnBlur()"
     >
       @for (VOption of VOptions(); track VOption.value) {
         <option [value]="VOption.value" [selected]="VOption.value === VValue()">

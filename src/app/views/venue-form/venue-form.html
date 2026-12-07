@@ -31,22 +31,26 @@
             @for (VField of VDetailsFields.slice(0, 2); track VField.field) {
               <app-input
                 variant="field"
+                required
                 [label]="VField.label"
                 [inputId]="'venue-' + VField.field"
                 [value]="VDetails()[VField.field]"
                 [error]="VErrors().details[VField.field] ?? ''"
                 (valueChange)="MSetDetail(VField.field, $event)"
+                (blurred)="MBlurDetail(VField.field)"
               />
             }
             <div class="grid grid-cols-[2fr_0.6fr_1fr] gap-4">
               @for (VField of VDetailsFields.slice(2); track VField.field) {
                 <app-input
                   variant="field"
+                  required
                   [label]="VField.label"
                   [inputId]="'venue-' + VField.field"
                   [value]="VDetails()[VField.field]"
                   [error]="VErrors().details[VField.field] ?? ''"
                   (valueChange)="MSetDetail(VField.field, $event)"
+                  (blurred)="MBlurDetail(VField.field)"
                 />
               }
             </div>
@@ -85,6 +89,7 @@
               [errors]="VErrors().sections[VSection.key] ?? {}"
               [removable]="!VReadOnly() && VSections().length > 1"
               (change)="MChangeSection($event)"
+              (fieldBlur)="MBlurSectionField(VSection.key, $event)"
               (remove)="MRemoveSection(VSection.key)"
             />
           }

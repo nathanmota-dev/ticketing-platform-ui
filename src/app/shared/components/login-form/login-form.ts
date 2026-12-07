@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   inject,
   input,
@@ -13,9 +14,15 @@ import { CInput } from '../../../core/components/input/input';
 import { FFieldError } from '../../../core/erros/error-message-resolver';
 import { IAppError } from '../../../core/interfaces/common/app-error';
 import { IUser } from '../../../core/interfaces/user/user';
+import {
+  FAddTouched,
+  FClearFieldError,
+  FValidateSchema,
+  FVisibleFieldErrors,
+  TFieldErrors,
+} from '../../../core/schemas/zod-validation';
 import { CAuthFacade } from '../../../core/services/auth-facade';
-
-const VEmailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { TLoginField, VLoginSchema } from '../../schemas/auth-schemas';
 
 /** Email and password, used by the consumer and the organizer login. Logs in and emits the user; the page picks where to go. */
 @Component({
@@ -37,17 +44,56 @@ export class CLoginForm {
 
   protected readonly VEmail = signal('');
   protected readonly VPassword = signal('');
-  protected readonly VEmailError = signal('');
-  protected readonly VPasswordError = signal('');
+  private readonly VTouched = signal<ReadonlySet<TLoginField>>(new Set());
+  private readonly VSubmitted = signal(false);
+  private readonly VServerErrors = signal<TFieldErrors<TLoginField>>({});
   protected readonly VFormError = signal('');
   protected readonly VSubmitting = signal(false);
 
+  private readonly VClientErrors = computed(() =>
+    FValidateSchema<TLoginField>(VLoginSchema, {
+      email: this.VEmail(),
+      password: this.VPassword(),
+    }),
+  );
+  protected readonly VErrors = computed(() =>
+    FVisibleFieldErrors(
+      this.VClientErrors(),
+      this.VServerErrors(),
+      this.VTouched(),
+      this.VSubmitted(),
+    ),
+  );
+
+  MSetField(VField: TLoginField, VValue: string): void {
+    if (VField === 'email') {
+      this.VEmail.set(VValue);
+    } else {
+      this.VPassword.set(VValue);
+    }
+    this.VServerErrors.update((VErrors) => FClearFieldError(VErrors, VField));
+    if (this.VFormError()) {
+      this.VFormError.set('');
+    }
+  }
+
+  MBlur(VField: TLoginField): void {
+    this.VTouched.update((VTouched) => FAddTouched(VTouched, VField));
+  }
+
   MSubmit(VEvent: Event): void {
     VEvent.preventDefault();
-    if (this.VSubmitting() || !this.MValidate()) {
+    if (this.VSubmitting()) {
       return;
     }
 
+    this.VSubmitted.set(true);
+    this.VFormError.set('');
+    if (Object.keys(this.VClientErrors()).length > 0) {
+      return;
+    }
+
+    this.VServerErrors.set({});
     this.VSubmitting.set(true);
     this.VAuth.MLogin({ email: this.VEmail().trim(), password: this.VPassword() }).subscribe({
       next: (VUser) => {
@@ -63,22 +109,16 @@ export class CLoginForm {
     });
   }
 
-  private MValidate(): boolean {
-    const VEmail = this.VEmail().trim();
-    this.VEmailError.set(
-      !VEmail ? 'Enter your email.' : VEmailPattern.test(VEmail) ? '' : 'Enter a valid email.',
-    );
-    this.VPasswordError.set(this.VPassword() ? '' : 'Enter your password.');
-    this.VFormError.set('');
-    return !this.VEmailError() && !this.VPasswordError();
-  }
-
   private MShowError(VError: IAppError): void {
     if (VError.code === 'InvalidCredentials') {
-      this.VPasswordError.set(VError.message);
+      this.VServerErrors.set({ password: VError.message });
     } else if (VError.code === 'InvalidParameters') {
-      this.VEmailError.set(FFieldError(VError, 'email'));
-      this.VPasswordError.set(FFieldError(VError, 'password'));
+      const VServer: TFieldErrors<TLoginField> = {};
+      const VEmailError = FFieldError(VError, 'email');
+      const VPasswordError = FFieldError(VError, 'password');
+      if (VEmailError) VServer.email = VEmailError;
+      if (VPasswordError) VServer.password = VPasswordError;
+      this.VServerErrors.set(VServer);
       this.VFormError.set(VError.errors ? '' : VError.message);
     } else {
       this.VFormError.set(VError.message);

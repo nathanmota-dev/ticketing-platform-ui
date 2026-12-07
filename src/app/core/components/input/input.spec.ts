@@ -9,6 +9,11 @@ import { CInput } from './input';
 class CInputHost {
   readonly VValue = signal('');
   readonly VError = signal('');
+  VBlurCount = 0;
+
+  MOnBlur(): void {
+    this.VBlurCount++;
+  }
 }
 
 describe('CInput', () => {
@@ -36,10 +41,12 @@ describe('CInput', () => {
     expect(VFixture.componentInstance.VValue()).toBe('London');
   });
 
-  it('puts the form label above the box, tied to the input', async () => {
+  it('puts the form label above the box, tied to the input, with a required indicator', async () => {
     const { VElement, VFormInput } = await FSetup();
     const VLabel = VElement.querySelector('label[for="email"]');
-    expect(VLabel?.textContent?.trim()).toBe('Email');
+    expect(VLabel?.textContent?.trim()).toBe('Email *');
+    expect(VLabel?.querySelector('[aria-hidden="true"]')?.textContent?.trim()).toBe('*');
+    expect(VElement.querySelector('label[for="venue-name"]')?.textContent?.trim()).toBe('Venue name');
     expect(VFormInput.getAttribute('aria-label')).toBeNull();
     expect(VFormInput.autocomplete).toBe('email');
     expect(VFormInput.required).toBe(true);
@@ -67,5 +74,15 @@ describe('CInput', () => {
     expect(VElement.querySelector('#venue-name-error')?.textContent?.trim()).toBe(
       'Enter the venue name.',
     );
+    expect(VElement.querySelector('#newsletter-email-error')?.textContent?.trim()).toBe(
+      'Enter the venue name.',
+    );
+  });
+
+  it('emits blurred when the native input loses focus', async () => {
+    const { VFixture, VFormInput } = await FSetup();
+    VFormInput.dispatchEvent(new Event('blur'));
+    await VFixture.whenStable();
+    expect(VFixture.componentInstance.VBlurCount).toBe(1);
   });
 });
