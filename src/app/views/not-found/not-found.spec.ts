@@ -30,6 +30,8 @@ describe('CNotFound', () => {
 
   it('shows a large 404 code, the heading, and a single Back to Events button for a visitor', async () => {
     const { VElement, VNavigate } = await FSetup(false, []);
+    expect(VElement.querySelector('app-particle-code canvas')).not.toBeNull();
+    expect(VElement.querySelector('app-particle-code')?.className).toContain('pointer-events-none');
     expect(VElement.querySelector('[data-testid="not-found-code"]')?.textContent?.trim()).toBe(
       '404',
     );
