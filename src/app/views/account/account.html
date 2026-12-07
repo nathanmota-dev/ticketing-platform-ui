@@ -1,55 +1,174 @@
 <section class="mx-auto flex w-full max-w-[1232px] flex-col gap-8 font-sans">
   <header class="flex flex-col gap-1">
-    <h1 class="text-2xl font-medium text-ink">My Account</h1>
-    <p class="text-sm text-muted-foreground">Your details and what your account can do.</p>
+    <h1 class="text-2xl font-medium text-ink">{{ VEditing() ? 'Edit Profile' : 'My Account' }}</h1>
+    <p class="text-sm text-muted-foreground">
+      {{
+        VEditing()
+          ? 'Update your name, email, or password.'
+          : 'Your details and what your account can do.'
+      }}
+    </p>
   </header>
 
   @if (VUser(); as VAccount) {
-    <div class="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-6">
-      <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex min-w-0 items-center gap-4">
-          <span
-            class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-100 text-2xl font-semibold text-primary"
-            aria-hidden="true"
+    @if (VEditing()) {
+      <form
+        class="flex flex-col gap-8 lg:flex-row lg:items-start"
+        novalidate
+        (submit)="MSubmit($event)"
+      >
+        <div class="flex min-w-0 flex-1 flex-col gap-6">
+          <app-card title="Profile">
+            <div class="flex flex-col gap-4">
+              <app-input
+                variant="field"
+                label="Name"
+                inputId="account-name"
+                autocomplete="name"
+                [value]="VDraft().name"
+                [error]="VErrors().name ?? ''"
+                (valueChange)="MSetField('name', $event)"
+              />
+              <app-input
+                variant="field"
+                label="Email"
+                type="email"
+                inputId="account-email"
+                autocomplete="email"
+                [value]="VDraft().email"
+                [error]="VErrors().email ?? ''"
+                (valueChange)="MSetField('email', $event)"
+              />
+            </div>
+          </app-card>
+
+          <app-card title="Change Password">
+            <div class="flex flex-col gap-4">
+              <p class="text-sm text-muted-foreground">
+                Optional. Leave these fields empty to keep your current password.
+              </p>
+              <app-input
+                variant="field"
+                label="Current password"
+                type="password"
+                inputId="account-current-password"
+                autocomplete="current-password"
+                [value]="VDraft().currentPassword"
+                [error]="VErrors().currentPassword ?? ''"
+                (valueChange)="MSetField('currentPassword', $event)"
+              />
+              <div class="flex flex-col gap-1">
+                <app-input
+                  variant="field"
+                  label="New password"
+                  type="password"
+                  inputId="account-new-password"
+                  autocomplete="new-password"
+                  [value]="VDraft().password"
+                  [error]="VErrors().password ?? ''"
+                  (valueChange)="MSetField('password', $event)"
+                />
+                @if (!VErrors().password) {
+                  <p class="text-[13px] text-muted-foreground">
+                    {{ VLimits.PasswordMin }} to {{ VLimits.PasswordMax }} characters.
+                  </p>
+                }
+              </div>
+              <app-input
+                variant="field"
+                label="Confirm new password"
+                type="password"
+                inputId="account-confirm-password"
+                autocomplete="new-password"
+                [value]="VDraft().confirmPassword"
+                [error]="VErrors().confirmPassword ?? ''"
+                (valueChange)="MSetField('confirmPassword', $event)"
+              />
+            </div>
+          </app-card>
+        </div>
+
+        <aside class="flex w-full flex-col gap-4 lg:w-[320px] lg:shrink-0">
+          @if (VFormError()) {
+            <p class="rounded-xl bg-danger-100 px-4 py-3 text-sm text-danger" role="alert">
+              {{ VFormError() }}
+            </p>
+          }
+          <button app-button type="submit" size="lg" class="w-full" [loading]="VSubmitting()">
+            Save Changes
+          </button>
+          <button
+            app-button
+            type="button"
+            variant="outline"
+            size="lg"
+            class="w-full"
+            [disabled]="VSubmitting()"
+            (click)="MCancelEdit()"
           >
-            {{ VInitial() }}
-          </span>
-          <div class="flex min-w-0 flex-col gap-0.5">
-            <h2 class="text-lg font-medium wrap-anywhere text-ink">{{ VAccount.name }}</h2>
-            <p class="text-sm wrap-anywhere text-muted-foreground">{{ VAccount.email }}</p>
+            Cancel
+          </button>
+          <p class="text-[13px] text-muted-foreground">
+            Saving signs you out on other devices. Your current session stays active.
+          </p>
+        </aside>
+      </form>
+    } @else {
+      <div class="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-6">
+        <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex min-w-0 items-center gap-4">
+            <span
+              class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-100 text-2xl font-semibold text-primary"
+              aria-hidden="true"
+            >
+              {{ VInitial() }}
+            </span>
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <h2 class="text-lg font-medium wrap-anywhere text-ink">{{ VAccount.name }}</h2>
+              <p class="text-sm wrap-anywhere text-muted-foreground">{{ VAccount.email }}</p>
+            </div>
+          </div>
+          <div class="flex shrink-0 flex-wrap items-center gap-3">
+            <button
+              app-button
+              type="button"
+              [disabled]="VLoggingOut()"
+              (click)="MStartEdit()"
+            >
+              Edit profile
+            </button>
+            <button
+              app-button
+              type="button"
+              variant="outline"
+              [loading]="VLoggingOut()"
+              (click)="MLogout()"
+            >
+              Log out
+            </button>
           </div>
         </div>
-        <button
-          app-button
-          type="button"
-          variant="outline"
-          class="shrink-0"
-          [loading]="VLoggingOut()"
-          (click)="MLogout()"
-        >
-          Log out
-        </button>
-      </div>
 
-      <dl class="grid gap-6 border-t border-line pt-6 text-sm sm:grid-cols-2">
-        <div class="flex flex-col gap-2">
-          <dt class="text-muted-foreground">Access</dt>
-          @for (VRole of VRoles(); track VRole.role) {
-            <dd class="flex flex-wrap items-center gap-2 text-ink">
-              <app-badge [label]="VRole.label" [variant]="VRole.badge" />
-              {{ VRole.description }}
+        <dl class="grid gap-6 border-t border-line pt-6 text-sm sm:grid-cols-2">
+          <div class="flex flex-col gap-2">
+            <dt class="text-muted-foreground">Access</dt>
+            @for (VRole of VRoles(); track VRole.role) {
+              <dd class="flex flex-wrap items-center gap-2 text-ink">
+                <app-badge [label]="VRole.label" [variant]="VRole.badge" />
+                {{ VRole.description }}
+              </dd>
+            }
+          </div>
+          <div class="flex flex-col gap-2">
+            <dt class="text-muted-foreground">Member since</dt>
+            <dd class="text-ink">
+              <time [attr.datetime]="VAccount.createdAt">
+                {{ VAccount.createdAt | date: 'MMMM d, y' }}
+              </time>
             </dd>
-          }
-        </div>
-        <div class="flex flex-col gap-2">
-          <dt class="text-muted-foreground">Member since</dt>
-          <dd class="text-ink">
-            <time [attr.datetime]="VAccount.createdAt">
-              {{ VAccount.createdAt | date: 'MMMM d, y' }}
-            </time>
-          </dd>
-        </div>
-      </dl>
-    </div>
+          </div>
+        </dl>
+      </div>
+    }
   }
 </section>

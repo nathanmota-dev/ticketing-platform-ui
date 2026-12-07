@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { FAuthGuard } from '../core/guards/auth-guard';
 import { FGuestGuard } from '../core/guards/guest-guard';
 import { FOrganizerGuestGuard } from '../core/guards/organizer-guest-guard';
+import { FUnsavedChangesGuard } from '../core/guards/unsaved-changes-guard';
 
 /**
  * Login and register of the consumer and of the organizer, only for visitors, and the home and account of any logged-in user.
@@ -41,6 +42,7 @@ const VAuthRoutes: Routes = [
     path: 'account',
     title: 'My Account · Ticketer',
     canMatch: [FAuthGuard],
+    canDeactivate: [FUnsavedChangesGuard],
     loadComponent: () => import('./account/account').then((VModule) => VModule.CAccount),
   },
   {
