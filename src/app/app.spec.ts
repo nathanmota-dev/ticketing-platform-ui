@@ -1,3 +1,4 @@
+import { ViewportScroller } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { provideRouter, Router, Routes } from '@angular/router';
@@ -143,5 +144,25 @@ describe('CApp', () => {
     );
     expect(VShown).toEqual(VLinks);
     expect(VElement.querySelector('app-sidebar') !== null).toBe(VSidebar);
+  });
+
+  it('scrolls to top on path changes but keeps scroll position on query-param changes', async () => {
+    FSetup([
+      { path: '', component: CEmptyPage },
+      { path: 'events/:id', component: CEmptyPage },
+    ]);
+    const VScroller = TestBed.inject(ViewportScroller);
+    const VScrollSpy = vi.spyOn(VScroller, 'scrollToPosition').mockImplementation(() => undefined);
+    const VFixture = TestBed.createComponent(CApp);
+    const VRouter = TestBed.inject(Router);
+    await VFixture.whenStable();
+
+    await VRouter.navigateByUrl('/?category=Concert');
+    await VFixture.whenStable();
+    expect(VScrollSpy).not.toHaveBeenCalled();
+
+    await VRouter.navigateByUrl('/events/event-1');
+    await VFixture.whenStable();
+    expect(VScrollSpy).toHaveBeenCalledWith([0, 0]);
   });
 });
