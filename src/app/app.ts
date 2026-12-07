@@ -3,6 +3,7 @@ import { Component, computed, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { HlmToaster } from '@spartan-ng/helm/sonner';
 import { CFooter } from './core/components/footer/footer';
 import { CNavbar, TNavbarVariant } from './core/components/navbar/navbar';
 import { CSidebar } from './core/components/sidebar/sidebar';
@@ -20,7 +21,7 @@ import { FIsUnder } from './core/utils/url-utils';
 const VAdminPrefix = '/admin';
 
 @Component({
-  imports: [CFooter, CNavbar, CSidebar, RouterOutlet],
+  imports: [CFooter, CNavbar, CSidebar, HlmToaster, RouterOutlet],
   selector: 'app-root',
   templateUrl: './app.html',
 })

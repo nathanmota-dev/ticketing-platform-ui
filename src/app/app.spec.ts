@@ -32,7 +32,7 @@ describe('CApp', () => {
     { path: '**', component: CEmptyPage },
   ];
 
-  it('renders the navbar, the router outlet and the footer', async () => {
+  it('renders the navbar, the router outlet, the footer and the toaster', async () => {
     FSetup();
     const VFixture = TestBed.createComponent(CApp);
     await VFixture.whenStable();
@@ -40,6 +40,7 @@ describe('CApp', () => {
     expect(VElement.querySelector('app-navbar')).not.toBeNull();
     expect(VElement.querySelector('main router-outlet')).not.toBeNull();
     expect(VElement.querySelector('app-footer')).not.toBeNull();
+    expect(VElement.querySelector('hlm-toaster')).not.toBeNull();
   });
 
   it('shows the organizer navbar on the organizer pages', async () => {
